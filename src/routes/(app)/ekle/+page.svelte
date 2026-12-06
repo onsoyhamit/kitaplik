@@ -1,19 +1,56 @@
 <script lang="ts">
 	import { goto, preloadCode } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import BookForm from '#lib/ui/BookForm.svelte';
+	import CatalogSearch from '#lib/ui/CatalogSearch.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
-	import type { BookInput } from '#lib/books/model.ts';
+	import { findByIsbn, type BookInput } from '#lib/books/model.ts';
+	import { library } from '#lib/books/store.svelte.ts';
 	import { startCoverUpload } from '#lib/books/cover-uploads.svelte.ts';
 	import { shelves } from '#lib/books/shelves.svelte.ts';
-	import { onMount } from 'svelte';
+	import { hitToInput, type CatalogHit } from '#lib/catalog/lookup.ts';
+	import { onMount, tick } from 'svelte';
+
+	let finder = $state<CatalogSearch>();
+	let formBox = $state<HTMLElement>();
+	let initial = $state<BookInput | undefined>(undefined);
+	let formKey = $state(0);
+	let fromCatalog = $state(false);
 
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
 	onMount(() => {
 		void import('#lib/books/write.ts').catch(() => {});
 		void preloadCode('/(app)/kitap/[id]').catch(() => {});
+		const isbn = page.url.searchParams.get('isbn');
+		if (isbn) void finder?.search(isbn);
 	});
+
+	async function fill(input: BookInput, catalog: boolean) {
+		initial = input;
+		fromCatalog = catalog;
+		formKey++;
+		await tick();
+		formBox?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+	}
+
+	const pick = (hit: CatalogHit) => fill(hitToInput(hit), true);
+	const missing = (isbn: string) =>
+		fill(
+			hitToInput({
+				title: '',
+				authors: [],
+				publisher: '',
+				isbn,
+				pageCount: null,
+				coverUrl: '',
+				source: 'google'
+			}),
+			false
+		);
+
+	const duplicateOf = (isbn: string) => findByIsbn(library.books, isbn);
 
 	async function save(data: BookInput, coverFile: File | null) {
 		const uid = session.user?.uid;
@@ -33,11 +70,43 @@
 <svelte:head><title>Kitap ekle · Kitaplığım</title></svelte:head>
 
 <h1>Kitap ekle</h1>
-<BookForm shelves={shelves.list} onsubmit={save} />
+
+<section class="quick" aria-labelledby="quick-h">
+	<h2 id="quick-h">Hızlı ekle</h2>
+	<CatalogSearch bind:this={finder} onpick={pick} onmissing={missing} />
+</section>
+
+<section bind:this={formBox} class="manual" aria-labelledby="form-h">
+	<h2 id="form-h">Kitap bilgileri</h2>
+	{#if fromCatalog}
+		<p class="note">Bilgiler katalogdan geldi; kontrol edip kaydet.</p>
+	{/if}
+	{#key formKey}
+		<BookForm {initial} shelves={shelves.list} {duplicateOf} onsubmit={save} />
+	{/key}
+</section>
 
 <style>
 	h1 {
 		font-size: var(--fs-28);
 		margin: 6px 0 16px;
+	}
+	h2 {
+		font-size: var(--fs-18);
+		margin: 0 0 12px;
+	}
+	.quick {
+		padding: 16px;
+		margin-bottom: 24px;
+		border-radius: var(--r-lg);
+		background: var(--surface);
+		border: 1px solid var(--border);
+	}
+	.manual {
+		scroll-margin-top: 12px;
+	}
+	.note {
+		margin: 0 0 12px;
+		color: var(--muted);
 	}
 </style>

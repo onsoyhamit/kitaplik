@@ -23,7 +23,7 @@ test.describe('ekleme ve düzenleme', () => {
 		await page.getByLabel('Kitap adı').fill('Tutunamayanlar');
 		await page.getByLabel('Yazarlar').fill('Oğuz Atay');
 		await page.getByLabel('Yayınevi').fill('İletişim');
-		await page.getByLabel('ISBN').fill('978-975-470-000-8');
+		await page.getByLabel('ISBN', { exact: true }).fill('978-975-470-000-8');
 		await page.getByLabel('Sayfa sayısı').fill('724');
 		await page.getByRole('button', { name: 'Okundu', exact: true }).click();
 		await expect(page.getByLabel('Bitiş tarihi')).toBeVisible();

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { resolve } from '$app/paths';
 	import TextField from './TextField.svelte';
 	import Button from './Button.svelte';
 	import StatusPicker from './StatusPicker.svelte';
@@ -12,11 +13,14 @@
 		initial,
 		shelves = [],
 		submitLabel = 'Kaydet',
+		duplicateOf,
 		onsubmit
 	}: {
 		initial?: BookInput;
 		shelves?: { id: string; name: string }[];
 		submitLabel?: string;
+		/** Aynı ISBN'li kitap kitaplıkta varsa onu döner (uyarı gösterilir, kayıt engellenmez). */
+		duplicateOf?: (isbn: string) => { id: string; title: string } | null;
 		onsubmit: (data: BookInput, coverFile: File | null) => void | Promise<void>;
 	} = $props();
 
@@ -63,6 +67,7 @@
 	let busy = $state(false);
 
 	const authorChips = $derived(splitAuthors(authors));
+	const dup = $derived(duplicateOf?.(isbn) ?? null);
 	const today = () => dateToField(new Date());
 
 	function pickStatus(s: BookStatus) {
@@ -149,6 +154,11 @@
 			inputmode="numeric"
 		/>
 	</div>
+	{#if dup}
+		<p class="dup" role="status">
+			Bu kitap zaten kitaplığında: <a href={resolve('/(app)/kitap/[id]', { id: dup.id })}>{dup.title}</a>
+		</p>
+	{/if}
 
 	<p class="lbl">Durum</p>
 	<StatusPicker value={status} onchange={pickStatus} />
@@ -242,6 +252,18 @@
 		color: var(--muted);
 		margin: 0 0 6px;
 		padding: 0;
+	}
+	.dup {
+		margin: -4px 0 14px;
+		padding: 10px 12px;
+		border-radius: var(--r-sm);
+		background: var(--warn-bg);
+		color: var(--text);
+		font-size: var(--fs-14);
+	}
+	.dup a {
+		color: inherit;
+		font-weight: 600;
 	}
 	.chips {
 		display: flex;
