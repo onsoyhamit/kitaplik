@@ -5,6 +5,7 @@
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import type { BookInput } from '#lib/books/model.ts';
+	import { startCoverUpload } from '#lib/books/cover-uploads.svelte.ts';
 	import { onMount } from 'svelte';
 
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
@@ -13,7 +14,7 @@
 		void preloadCode('/(app)/kitap/[id]').catch(() => {});
 	});
 
-	async function save(data: BookInput) {
+	async function save(data: BookInput, coverFile: File | null) {
 		const uid = session.user?.uid;
 		if (!uid) return;
 		const w = await import('#lib/books/write.ts');
@@ -23,6 +24,7 @@
 			console.warn('Kitap kaydedilemedi.', e);
 			showToast({ message: 'Kitap kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
 		});
+		if (coverFile) startCoverUpload(uid, id, coverFile);
 		await goto(resolve('/(app)/kitap/[id]', { id }), { replaceState: true });
 	}
 </script>

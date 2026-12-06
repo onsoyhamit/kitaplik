@@ -82,3 +82,15 @@ export async function readBookAsAdmin(uid: string, id: string): Promise<Record<s
 	const { fields } = (await res.json()) as { fields: Record<string, Record<string, unknown>> };
 	return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, Object.values(v)[0]]));
 }
+
+const ST = 'http://127.0.0.1:9199/v0/b/demo-kitapligim.appspot.com/o';
+
+/** Storage emülatöründeki nesnenin üst verisi (yoksa null). */
+export async function storageMeta(path: string): Promise<{ size: number; contentType: string } | null> {
+	const res = await fetch(`${ST}/${encodeURIComponent(path)}`, {
+		headers: { Authorization: 'Bearer owner' }
+	});
+	if (!res.ok) return null;
+	const m = (await res.json()) as { size: string; contentType: string };
+	return { size: Number(m.size), contentType: m.contentType };
+}

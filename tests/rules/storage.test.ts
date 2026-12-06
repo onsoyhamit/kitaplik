@@ -54,3 +54,13 @@ test('kök ve tanımsız yollar kapalı', async () => {
 	await assertFails(uploadBytes(ref(storageOf('alice'), 'users/alice/x.webp'), bytes(KB), webp));
 	await assertFails(uploadBytes(ref(storageOf('alice'), 'public/x.webp'), bytes(KB), webp));
 });
+
+test('WebP kodlayamayan tarayıcı için JPEG yedeği: yalnız .jpg adıyla ve aynı sınırlarla', async () => {
+	const jpeg = { contentType: 'image/jpeg' };
+	await assertSucceeds(uploadBytes(cover('alice', 'alice', 'thumb.jpg'), bytes(10 * KB), jpeg));
+	await assertSucceeds(uploadBytes(cover('alice', 'alice', 'full.jpg'), bytes(900 * KB), jpeg));
+	await assertFails(uploadBytes(cover('alice', 'alice', 'thumb.jpg'), bytes(250 * KB), jpeg));
+	await assertFails(uploadBytes(cover('alice', 'alice', 'full.jpg'), bytes(2048 * KB), jpeg));
+	await assertFails(uploadBytes(cover('alice', 'alice', 'thumb.webp'), bytes(KB), jpeg));
+	await assertFails(uploadBytes(cover('alice', 'alice', 'thumb.jpg'), bytes(KB), webp));
+});

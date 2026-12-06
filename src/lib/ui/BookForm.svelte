@@ -6,6 +6,7 @@
 	import type { BookInput, BookStatus } from '#lib/books/model.ts';
 	import { validateBookInput, type FieldErrors } from '#lib/books/validate.ts';
 	import { dateToField, fieldToDate, parsePages, splitAuthors } from '#lib/books/form.ts';
+	import { decodeImage } from '#lib/books/image.ts';
 
 	let {
 		initial,
@@ -33,6 +34,32 @@
 	let shelfIds = $state<string[]>(init?.shelfIds ?? []);
 	let link = $state(init?.link1000kitap ?? '');
 	let errors = $state<FieldErrors>({});
+	let coverFile = $state<File | null>(null);
+	let coverPreview = $state('');
+	let coverError = $state('');
+	let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
+
+	async function pickCover(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0] ?? null;
+		coverError = '';
+		if (coverPreview) URL.revokeObjectURL(coverPreview);
+		coverPreview = '';
+		coverFile = null;
+		if (!file) return;
+		try {
+			(await decodeImage(file)).close();
+		} catch {
+			coverError = 'Bu fotoğraf biçimi desteklenmiyor. JPEG veya PNG dene.';
+			input.value = '';
+			return;
+		}
+		coverFile = file;
+		coverPreview = URL.createObjectURL(file);
+	}
+	$effect(() => () => {
+		if (coverPreview) URL.revokeObjectURL(coverPreview);
+	});
 	let busy = $state(false);
 
 	const authorChips = $derived(splitAuthors(authors));
@@ -83,7 +110,7 @@
 		errors = {};
 		busy = true;
 		try {
-			await onsubmit(res.data, null);
+			await onsubmit(res.data, online ? coverFile : null);
 		} finally {
 			busy = false;
 		}
@@ -93,6 +120,8 @@
 		shelfIds = shelfIds.includes(id) ? shelfIds.filter((x) => x !== id) : [...shelfIds, id];
 	}
 </script>
+
+<svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
 
 <form novalidate onsubmit={submit}>
 	<TextField id="f-title" label="Kitap adı" bind:value={title} error={errors.title} autocomplete="off" />
@@ -179,6 +208,26 @@
 		placeholder="https://1000kitap.com/kitap/..."
 	/>
 
+	<div class="fld">
+		<label for="f-cover">Kapak fotoğrafı</label>
+		<div class="cover">
+			{#if coverPreview}<img src={coverPreview} alt="Seçilen kapak" />{/if}
+			<input
+				id="f-cover"
+				type="file"
+				accept="image/*"
+				disabled={!online}
+				onchange={pickCover}
+				aria-describedby={!online || coverError ? 'f-cover-msg' : undefined}
+			/>
+		</div>
+		{#if !online}
+			<p class="hint" id="f-cover-msg">Kapak eklemek için internet gerekiyor.</p>
+		{:else if coverError}
+			<p class="err" id="f-cover-msg">{coverError}</p>
+		{/if}
+	</div>
+
 	<div class="submit"><Button type="submit" variant="primary" {busy}>{submitLabel}</Button></div>
 </form>
 
@@ -261,7 +310,39 @@
 	.shelf input {
 		accent-color: var(--accent);
 	}
+	.cover {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.cover img {
+		width: 44px;
+		height: 64px;
+		object-fit: cover;
+		border-radius: 3px;
+	}
+	.cover input {
+		min-height: var(--tap);
+		font: var(--fs-14) var(--font-body);
+		color: var(--text);
+	}
+	.hint {
+		margin: 6px 0 0;
+		font-size: var(--fs-14);
+		color: var(--muted);
+	}
+	/* Uzun formda Kaydet hep erişilebilir: telefonda alt sekme çubuğunun hemen üstünde yapışık. */
 	.submit {
+		position: sticky;
+		bottom: calc(72px + env(safe-area-inset-bottom));
+		z-index: 5;
 		margin-top: 20px;
+		padding: 10px 0;
+		background: var(--bg);
+	}
+	@media (min-width: 1024px) {
+		.submit {
+			bottom: 0;
+		}
 	}
 </style>

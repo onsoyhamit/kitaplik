@@ -9,6 +9,7 @@
 	import { bookById, library } from '#lib/books/store.svelte.ts';
 	import { diffInput, toInput } from '#lib/books/form.ts';
 	import type { BookInput } from '#lib/books/model.ts';
+	import { startCoverUpload } from '#lib/books/cover-uploads.svelte.ts';
 	import { onMount } from 'svelte';
 
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
@@ -28,7 +29,7 @@
 		if (book && !initial) initial = toInput(book);
 	});
 
-	async function save(data: BookInput) {
+	async function save(data: BookInput, coverFile: File | null) {
 		const uid = session.user?.uid;
 		if (!uid || !initial) return;
 		const patch = diffInput(initial, data);
@@ -39,6 +40,7 @@
 				showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
 			});
 		}
+		if (coverFile) startCoverUpload(uid, id, coverFile);
 		await goto(resolve('/(app)/kitap/[id]', { id }), { replaceState: true });
 	}
 </script>

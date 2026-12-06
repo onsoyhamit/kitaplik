@@ -10,6 +10,7 @@
 	import { bookById, library } from '#lib/books/store.svelte.ts';
 	import { currentPageError } from '#lib/books/validate.ts';
 	import { formatDay } from '#lib/books/dates.ts';
+	import { coverUploads } from '#lib/books/cover-uploads.svelte.ts';
 	import type { BookStatus } from '#lib/books/model.ts';
 
 	const id = $derived(page.params.id ?? '');
@@ -91,7 +92,10 @@
 {#if book}
 	<article class="det">
 		<div class="hero">
-			<span class="cvw"><Cover {book} size="full" /></span>
+			<span class="cvw">
+				<Cover {book} size="full" />
+				{#if coverUploads.ids.includes(book.id)}<span class="up" role="status">Kapak yükleniyor…</span>{/if}
+			</span>
 			<div>
 				<h1>{book.title}</h1>
 				{#if book.authors.length}<p class="muted">{book.authors.join(', ')}</p>{/if}
@@ -184,8 +188,19 @@
 		perspective: 800px;
 	}
 	.cvw {
+		position: relative;
 		display: block;
 		animation: coverIn 0.9s var(--e) 0.1s both;
+	}
+	.up {
+		position: absolute;
+		inset: auto 0 0 0;
+		padding: 4px;
+		font-size: var(--fs-12);
+		text-align: center;
+		background: rgb(0 0 0 / 0.55);
+		color: #fff;
+		border-radius: 0 0 3px 3px;
 	}
 	h1 {
 		font-size: var(--fs-22);

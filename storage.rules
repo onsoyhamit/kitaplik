@@ -1,6 +1,6 @@
 rules_version = '2';
 // Yalnız sahibine ait users/{uid}/** alanı; geri kalan her şey kapalı.
-// Yazma yalnız tanımlı yollara, yalnız WebP ve boyut sınırları içinde.
+// Yazma yalnız tanımlı yollara, yalnız WebP (ya da yedek JPEG) ve boyut sınırları içinde.
 service firebase.storage {
   match /b/{bucket}/o {
     function isOwner(uid) {
@@ -9,18 +9,26 @@ service firebase.storage {
         && request.auth.token.email_verified == true;
     }
 
+    // Kitap kapakları: thumb (~160 px, ≤ 200 KB) ve full (~800 px, ≤ 1,5 MB).
+    // WebP; WebP kodlayamayan tarayıcılar (iOS Safari) için .jpg adıyla JPEG yedeği.
+    function coverType(name) {
+      return (name.matches('^(thumb|full)[.]webp$') && request.resource.contentType == 'image/webp')
+        || (name.matches('^(thumb|full)[.]jpg$') && request.resource.contentType == 'image/jpeg');
+    }
+
+    function coverSize(name) {
+      return (name.matches('^thumb[.].*') && request.resource.size <= 200 * 1024)
+        || (name.matches('^full[.].*') && request.resource.size <= 1536 * 1024);
+    }
+
     // Sahibi kendi klasörünü okuyabilir ve listeleyebilir (hesap silmede kapaklar listelenir).
     match /users/{uid}/{allPaths=**} {
       allow read: if isOwner(uid);
     }
 
-    // Kitap kapakları: thumb.webp (~160 px, ≤ 200 KB) ve full.webp (~800 px, ≤ 1,5 MB).
     match /users/{uid}/covers/{bookId}/{name} {
       allow delete: if isOwner(uid);
-      allow create, update: if isOwner(uid)
-        && request.resource.contentType == 'image/webp'
-        && ((name == 'thumb.webp' && request.resource.size <= 200 * 1024)
-          || (name == 'full.webp' && request.resource.size <= 1536 * 1024));
+      allow create, update: if isOwner(uid) && coverType(name) && coverSize(name);
     }
 
     match /{allPaths=**} {
