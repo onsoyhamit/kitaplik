@@ -1,5 +1,7 @@
 // Kitap modeli ve istemci tarafı arama/filtre/sıralama. Firebase'e bağımlı değildir (birim testli).
 
+import { sameIsbn } from '#lib/catalog/isbn.ts';
+
 export type BookStatus = 'unread' | 'reading' | 'read';
 
 export interface Book {
@@ -141,4 +143,10 @@ export function isPurgeDue(deletedAt: Date | null, now: Date): boolean {
 
 export function trashDaysLeft(deletedAt: Date, now: Date): number {
 	return Math.max(0, Math.ceil(TRASH_DAYS - (now.getTime() - deletedAt.getTime()) / DAY));
+}
+
+/** Çöpte olmayan kitaplar arasında aynı ISBN'li kitabı bulur (10/13 biçimi fark etmez). */
+export function findByIsbn(books: Book[], isbn: string): Book | null {
+	if (!isbn.trim()) return null;
+	return books.find((b) => !b.deletedAt && sameIsbn(b.isbn, isbn)) ?? null;
 }

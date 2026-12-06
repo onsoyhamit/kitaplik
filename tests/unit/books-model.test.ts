@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
 	filterBooks,
+	findByIsbn,
 	foldTr,
 	isPurgeDue,
 	matchesQuery,
@@ -121,4 +122,13 @@ test('isPurgeDue 30 günde, trashDaysLeft 0 altına inmez', () => {
 	expect(trashDaysLeft(now, now)).toBe(30);
 	expect(trashDaysLeft(new Date(now.getTime() - 29.5 * DAY), now)).toBe(1);
 	expect(trashDaysLeft(new Date(now.getTime() - 40 * DAY), now)).toBe(0);
+});
+
+test('findByIsbn 10/13 biçimini eşler, çöptekini bulmaz', () => {
+	const a = book({ isbn: '0-306-40615-2' });
+	const t = book({ isbn: '9780804429573', deletedAt: new Date() });
+	const list = [book(), a, t];
+	expect(findByIsbn(list, '9780306406157')).toBe(a);
+	expect(findByIsbn(list, '080442957X')).toBeNull();
+	expect(findByIsbn(list, '')).toBeNull();
 });
