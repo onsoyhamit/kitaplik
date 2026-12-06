@@ -34,6 +34,8 @@
 	let manual = $state('');
 	let manualError = $state('');
 	let seq = 0;
+	// Yalnız tekrarı önlemek için; ekranda gösterilmez, reaktif olması gerekmez.
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	const seen = new Set<string>();
 	const added = $derived(rows.filter((r) => r.state === 'added').length);
 
