@@ -7,3 +7,14 @@ Thumbs.db
 DEVELOPER.md
 AGENTS.md
 .opencode/
+
+# v2
+.superpowers/
+/build
+/.svelte-kit
+/test-results
+/playwright-report
+.env
+.env.*
+!.env.example
+*.log

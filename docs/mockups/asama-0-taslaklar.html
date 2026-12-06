@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitaplığım 2.0 — Ekran taslakları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Taslak sayfası — uygulama kodu değildir. Renkler Aşama 1 planındaki tokenlarla aynı. */
+.light{--bg:#F7F3EC;--surface:#EFE8DC;--text:#2A2420;--muted:#5E544B;--accent:#2F6D78;--on-accent:#FFFFFF;--border:#D9CFBF;--warn:#9A4A1E;--warn-bg:#F6E3D3;--st-no:#B3412F;--st-wip:#995C0C;--st-ok:#2E7D4F;--on-st:#FFFFFF}
+.dark{--bg:#171310;--surface:#231D18;--text:#F2EADF;--muted:#C2B5A6;--accent:#E2A64A;--on-accent:#171310;--border:#3A3029;--warn:#F0A77A;--warn-bg:#3A2418;--st-no:#EE8A78;--st-wip:#E2A64A;--st-ok:#6CC28A;--on-st:#171310}
+/* Koyu tema seçenekleri */
+.ink{--bg:#0F1A2B;--surface:#172540;--text:#EDE6D6;--muted:#A9B3C6;--accent:#8FD0E0;--on-accent:#0F1A2B;--border:#2B3B5C;--warn:#F4A27E;--warn-bg:#3A2530;--st-no:#F08C7E;--st-wip:#F2C46B;--st-ok:#7FD49B;--on-st:#0F1A2B}
+.wine{--bg:#1A0F14;--surface:#28161F;--text:#F3E7DF;--muted:#C9AEB4;--accent:#F0A58F;--on-accent:#1A0F14;--border:#46303B;--warn:#F6B48A;--warn-bg:#3D2418;--st-no:#F28B82;--st-wip:#EBC06A;--st-ok:#86D3A0;--on-st:#1A0F14}
+.lamp{--bg:#0D1915;--surface:#14251F;--text:#EEE8D8;--muted:#A9BBB1;--accent:#D8B46A;--on-accent:#0D1915;--border:#29413A;--warn:#F2A57F;--warn-bg:#3A2419;--st-no:#F0907F;--st-wip:#E8C46E;--st-ok:#8FD6A4;--on-st:#0D1915}
+.ink,.wine,.lamp{color-scheme:dark}
+.ink .tabs,.wine .tabs,.lamp .tabs{background:var(--surface)}
+.ink .chip.on,.wine .chip.on,.lamp .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ink .dot,.wine .dot,.lamp .dot{box-shadow:0 0 0 2px color-mix(in srgb,var(--bg) 60%,transparent)}
+.ink .cv,.wine .cv,.lamp .cv{border:1px solid rgba(255,255,255,.08)}
+.vh{font:600 18px/1.2 Fraunces,Georgia,serif;margin:28px 0 4px}
+.vh:first-child{margin-top:0}
+.vp{margin:0 0 14px;color:#5E544B;font-size:14px}
+:root{--r-sm:6px;--r-lg:12px;--e:cubic-bezier(.22,.8,.24,1)}
+
+/* Eski başlık: "Hamit'in Kütüphanesi" daktiloyla yazılır, altında büyük "Kitaplığım" */
+.mast{text-align:center;margin:10px 0 16px}
+.hmast{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap}
+.hmast .eb{margin:0;font-size:14px;font-style:italic;color:var(--muted);min-height:1.3em}
+.ttl{font:600 28px/1.12 Fraunces,Georgia,serif;color:var(--accent);margin:0;letter-spacing:-.01em}
+.tot{margin:4px 0 0;font-style:italic;color:var(--muted);font-size:14px}
+.tot b{color:var(--text);font-style:normal;font-variant-numeric:tabular-nums}
+.tw::after{content:"";display:inline-block;width:2px;height:.95em;margin-left:2px;vertical-align:-.12em;border-radius:1px;background:var(--accent);animation:blink 1.05s steps(1) infinite}
+.tw.done::after{display:none}
+
+/* Animasyonlar (1.x ile aynı his) */
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rowIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+@keyframes coverIn{from{opacity:0;transform:rotateY(-80deg) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes popSt{50%{transform:scale(1.15)}}
+@keyframes blink{50%{opacity:0}}
+.anim .mast{animation:in .55s var(--e) both}
+.anim .search{animation:in .55s var(--e) 60ms both}
+.anim .chips{animation:in .55s var(--e) 120ms both}
+.anim .bk,.anim .gi,.anim .person{animation:rowIn .5s var(--e) both;animation-delay:calc(var(--i,0)*55ms + 150ms)}
+.anim .hero .cv.l{animation:coverIn .9s var(--e) .1s both}
+.anim .sts,.anim .card{animation:in .55s var(--e) .25s both}
+.sb2.on{animation:popSt .35s var(--e)}
+.hero{perspective:800px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.replay{position:fixed;right:24px;bottom:24px;z-index:9;min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#2A2420;color:#F7F3EC;font:600 14px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+
+/* Okuma durumu: küçük renkli sembol düğmeleri */
+.sts{display:flex;align-items:center;gap:6px;margin:0 0 16px}
+.sb2{width:44px;height:44px;border-radius:50%;display:grid;place-content:center;color:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent);background:transparent;cursor:pointer}
+.sb2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sb2.on{background:var(--c);border-color:var(--c);color:var(--on-st)}
+.sb2.no{--c:var(--st-no)}.sb2.wip{--c:var(--st-wip)}.sb2.ok{--c:var(--st-ok)}
+.stl{margin-left:6px;font-size:14px;font-weight:600}
+.stl.no{color:var(--st-no)}.stl.wip{color:var(--st-wip)}.stl.ok{color:var(--st-ok)}
+*{box-sizing:border-box}
+body{margin:0;background:#E4E1DC;font:16px/1.5 "DM Sans",system-ui,sans-serif;color:#2A2420}
+.page{max-width:1640px;margin:0 auto;padding:40px 32px 80px}
+.page>header h1{font:600 36px/1.15 Fraunces,Georgia,serif;margin:0 0 6px}
+.page>header p{margin:0 0 4px;color:#5E544B;max-width:760px}
+.sec{margin-top:48px}
+.sec>h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 4px}
+.sec>p{margin:0 0 20px;color:#5E544B;font-size:14px;max-width:760px}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-size:14px;color:#5E544B;margin:10px 4px 0;max-width:375px}
+.cap b{color:#2A2420}
+
+/* Telefon çerçevesi */
+.phone{width:375px;height:780px;border-radius:36px;border:10px solid #1d1a17;overflow:hidden;position:relative;background:var(--bg);color:var(--text);display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(0,0,0,.18)}
+.sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:12px;font-weight:600;color:var(--text)}
+.scr{flex:1;overflow:hidden;padding:8px 20px 0;display:flex;flex-direction:column}
+.scr>*{flex-shrink:0}
+.h1{font:600 28px/1.15 Fraunces,Georgia,serif;margin:0}
+.h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0}
+.muted{color:var(--muted)}
+.s14{font-size:14px}.s12{font-size:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 16px "DM Sans",sans-serif;width:100%}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.g{background:#fff;color:#2A2420;border-color:var(--border)}
+.dark .btn.g{background:#F2EADF;color:#171310;border-color:#F2EADF}
+.fld{display:block;font-size:14px;color:var(--muted);margin-bottom:14px}
+.inp{margin-top:6px;min-height:48px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;padding:0 14px;color:var(--muted);font-size:16px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--border)}
+.lnk{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Liste */
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 0 14px}
+.search{min-height:44px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--muted);font-size:16px}
+.chips{display:flex;gap:8px;margin:12px -20px 6px;padding:0 20px;overflow:hidden}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--border);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--text)}
+.chip.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.chip .n{font-size:12px;opacity:.8}
+.bk{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.cv{width:44px;height:64px;flex:none;border-radius:3px;display:flex;align-items:flex-end;padding:5px;font:600 12px/1.1 Fraunces,serif;color:#fff;position:relative;overflow:hidden}
+.cv::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:rgba(0,0,0,.18)}
+.bt{flex:1;min-width:0}
+.bt .t{font-weight:600;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt .a{font-size:14px;color:var(--muted)}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--muted);margin-top:3px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--st-no)}
+.dot.r{background:var(--st-ok)}.dot.k{background:var(--st-wip)}
+.loan{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--surface);color:var(--text);white-space:nowrap}
+.loan.late{background:var(--warn-bg);color:var(--warn)}
+
+/* Alt sekme çubuğu */
+.tabs{flex:none;height:72px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--bg);padding-bottom:6px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);font-weight:500}
+.tab.on{color:var(--accent)}
+.tab.add span{width:48px;height:48px;border-radius:var(--r-lg);background:var(--accent);color:var(--on-accent);display:grid;place-content:center}
+
+/* Detay */
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ib{width:44px;height:44px;border-radius:var(--r-sm);display:grid;place-content:center;color:var(--text)}
+.hero{display:flex;gap:16px;align-items:flex-end;margin-bottom:16px}
+.cv.l{width:96px;height:140px;font-size:16px;padding:9px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;margin-bottom:16px}
+.seg div{min-height:44px;display:grid;place-content:center;font-size:14px;font-weight:500;color:var(--muted);border-right:1px solid var(--border)}
+.seg div:last-child{border-right:0}
+.seg .on{background:var(--accent);color:var(--on-accent);font-weight:600}
+.card{border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;background:var(--surface);margin-bottom:14px}
+.card .ct{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--muted)}
+.mini{min-height:40px;padding:0 14px;border-radius:var(--r-sm);font:600 14px "DM Sans",sans-serif;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.mini.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.note{padding:10px 0;border-top:1px solid var(--border);font-size:14px}
+.note:first-of-type{border-top:0}
+.pg{font-size:12px;font-weight:600;color:var(--accent);margin-right:6px}
+.thumbs{display:flex;gap:8px;margin-top:8px}
+.thumbs span{width:48px;height:62px;border-radius:var(--r-sm);background:linear-gradient(160deg,#d8cdbb,#bfb19b)}
+
+/* Ödünç */
+.person{border:1px solid var(--border);border-radius:var(--r-lg);margin-bottom:12px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-content:center;font-weight:600;font-size:14px}
+.pl{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--border)}
+.pl .cv{width:30px;height:44px;font-size:12px;padding:3px}
+.ret{margin-left:auto}
+
+/* Masaüstü */
+.desk{width:1280px;height:760px;border-radius:14px;overflow:hidden;border:1px solid #c9c2b8;display:grid;grid-template-columns:232px 1fr 380px;background:var(--bg);color:var(--text);box-shadow:0 18px 40px rgba(0,0,0,.14);transform-origin:top left}
+.dwrap{width:100%;overflow-x:auto;padding-bottom:8px}
+.side{border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.side .brand{font:600 22px Fraunces,serif;margin:0 10px 20px}
+.nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--r-sm);font-weight:500;color:var(--muted)}
+.nav.on{background:var(--surface);color:var(--text);font-weight:600}
+.nav .c{margin-left:auto;font-size:12px}
+.side .addb{margin-top:16px}
+.mid{padding:24px 28px;overflow:hidden}
+.mtop{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.mtop .search{flex:1;max-width:340px}
+.mtop .h1{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:22px 18px;margin-top:18px}
+.gi .cv{width:100%;height:auto;aspect-ratio:2/3;font-size:14px;padding:10px}
+.gi .t{font-weight:600;font-size:14px;margin-top:8px;line-height:1.3}
+.gi .a{font-size:12px;color:var(--muted)}
+.gi.sel .cv{outline:3px solid var(--accent);outline-offset:3px}
+.right{border-left:1px solid var(--border);padding:24px;overflow:hidden;background:var(--bg)}
+.notes-list{margin-top:4px}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Kitaplığım 2.0 — Ekran taslakları</h1>
+  <p>Aşama 0. Bunlar görünüm taslağıdır, çalışan uygulama değildir. Renkler, yazı boyutları ve yerleşim onaylanınca kodlamaya geçilecek.</p>
+  <p class="s14">Yazı ölçeği: 12 · 14 · 16 · 18 · 22 · 28 · 36 px — en küçük yazı 12 px. Bütün metin/zemin çiftleri en az 4,5:1 kontrast.</p>
+</header>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-books" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM9 4h4v16H9zM14.5 5.2l3.8-1 3.7 14.6-3.8 1z"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M4 17l3 3 3-3M14 6h6M14 12h4M14 18h2"/></symbol>
+  <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3 20h18M5 20V6h3v14M10 20V9h3v11M15 20l2-12 3 .5-2 11.5"/></symbol>
+</svg>
+
+<section class="sec">
+  <h2>Telefon · açık tema</h2>
+  <p>Alt sekmeler: Kitaplar, Ödünç, Ekle, Notlar, Profil. Ekle düğmesi doğrudan barkod tarayıcıyı açar; elle ekleme oradan bir dokunuşla.</p>
+  <div class="row">
+
+    <!-- 1. Giriş -->
+    <div>
+      <div class="phone light">
+        <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
+        <div class="scr" style="padding-top:56px">
+          <svg class="i" style="width:40px;height:40px;color:var(--accent)"><use href="#i-books"/></svg>
+          <h1 class="h1" style="font-size:36px;margin-top:14px">Kitaplığım</h1>
+          <p class="muted" style="margin:6px 0 32px">Kitapların, notların ve kime ne verdiğin — tek yerde.</p>
+          <div class="btn g">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>
+            Google ile devam et
+          </div>
+          <div class="or">veya e-postayla</div>
+          <label class="fld">E-posta<div class="inp">ornek@eposta.com</div></label>
+          <label class="fld">Şifre<div class="inp">••••••••</div></label>
+          <div class="btn p" style="margin-top:4px">Giriş yap</div>
+          <p class="s14" style="text-align:center;margin:18px 0 6px"><span class="lnk">Şifremi unuttum</span></p>
+          <p class="s14 muted" style="text-align:center;margin:0">Hesabın yok mu? <span class="lnk">Kayıt ol</span></p>
+        </div>
+      </div>
+      <p class="cap"><b>Giriş.</b> Google birincil düğme. Tanıtım slaytları kaldırıldı; açıklama tek cümle.</p>
+    </div>
+
+    <!-- 2. Kitaplar -->
+    <div>
+      <div class="phone light">
+        <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
+        <div class="scr">
+          <div class="mast"><div class="hmast"><p class="eb" data-tw="Hamit'in Kütüphanesi"></p><h1 class="ttl">Kitaplığım</h1></div><p class="tot">Toplam <b data-count="128">128</b> kitap</p></div>
+          <div class="search"><svg class="i"><use href="#i-search"/></svg>Kitap, yazar veya ISBN ara</div>
+          <div class="chips">
+            <span class="chip on">Tümü <span class="n">128</span></span>
+            <span class="chip">Okuyorum <span class="n">3</span></span>
+            <span class="chip">Okunmadı <span class="n">91</span></span>
+            <span class="chip">Ödünçte <span class="n">4</span></span>
+          </div>
+          <div class="s12 muted" style="display:flex;justify-content:space-between;margin:6px 0 2px"><span>Son eklenen</span><span style="display:flex;align-items:center;gap:4px"><svg class="i" style="width:16px;height:16px"><use href="#i-sort"/></svg>Sırala</span></div>
+          <div class="bk"><span class="cv" style="background:#7A4B3A">Kürk</span><div class="bt"><div class="t">Kürk Mantolu Madonna</div><div class="a">Sabahattin Ali</div><div class="st"><span class="dot k"></span>Okuyorum · s. 112</div></div></div>
+          <div class="bk"><span class="cv" style="background:#2F5D50">Tutunamayanlar</span><div class="bt"><div class="t">Tutunamayanlar</div><div class="a">Oğuz Atay</div><div class="st"><span class="dot r"></span>Okundu</div></div><span class="loan late">Ahmet · 46 gün</span></div>
+          <div class="bk"><span class="cv" style="background:#8A6A2E">Saatleri</span><div class="bt"><div class="t">Saatleri Ayarlama Enstitüsü</div><div class="a">Ahmet Hamdi Tanpınar</div><div class="st"><span class="dot"></span>Okunmadı</div></div></div>
+          <div class="bk"><span class="cv" style="background:#3E4C6B">Dune</span><div class="bt"><div class="t">Dune</div><div class="a">Frank Herbert</div><div class="st"><span class="dot r"></span>Okundu</div></div><span class="loan">Elif · 9 gün</span></div>
+          <div class="bk"><span class="cv" style="background:#5B3F5E">Beyaz</span><div class="bt"><div class="t">Beyaz Diş</div><div class="a">Jack London</div><div class="st"><span class="dot"></span>Okunmadı</div></div></div>
+          <div class="bk" style="border-bottom:0"><span class="cv" style="background:#6B5B3E">İnce</span><div class="bt"><div class="t">İnce Memed</div><div class="a">Yaşar Kemal</div><div class="st"><span class="dot r"></span>Okundu</div></div></div>
+        </div>
+        <nav class="tabs">
+          <div class="tab on"><svg class="i"><use href="#i-books"/></svg>Kitaplar</div>
+          <div class="tab"><svg class="i"><use href="#i-swap"/></svg>Ödünç</div>
+          <div class="tab add"><span><svg class="i"><use href="#i-scan"/></svg></span></div>
+          <div class="tab"><svg class="i"><use href="#i-note"/></svg>Notlar</div>
+          <div class="tab"><svg class="i"><use href="#i-user"/></svg>Profil</div>
+        </nav>
+      </div>
+      <p class="cap"><b>Kitaplar.</b> Durum her satırda yazıyla. Ödünçteki kitapta kimde olduğu ve kaç gündür; gecikmişse turuncu.</p>
+    </div>
+
+    <!-- 3. Kitap detay -->
+    <div>
+      <div class="phone light">
+        <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
+        <div class="scr">
+          <div class="dh"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><span class="ib"><svg class="i"><use href="#i-edit"/></svg></span></div>
+          <div class="hero">
+            <span class="cv l" style="background:#2F5D50">Tutunamayanlar</span>
+            <div>
+              <h2 class="h2">Tutunamayanlar</h2>
+              <div class="muted">Oğuz Atay</div>
+              <div class="s12 muted" style="margin-top:6px">İletişim Yayınları · 724 s.<br>ISBN 978-975-470-000-4</div>
+            </div>
+          </div>
+          <div class="sts" role="radiogroup" aria-label="Okuma durumu"><span class="sb2 no" title="Okunmadı" aria-label="Okunmadı"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span><span class="sb2 wip" title="Okuyorum" aria-label="Okuyorum"><svg viewBox="0 0 24 24"><path d="M12 12c-1.5-2.3-2.7-3.5-4.5-3.5a3.5 3.5 0 0 0 0 7c1.8 0 3-1.2 4.5-3.5 1.5-2.3 2.7-3.5 4.5-3.5a3.5 3.5 0 0 1 0 7c-1.8 0-3-1.2-4.5-3.5z"/></svg></span><span class="sb2 ok on" title="Okundu" aria-label="Okundu" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span><span class="stl ok">Okundu</span></div>
+          <div class="card" style="background:var(--warn-bg);border-color:transparent">
+            <div class="ct"><span class="lbl" style="color:var(--warn)">ÖDÜNÇTE · GECİKTİ</span></div>
+            <div style="font-weight:600">Ahmet'te — 21 Ekim'den beri</div>
+            <div class="s14" style="color:var(--warn);margin-bottom:10px">İade tarihi 21 Kasım'dı (15 gün geçti)</div>
+            <div style="display:flex;gap:8px"><span class="mini p">Geri geldi</span><span class="mini">Süreyi uzat</span></div>
+          </div>
+          <div class="card" style="background:transparent">
+            <div class="ct"><span class="lbl">NOTLAR · 3</span><span class="mini" style="min-height:36px"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>Not ekle</span></div>
+            <div class="note"><span class="pg">s. 302</span>“Tutunamayanlar ansiklopedisi” bölümü çok iyi.<div class="thumbs"><span></span><span></span></div></div>
+          </div>
+        </div>
+        <nav class="tabs">
+          <div class="tab on"><svg class="i"><use href="#i-books"/></svg>Kitaplar</div>
+          <div class="tab"><svg class="i"><use href="#i-swap"/></svg>Ödünç</div>
+          <div class="tab add"><span><svg class="i"><use href="#i-scan"/></svg></span></div>
+          <div class="tab"><svg class="i"><use href="#i-note"/></svg>Notlar</div>
+          <div class="tab"><svg class="i"><use href="#i-user"/></svg>Profil</div>
+        </nav>
+      </div>
+      <p class="cap"><b>Kitap detayı.</b> Durum tek dokunuşla değişir. Ödünç ve notlar ayrı kartlarda; notlar sayfa numaralı, fotoğraflı olabilir.</p>
+    </div>
+
+    <!-- 4. Ödünç -->
+    <div>
+      <div class="phone light">
+        <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
+        <div class="scr">
+          <div class="top"><div><h1 class="h1">Ödünç</h1><div class="s14 muted" style="margin-top:4px">4 kitap · 3 kişide · 1 gecikmiş</div></div></div>
+          <div class="person">
+            <div class="ph"><span class="av">A</span><div><div style="font-weight:600">Ahmet</div><div class="s12 muted">2 kitap · toplam 7 kez aldı</div></div></div>
+            <div class="pl"><span class="cv" style="background:#2F5D50">T</span><div class="bt"><div class="t" style="font-size:14px">Tutunamayanlar</div><div class="s12" style="color:var(--warn);font-weight:600">46 gün · 15 gün gecikti</div></div><span class="mini ret">Geri geldi</span></div>
+            <div class="pl"><span class="cv" style="background:#8A3B3B">K</span><div class="bt"><div class="t" style="font-size:14px">Kuyucaklı Yusuf</div><div class="s12 muted">12 gün</div></div><span class="mini ret">Geri geldi</span></div>
+          </div>
+          <div class="person">
+            <div class="ph"><span class="av">E</span><div><div style="font-weight:600">Elif</div><div class="s12 muted">1 kitap</div></div></div>
+            <div class="pl"><span class="cv" style="background:#3E4C6B">D</span><div class="bt"><div class="t" style="font-size:14px">Dune</div><div class="s12 muted">9 gün · iade 20 Aralık</div></div><span class="mini ret">Geri geldi</span></div>
+          </div>
+          <div class="person">
+            <div class="ph"><span class="av">M</span><div><div style="font-weight:600">Murat</div><div class="s12 muted">1 kitap</div></div></div>
+            <div class="pl"><span class="cv" style="background:#5B3F5E">S</span><div class="bt"><div class="t" style="font-size:14px">Simyacı</div><div class="s12 muted">3 gün</div></div><span class="mini ret">Geri geldi</span></div>
+          </div>
+          <p class="s14" style="text-align:center;margin:6px 0"><span class="lnk">Geçmiş ödünçler</span></p>
+        </div>
+        <nav class="tabs">
+          <div class="tab"><svg class="i"><use href="#i-books"/></svg>Kitaplar</div>
+          <div class="tab on"><svg class="i"><use href="#i-swap"/></svg>Ödünç</div>
+          <div class="tab add"><span><svg class="i"><use href="#i-scan"/></svg></span></div>
+          <div class="tab"><svg class="i"><use href="#i-note"/></svg>Notlar</div>
+          <div class="tab"><svg class="i"><use href="#i-user"/></svg>Profil</div>
+        </nav>
+      </div>
+      <p class="cap"><b>Ödünç.</b> Kişiye göre gruplu: "kimde ne var" tek bakışta. Gecikmiş olan en üstte.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Telefon · koyu tema</h2>
+  <p>Zemin, kartlar ve alt çubuk ayrı tonlarda. Profil'den Açık / Koyu / Sistem seçilir.</p>
+  <div id="darkvariants"></div>
+  <div class="row" id="darkset" hidden>
+    <div>
+      <div class="phone dark">
+        <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
+        <div class="scr">
+          <div class="mast"><div class="hmast"><p class="eb" data-tw="Hamit'in Kütüphanesi"></p><h1 class="ttl">Kitaplığım</h1></div><p class="tot">Toplam <b data-count="128">128</b> kitap</p></div>
+          <div class="search"><svg class="i"><use href="#i-search"/></svg>Kitap, yazar veya ISBN ara</div>
+          <div class="chips">
+            <span class="chip">Tümü <span class="n">128</span></span>
+            <span class="chip on">Okuyorum <span class="n">3</span></span>
+            <span class="chip">Okunmadı <span class="n">91</span></span>
+            <span class="chip">Ödünçte <span class="n">4</span></span>
+          </div>
+          <div class="bk"><span class="cv" style="background:#7A4B3A">Kürk</span><div class="bt"><div class="t">Kürk Mantolu Madonna</div><div class="a">Sabahattin Ali</div><div class="st"><span class="dot k"></span>Okuyorum · s. 112</div></div></div>
+          <div class="bk"><span class="cv" style="background:#2F5D50">Yüzyıllık</span><div class="bt"><div class="t">Yüzyıllık Yalnızlık</div><div class="a">Gabriel García Márquez</div><div class="st"><span class="dot k"></span>Okuyorum · s. 40</div></div></div>
+          <div class="bk" style="border-bottom:0"><span class="cv" style="background:#3E4C6B">Suç</span><div class="bt"><div class="t">Suç ve Ceza</div><div class="a">Fyodor Dostoyevski</div><div class="st"><span class="dot k"></span>Okuyorum · s. 515</div></div></div>
+        </div>
+        <nav class="tabs">
+          <div class="tab on"><svg class="i"><use href="#i-books"/></svg>Kitaplar</div>
+          <div class="tab"><svg class="i"><use href="#i-swap"/></svg>Ödünç</div>
+          <div class="tab add"><span><svg class="i"><use href="#i-scan"/></svg></span></div>
+          <div class="tab"><svg class="i"><use href="#i-note"/></svg>Notlar</div>
+          <div class="tab"><svg class="i"><use href="#i-user"/></svg>Profil</div>
+        </nav>
+      </div>
+      <p class="cap"><b>Kitaplar · koyu.</b> "Okuyorum" filtresi seçili.</p>
+    </div>
+    <div>
+      <div class="phone dark">
+        <div class="sb"><span>9:41</span><span>●●● 4G</span></div>
+        <div class="scr">
+          <div class="dh"><span class="ib"><svg class="i"><use href="#i-back"/></svg></span><span class="ib"><svg class="i"><use href="#i-edit"/></svg></span></div>
+          <div class="hero">
+            <span class="cv l" style="background:#7A4B3A">Kürk Mantolu Madonna</span>
+            <div><h2 class="h2">Kürk Mantolu Madonna</h2><div class="muted">Sabahattin Ali</div><div class="s12 muted" style="margin-top:6px">YKY · 160 s.<br>Başladın: 28 Kasım</div></div>
+          </div>
+          <div class="sts" role="radiogroup" aria-label="Okuma durumu"><span class="sb2 no" title="Okunmadı" aria-label="Okunmadı"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span><span class="sb2 wip on" title="Okuyorum" aria-label="Okuyorum" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M12 12c-1.5-2.3-2.7-3.5-4.5-3.5a3.5 3.5 0 0 0 0 7c1.8 0 3-1.2 4.5-3.5 1.5-2.3 2.7-3.5 4.5-3.5a3.5 3.5 0 0 1 0 7c-1.8 0-3-1.2-4.5-3.5z"/></svg></span><span class="sb2 ok" title="Okundu" aria-label="Okundu"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span><span class="stl wip">Okuyorum · s. 112</span></div>
+          <div class="card">
+            <div class="ct"><span class="lbl">ÖDÜNÇ</span></div>
+            <div class="s14 muted" style="margin-bottom:10px">Bu kitap sende.</div>
+            <span class="mini p"><svg class="i" style="width:18px;height:18px"><use href="#i-swap"/></svg>Ödünç ver</span>
+          </div>
+          <div class="card" style="background:transparent">
+            <div class="ct"><span class="lbl">NOTLAR · 1</span><span class="mini" style="min-height:36px"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>Not ekle</span></div>
+            <div class="note"><span class="pg">s. 56</span>Maria Puder'in otoportresi sahnesi.</div>
+          </div>
+        </div>
+        <nav class="tabs">
+          <div class="tab on"><svg class="i"><use href="#i-books"/></svg>Kitaplar</div>
+          <div class="tab"><svg class="i"><use href="#i-swap"/></svg>Ödünç</div>
+          <div class="tab add"><span><svg class="i"><use href="#i-scan"/></svg></span></div>
+          <div class="tab"><svg class="i"><use href="#i-note"/></svg>Notlar</div>
+          <div class="tab"><svg class="i"><use href="#i-user"/></svg>Profil</div>
+        </nav>
+      </div>
+      <p class="cap"><b>Detay · koyu.</b> Ödünçte değilken tek düğme: "Ödünç ver".</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Masaüstü · 1280 px</h2>
+  <p>Solda menü, ortada kapak ızgarası, sağda seçili kitabın detayı. Telefonla aynı veri, aynı renkler.</p>
+  <div class="dwrap">
+  <div class="desk light">
+    <aside class="side">
+      <div class="brand">Kitaplığım</div>
+      <div class="nav on"><svg class="i"><use href="#i-books"/></svg>Kitaplar<span class="c">128</span></div>
+      <div class="nav"><svg class="i"><use href="#i-swap"/></svg>Ödünç<span class="c">4</span></div>
+      <div class="nav"><svg class="i"><use href="#i-note"/></svg>Notlar<span class="c">57</span></div>
+      <div class="nav"><svg class="i"><use href="#i-shelf"/></svg>Raflar</div>
+      <div class="nav"><svg class="i"><use href="#i-user"/></svg>Profil</div>
+      <div class="btn p addb"><svg class="i"><use href="#i-plus"/></svg>Kitap ekle</div>
+    </aside>
+    <main class="mid">
+      <div class="mtop"><div class="mast" style="text-align:left;margin:0 auto 0 0"><div class="hmast" style="justify-content:flex-start"><p class="eb" data-tw="Hamit'in Kütüphanesi"></p><h1 class="ttl">Kitaplığım</h1></div><p class="tot">Toplam <b data-count="128">128</b> kitap</p></div><div class="search"><svg class="i"><use href="#i-search"/></svg>Kitap, yazar veya ISBN ara</div></div>
+      <div class="chips" style="margin:0;padding:0">
+        <span class="chip on">Tümü <span class="n">128</span></span><span class="chip">Okuyorum <span class="n">3</span></span><span class="chip">Okunmadı <span class="n">91</span></span><span class="chip">Okundu <span class="n">34</span></span><span class="chip">Ödünçte <span class="n">4</span></span>
+      </div>
+      <div class="grid">
+        <div class="gi"><span class="cv" style="background:#7A4B3A">Kürk Mantolu Madonna</span><div class="t">Kürk Mantolu Madonna</div><div class="a">Sabahattin Ali</div></div>
+        <div class="gi sel"><span class="cv" style="background:#2F5D50">Tutunamayanlar</span><div class="t">Tutunamayanlar</div><div class="a">Oğuz Atay</div></div>
+        <div class="gi"><span class="cv" style="background:#8A6A2E">Saatleri Ayarlama Enstitüsü</span><div class="t">Saatleri Ayarlama Enstitüsü</div><div class="a">A. H. Tanpınar</div></div>
+        <div class="gi"><span class="cv" style="background:#3E4C6B">Dune</span><div class="t">Dune</div><div class="a">Frank Herbert</div></div>
+        <div class="gi"><span class="cv" style="background:#5B3F5E">Beyaz Diş</span><div class="t">Beyaz Diş</div><div class="a">Jack London</div></div>
+        <div class="gi"><span class="cv" style="background:#6B5B3E">İnce Memed</span><div class="t">İnce Memed</div><div class="a">Yaşar Kemal</div></div>
+        <div class="gi"><span class="cv" style="background:#8A3B3B">Kuyucaklı Yusuf</span><div class="t">Kuyucaklı Yusuf</div><div class="a">Sabahattin Ali</div></div>
+        <div class="gi"><span class="cv" style="background:#2E5A6B">Simyacı</span><div class="t">Simyacı</div><div class="a">Paulo Coelho</div></div>
+        <div class="gi"><span class="cv" style="background:#4A5A3A">Suç ve Ceza</span><div class="t">Suç ve Ceza</div><div class="a">F. Dostoyevski</div></div>
+        <div class="gi"><span class="cv" style="background:#7A4B3A">Yüzyıllık Yalnızlık</span><div class="t">Yüzyıllık Yalnızlık</div><div class="a">G. G. Márquez</div></div>
+      </div>
+    </main>
+    <aside class="right">
+      <div class="hero">
+        <span class="cv l" style="background:#2F5D50">Tutunamayanlar</span>
+        <div><h2 class="h2">Tutunamayanlar</h2><div class="muted">Oğuz Atay</div><div class="s12 muted" style="margin-top:6px">İletişim · 724 s.</div></div>
+      </div>
+      <div class="sts" role="radiogroup" aria-label="Okuma durumu"><span class="sb2 no" title="Okunmadı" aria-label="Okunmadı"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span><span class="sb2 wip" title="Okuyorum" aria-label="Okuyorum"><svg viewBox="0 0 24 24"><path d="M12 12c-1.5-2.3-2.7-3.5-4.5-3.5a3.5 3.5 0 0 0 0 7c1.8 0 3-1.2 4.5-3.5 1.5-2.3 2.7-3.5 4.5-3.5a3.5 3.5 0 0 1 0 7c-1.8 0-3-1.2-4.5-3.5z"/></svg></span><span class="sb2 ok on" title="Okundu" aria-label="Okundu" aria-checked="true"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span><span class="stl ok">Okundu</span></div>
+      <div class="card" style="background:var(--warn-bg);border-color:transparent">
+        <div class="lbl" style="color:var(--warn)">ÖDÜNÇTE · GECİKTİ</div>
+        <div style="font-weight:600;margin-top:4px">Ahmet'te — 46 gündür</div>
+        <div style="display:flex;gap:8px;margin-top:10px"><span class="mini p">Geri geldi</span><span class="mini">Süreyi uzat</span></div>
+      </div>
+      <div class="lbl" style="margin:4px 0 2px">NOTLAR · 3</div>
+      <div class="notes-list">
+        <div class="note"><span class="pg">s. 87</span>Selim'in mektubu — ikinci okumada tekrar bak.</div>
+        <div class="note"><span class="pg">s. 302</span>“Tutunamayanlar ansiklopedisi” bölümü.</div>
+      </div>
+    </aside>
+  </div>
+  </div>
+</section>
+</div>
+<button class="replay" type="button" id="replay">Animasyonu tekrar oynat</button>
+<script>
+/* Koyu tema seçeneklerini aynı iki ekrandan üret */
+(() => {
+  const tpl = document.getElementById('darkset'), out = document.getElementById('darkvariants');
+  const V = [
+    ['ink', 'Mürekkep (seçildi)', 'Gece mavisi zemin, krem yazı, buz mavisi vurgu.']
+  ];
+  for (const [cls, title, desc] of V) {
+    const h = document.createElement('h3'); h.className = 'vh'; h.textContent = title;
+    const p = document.createElement('p'); p.className = 'vp'; p.textContent = desc;
+    const row = tpl.cloneNode(true); row.hidden = false; row.removeAttribute('id');
+    row.querySelectorAll('.phone.dark').forEach(ph => { ph.classList.remove('dark'); ph.classList.add(cls); });
+    out.append(h, p, row);
+  }
+  tpl.remove();
+})();
+/* Yalnızca taslak gösterimi için: 1.x'teki daktilo, sayaç ve giriş animasyonları */
+const RED = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function typeIt(el){
+  const full = el.dataset.tw; clearInterval(el._t);
+  if (RED){ el.textContent = full; return; }
+  let n = 0; el.textContent = ''; el.classList.add('tw'); el.classList.remove('done');
+  el._t = setInterval(() => { n++; el.textContent = full.slice(0, n);
+    if (n >= full.length){ clearInterval(el._t); el.classList.add('done'); } }, 26 + Math.random() * 18);
+}
+function countUp(el){
+  const n = +el.dataset.count; if (RED) return;
+  const t0 = performance.now();
+  (function s(t){ const p = Math.min(1, (t - t0) / 750); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(s); })(t0);
+}
+function play(){
+  document.querySelectorAll('.scr,.mid').forEach(s => [...s.querySelectorAll('.bk,.gi,.person')].forEach((el, i) => el.style.setProperty('--i', Math.min(i, 10))));
+  document.querySelectorAll('.phone,.desk').forEach(p => { p.classList.remove('anim'); void p.offsetWidth; p.classList.add('anim'); });
+  document.querySelectorAll('[data-tw]').forEach(typeIt);
+  document.querySelectorAll('[data-count]').forEach(countUp);
+}
+/* Durum düğmelerine dokununca seçim değişir (taslakta denemek için) */
+const LBL = { no: 'Okunmadı', wip: 'Okuyorum', ok: 'Okundu' };
+document.querySelectorAll('.sts').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.sb2'); if (!b) return;
+  g.querySelectorAll('.sb2').forEach(x => { x.classList.remove('on'); x.removeAttribute('aria-checked'); });
+  b.classList.add('on'); b.setAttribute('aria-checked', 'true');
+  const k = ['no', 'wip', 'ok'].find(c => b.classList.contains(c));
+  const l = g.querySelector('.stl'); l.className = 'stl ' + k; l.textContent = LBL[k];
+}));
+document.getElementById('replay').addEventListener('click', play);
+play();
+</script>
+</body>
+</html>
