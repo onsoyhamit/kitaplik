@@ -10,7 +10,9 @@ export default defineConfig({
 		command: 'npm run build && npm run preview -- --port 4173 --strictPort',
 		port: 4173,
 		reuseExistingServer: !process.env.CI,
-		timeout: 180_000
+		timeout: 180_000,
+		// e2e her zaman emülatöre bağlı derlemeyle koşar; canlı projeye asla dokunmaz.
+		env: { PUBLIC_USE_EMULATORS: 'true' }
 	},
 	projects: [
 		{ name: 'mobile', use: { ...devices['Pixel 7'] } },

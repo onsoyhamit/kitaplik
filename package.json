@@ -17,9 +17,11 @@
 		"test": "vitest run --project unit",
 		"test:rules": "firebase emulators:exec --only auth,firestore,storage --project demo-kitapligim \"vitest run --project emulator\"",
 		"test:e2e": "playwright test",
-		"emulators": "firebase emulators:start --project demo-kitapligim"
+		"emulators": "firebase emulators:start --project demo-kitapligim",
+		"test:e2e:emu": "firebase emulators:exec --only auth,firestore --project demo-kitapligim \"playwright test\""
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@eslint/js": "^10.0.1",
 		"@firebase/rules-unit-testing": "^6.0.0",
 		"@playwright/test": "^1.65.2",

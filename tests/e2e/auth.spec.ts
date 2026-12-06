@@ -1,0 +1,98 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import {
+	createVerifiedUser,
+	requireEmulator,
+	signInViaEmulator,
+	uniqueEmail,
+	verifyEmail
+} from './helpers.ts';
+
+test.describe('emülatörsüz', () => {
+	test('giriş yapmadan / açılınca /giris', async ({ page }) => {
+		await page.goto('/');
+		await expect(page).toHaveURL(/\/giris$/);
+		await expect(page.getByRole('button', { name: 'Google ile devam et' })).toBeVisible();
+	});
+
+	test('kayıtta şifre kuralı alanın altında görünür', async ({ page }) => {
+		await page.goto('/kayit');
+		await page.getByLabel('Adın').fill('Ali');
+		await page.getByLabel('E-posta').fill('ali@test.dev');
+		await page.getByLabel('Şifre', { exact: true }).fill('abcdefgh');
+		await page.getByRole('button', { name: 'Kayıt ol' }).click();
+		await expect(page.getByText('Şifre en az bir rakam içermeli.')).toBeVisible();
+	});
+
+	test('şifre göster/gizle', async ({ page }) => {
+		await page.goto('/giris');
+		const pw = page.getByLabel('Şifre', { exact: true });
+		await expect(pw).toHaveAttribute('type', 'password');
+		await page.getByRole('button', { name: 'Şifreyi göster' }).click();
+		await expect(pw).toHaveAttribute('type', 'text');
+	});
+
+	for (const path of ['/giris', '/kayit', '/sifre-sifirla']) {
+		test(`${path} sayfasında ciddi erişilebilirlik hatası yok`, async ({ page }) => {
+			await page.goto(path);
+			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+			const { violations } = await new AxeBuilder({ page }).analyze();
+			const serious = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+			expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+		});
+	}
+});
+
+test.describe('emülatörle', () => {
+	requireEmulator();
+
+	test('kayıt → doğrulama → Kitaplar', async ({ page }) => {
+		const email = uniqueEmail('kayit');
+		await page.goto('/kayit');
+		await page.getByLabel('Adın').fill('Ayşe');
+		await page.getByLabel('E-posta').fill(email);
+		await page.getByLabel('Şifre', { exact: true }).fill('abc12345');
+		await page.getByRole('button', { name: 'Kayıt ol' }).click();
+		await expect(page).toHaveURL(/\/dogrula$/);
+		await verifyEmail(email);
+		await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+		await expect(page).toHaveURL(/\/$/);
+		await expect(page.getByText("Ayşe'nin Kütüphanesi")).toBeVisible();
+	});
+
+	test('yanlış şifre mesajı', async ({ page }) => {
+		const email = uniqueEmail('yanlis');
+		await createVerifiedUser(email, 'abc12345');
+		await page.goto('/giris');
+		await page.getByLabel('E-posta').fill(email);
+		await page.getByLabel('Şifre', { exact: true }).fill('yanlis999');
+		await page.getByRole('button', { name: 'Giriş yap' }).click();
+		await expect(page.getByRole('alert')).toHaveText('E-posta veya şifre hatalı.');
+	});
+
+	test('Google ile giriş (emülatör hesabı)', async ({ page }) => {
+		await page.goto('/giris');
+		const popupPromise = page.waitForEvent('popup');
+		await page.getByRole('button', { name: 'Google ile devam et' }).click();
+		const popup = await popupPromise;
+		await popup.getByText('Add new account').click();
+		await popup.getByText('Auto-generate user information').click();
+		await popup.getByText('Sign in with Google.com').click();
+		await expect(page).toHaveURL(/\/$/);
+	});
+
+	test('masaüstünde yan menü, mobilde alt sekmeler', async ({ page, isMobile }) => {
+		const email = uniqueEmail('kabuk');
+		await createVerifiedUser(email, 'abc12345');
+		await signInViaEmulator(page, email, 'abc12345');
+		const side = page.getByRole('navigation', { name: 'Ana menü' });
+		const tabs = page.getByRole('navigation', { name: 'Sekmeler' });
+		if (isMobile) {
+			await expect(tabs).toBeVisible();
+			await expect(side).toBeHidden();
+		} else {
+			await expect(side).toBeVisible();
+			await expect(tabs).toBeHidden();
+		}
+	});
+});

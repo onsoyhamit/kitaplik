@@ -1,0 +1,68 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import AuthCard from '#lib/ui/AuthCard.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import TextField from '#lib/ui/TextField.svelte';
+	import PasswordField from '#lib/ui/PasswordField.svelte';
+	import GoogleMark from '#lib/ui/GoogleMark.svelte';
+	import { session, signInWithEmail, signInWithGoogle } from '#lib/auth/session.svelte.ts';
+	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
+
+	let email = $state('');
+	let password = $state('');
+	let busy = $state<'google' | 'email' | null>(null);
+	let error = $state<string | null>(null);
+
+	$effect(() => {
+		if (session.redirectError) error = authErrorMessage(errorCode(session.redirectError));
+	});
+
+	async function run(kind: 'google' | 'email', fn: () => Promise<void>) {
+		busy = kind;
+		error = null;
+		try {
+			await fn();
+		} catch (e) {
+			error = authErrorMessage(errorCode(e));
+		} finally {
+			busy = null;
+		}
+	}
+
+	function submit(e: SubmitEvent) {
+		e.preventDefault();
+		void run('email', () => signInWithEmail(email, password));
+	}
+</script>
+
+<svelte:head><title>Giriş · Kitaplığım</title></svelte:head>
+
+<AuthCard title="Kitaplığım" lead="Kitapların, notların ve kime ne verdiğin — tek yerde.">
+	{#if error}<p class="alert" role="alert">{error}</p>{/if}
+	<Button
+		variant="google"
+		busy={busy === 'google'}
+		disabled={!!busy}
+		onclick={() => run('google', signInWithGoogle)}
+	>
+		<GoogleMark /> Google ile devam et
+	</Button>
+	<div class="or">veya e-postayla</div>
+	<form onsubmit={submit} novalidate>
+		<TextField
+			label="E-posta"
+			type="email"
+			name="email"
+			autocomplete="email"
+			inputmode="email"
+			required
+			bind:value={email}
+		/>
+		<PasswordField bind:value={password} />
+		<Button type="submit" variant="primary" busy={busy === 'email'} disabled={!!busy}>Giriş yap</Button>
+	</form>
+	<div class="links">
+		<p><a href={resolve('/sifre-sifirla')}>Şifremi unuttum</a></p>
+		<p>Hesabın yok mu? <a href={resolve('/kayit')}>Kayıt ol</a></p>
+	</div>
+</AuthCard>

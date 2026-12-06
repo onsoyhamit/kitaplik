@@ -1,0 +1,60 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const PROJECT = 'demo-kitapligim';
+const AUTH = 'http://127.0.0.1:9099';
+
+export async function emulatorUp(): Promise<boolean> {
+	try {
+		await fetch(AUTH, { signal: AbortSignal.timeout(1000) });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+/** Emülatör gerektiren testleri, emülatör yoksa gerekçesiyle atlar. */
+export function requireEmulator() {
+	test.beforeAll(async () => {
+		test.skip(!(await emulatorUp()), 'Firebase emülatörü çalışmıyor (npm run test:e2e:emu ile koşulur)');
+	});
+}
+
+export function uniqueEmail(tag: string): string {
+	return `${tag}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@test.dev`;
+}
+
+export async function verifyEmail(email: string): Promise<void> {
+	const res = await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/oobCodes`);
+	const { oobCodes } = (await res.json()) as {
+		oobCodes: { email: string; requestType: string; oobLink: string }[];
+	};
+	const code = oobCodes.filter((c) => c.email === email && c.requestType === 'VERIFY_EMAIL').at(-1);
+	if (!code) throw new Error(`Doğrulama kodu yok: ${email}`);
+	await fetch(code.oobLink);
+}
+
+/** Emülatörde doğrulanmış e-posta hesabı açar. */
+export async function createVerifiedUser(email: string, password: string, displayName = 'Deneme') {
+	const res = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ email, password, displayName, returnSecureToken: true })
+	});
+	const { localId } = (await res.json()) as { localId: string };
+	await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:update`, {
+		method: 'POST',
+		headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+		body: JSON.stringify({ localId, emailVerified: true })
+	});
+	return localId;
+}
+
+/** Arayüzden e-posta/şifreyle girip Kitaplar sayfasının açılmasını bekler. */
+export async function signInViaEmulator(page: Page, email: string, password: string): Promise<void> {
+	await page.goto('/giris');
+	await page.getByLabel('E-posta').fill(email);
+	await page.getByLabel('Şifre', { exact: true }).fill(password);
+	await page.getByRole('button', { name: 'Giriş yap' }).click();
+	await expect(page).toHaveURL(/\/$/);
+	await expect(page.getByRole('heading', { name: 'Kitaplığım' })).toBeVisible();
+}
