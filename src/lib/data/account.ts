@@ -1,8 +1,22 @@
 import { collection, deleteDoc, doc, getDocs, limit, query, writeBatch } from 'firebase/firestore';
 import { getDb } from '../firebase/db.ts';
 
-/** Kullanıcının kendi users/{uid} ağacı. 1.x'ten kalanlar dahil; v2 alt koleksiyonları sonraki aşamalarda eklenir. */
-const SUBCOLLECTIONS = ['library', 'covers', 'notePhotos'] as const;
+/** Storage'daki kapak dosyalarını (users/{uid}/covers/**) siler. */
+async function deleteStorageCovers(uid: string): Promise<void> {
+	const [{ deleteObject, listAll, ref }, { getStorageClient }] = await Promise.all([
+		import('firebase/storage'),
+		import('../firebase/storage.ts')
+	]);
+	const walk = async (r: ReturnType<typeof ref>): Promise<void> => {
+		const res = await listAll(r);
+		await Promise.all(res.prefixes.map(walk));
+		await Promise.all(res.items.map((i) => deleteObject(i)));
+	};
+	await walk(ref(getStorageClient(), `users/${uid}/covers`));
+}
+
+/** Kullanıcının kendi users/{uid} ağacı: v2 koleksiyonları ve 1.x'ten kalanlar. */
+const SUBCOLLECTIONS = ['books', 'shelves', 'library', 'covers', 'notePhotos'] as const;
 /** Kapak ve not fotoğrafı belgeleri büyük (data URL); bir seferde az indirilir, iş parça parça ilerler. */
 const PAGE = 25;
 
@@ -12,6 +26,7 @@ const PAGE = 25;
  * çağıran taraf önce yeniden kimlik doğrulamalıdır.
  */
 export async function deleteUserTree(uid: string): Promise<void> {
+	await deleteStorageCovers(uid);
 	const db = getDb();
 	for (const name of SUBCOLLECTIONS) {
 		const col = collection(db, 'users', uid, name);

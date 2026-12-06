@@ -20,6 +20,7 @@ import {
 import { getAuthClient } from '../firebase/app.ts';
 import { profileName } from '../data/profile-logic.ts';
 import { stopProfile, watchProfile } from '../data/profile-store.svelte.ts';
+import { stopLibrary, watchLibrary } from '../books/store.svelte.ts';
 import { forgetProfileReady, markProfileReady } from '../data/profile-ready.ts';
 import { clearSettingsDirty, readStoredSettings, settingsDirty } from '../design/apply-theme.ts';
 import { detectGoogleMethod } from './google.ts';
@@ -67,6 +68,7 @@ function apply(u: User | null): void {
 	session.user = u;
 	if (!u) {
 		stopProfile();
+		stopLibrary();
 		session.status = 'signedOut';
 		session.pendingDelete = false;
 		forgetProfileReady();
@@ -90,6 +92,7 @@ function apply(u: User | null): void {
 	// Profil hemen dinlenir; tamamlama yazması arayüzü ve dinlemeyi bekletmez.
 	// Firestore ilk yükte değil, burada tembel yüklenir.
 	void watchProfile(u.uid);
+	void watchLibrary(u.uid);
 	completeProfile(u);
 }
 
@@ -194,6 +197,7 @@ export async function signOutAndClear(): Promise<boolean> {
 	signingOut = true;
 	try {
 		stopProfile();
+		stopLibrary();
 		clearSettingsDirty(); // bir sonraki kullanıcının hesabına bu cihazın seçimi gitmesin
 		await signOut(getAuthClient());
 		dbOpened = false;
@@ -258,6 +262,7 @@ export async function completePendingDelete(): Promise<void> {
 
 async function eraseAccount(u: User): Promise<void> {
 	stopProfile();
+	stopLibrary();
 	const { deleteUserTree } = await import('../data/account.ts');
 	await deleteUserTree(u.uid);
 	await deleteUser(u);

@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { doc, getDoc } from 'firebase/firestore';
 import { getDb } from '#lib/firebase/db.ts';
+import { library } from '#lib/books/store.svelte.ts';
 import {
 	deleteAccount,
 	initSession,
@@ -75,4 +76,6 @@ test('signOutAndClear oturumu kapatır ve temizliği başarılı bildirir', asyn
 	expect(await signOutAndClear()).toBe(true);
 	expect(session.status).toBe('signedOut');
 	expect(session.notice).toBeNull();
+	expect(library.books).toEqual([]);
+	expect(library.loaded).toBe(false);
 });

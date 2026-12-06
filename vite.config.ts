@@ -29,7 +29,8 @@ function cspDirectives(emulated: boolean): CspDirectives {
 			'https://books.google.com',
 			'https://*.googleusercontent.com',
 			'https://*.gstatic.com',
-			'https://firebasestorage.googleapis.com'
+			'https://firebasestorage.googleapis.com',
+			...emu
 		],
 		'connect-src': [
 			'self',

@@ -115,8 +115,8 @@ export function statusPatch(
 	b: Pick<Book, 'status' | 'startedAt' | 'finishedAt'>,
 	next: BookStatus,
 	now: Date
-): Partial<Book> {
-	const p: Partial<Book> = { status: next };
+): Partial<Pick<Book, 'status' | 'startedAt' | 'finishedAt'>> {
+	const p: Partial<Pick<Book, 'status' | 'startedAt' | 'finishedAt'>> = { status: next };
 	if (next === 'reading' && !b.startedAt) p.startedAt = now;
 	if (next === 'read' && !b.finishedAt) p.finishedAt = now;
 	return p;
