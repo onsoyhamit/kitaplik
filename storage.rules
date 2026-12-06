@@ -1,0 +1,15 @@
+rules_version = '2';
+// Yalnız sahibine ait users/{uid}/** alanı; geri kalan her şey kapalı.
+// Görsel türü/boyut sınırları Aşama 2'de eklenir.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/{allPaths=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
