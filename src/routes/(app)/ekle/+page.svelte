@@ -91,6 +91,7 @@
 		<button type="button" class="qbtn" onclick={() => (scanning = true)}>
 			<Icon name="scan" /> Barkod okut
 		</button>
+		<a class="qbtn" href={resolve('/(app)/ekle/seri')}>Arka arkaya okut</a>
 	</div>
 	<CatalogSearch bind:this={finder} onpick={pick} onmissing={missing} />
 </section>

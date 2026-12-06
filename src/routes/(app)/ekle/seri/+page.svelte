@@ -1,0 +1,270 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import ScannerView from '#lib/ui/ScannerView.svelte';
+	import TextField from '#lib/ui/TextField.svelte';
+	import Button from '#lib/ui/Button.svelte';
+	import { showToast } from '#lib/ui/toast.svelte.ts';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { findByIsbn } from '#lib/books/model.ts';
+	import { library } from '#lib/books/store.svelte.ts';
+	import { isValidIsbn, toIsbn13 } from '#lib/catalog/isbn.ts';
+	import { hitToInput, lookupIsbn } from '#lib/catalog/lookup.ts';
+	import { onMount } from 'svelte';
+
+	type RowState = 'looking' | 'added' | 'exists' | 'missing' | 'offline' | 'undone';
+	interface Row {
+		key: number;
+		isbn: string;
+		title: string;
+		authors: string;
+		state: RowState;
+		bookId: string;
+	}
+
+	const LABEL: Record<RowState, string> = {
+		looking: 'Aranıyor…',
+		added: 'Eklendi',
+		exists: 'Zaten kitaplığında',
+		missing: 'Katalogda yok',
+		offline: 'Bağlantı yok',
+		undone: 'Geri alındı'
+	};
+
+	let rows = $state<Row[]>([]);
+	let manual = $state('');
+	let manualError = $state('');
+	let seq = 0;
+	const seen = new Set<string>();
+	const added = $derived(rows.filter((r) => r.state === 'added').length);
+
+	onMount(() => {
+		void import('#lib/books/write.ts').catch(() => {});
+	});
+
+	function update(key: number, patch: Partial<Row>) {
+		rows = rows.map((r) => (r.key === key ? { ...r, ...patch } : r));
+	}
+
+	async function handle(isbn: string) {
+		const uid = session.user?.uid;
+		if (!uid || seen.has(isbn)) return;
+		seen.add(isbn);
+		const key = ++seq;
+		const have = findByIsbn(library.books, isbn);
+		if (have) {
+			rows = [
+				{ key, isbn, title: have.title, authors: have.authors.join(', '), state: 'exists', bookId: have.id },
+				...rows
+			];
+			return;
+		}
+		// Bağlantı yokken okutulan kitap yeniden okutulunca aynı satırda denenir.
+		const old = rows.find((r) => r.isbn === isbn);
+		rows = [
+			{ key, isbn, title: old?.title ?? '', authors: old?.authors ?? '', state: 'looking', bookId: '' },
+			...rows.filter((r) => r !== old)
+		];
+		try {
+			const hit = await lookupIsbn(isbn);
+			if (!hit) {
+				update(key, { state: 'missing' });
+				return;
+			}
+			const w = await import('#lib/books/write.ts');
+			const id = w.newBookId(uid);
+			// Sunucu onayı beklenmez: çevrimdışı olsa da kayıt kuyruğa girer.
+			w.createBook(uid, id, hitToInput(hit)).catch((e) => {
+				console.warn('Kitap kaydedilemedi.', e);
+				showToast({ message: `${hit.title} kaydedilemedi. Bağlantını kontrol et.` });
+			});
+			update(key, { state: 'added', title: hit.title, authors: hit.authors.join(', '), bookId: id });
+		} catch {
+			update(key, { state: 'offline' });
+			seen.delete(isbn);
+		}
+	}
+
+	async function undo(row: Row) {
+		const uid = session.user?.uid;
+		if (!uid) return;
+		const w = await import('#lib/books/write.ts');
+		// Yanlışlıkla eklenen kitap çöpe gider (30 gün geri alınabilir).
+		w.trashBook(uid, row.bookId).catch((e) => console.warn('Geri alınamadı.', e));
+		// Kitap büyük olasılıkla hâlâ kameranın önünde: bu oturumda yeniden eklenmez.
+		update(row.key, { state: 'undone' });
+	}
+
+	function addManual(e: SubmitEvent) {
+		e.preventDefault();
+		const isbn = isValidIsbn(manual) ? toIsbn13(manual) : null;
+		if (!isbn) {
+			manualError = 'ISBN geçerli görünmüyor.';
+			return;
+		}
+		manualError = '';
+		manual = '';
+		void handle(isbn);
+	}
+</script>
+
+<svelte:head><title>Arka arkaya okut · Kitaplığım</title></svelte:head>
+
+<div class="top">
+	<h1>Arka arkaya okut</h1>
+	<a class="done" href={resolve('/(app)')}>Bitti</a>
+</div>
+<p class="muted">Barkodları sırayla kameraya tut; bulunan kitaplar hemen eklenir.</p>
+
+<ScannerView inline onisbn={(isbn) => void handle(isbn)} />
+
+<form class="manual" onsubmit={addManual} novalidate>
+	<TextField
+		id="f-series-isbn"
+		label="ISBN"
+		bind:value={manual}
+		error={manualError}
+		inputmode="numeric"
+		autocomplete="off"
+		enterkeyhint="done"
+	/>
+	<Button type="submit">Ekle</Button>
+</form>
+
+<p class="count" aria-live="polite">Bu oturumda eklenen: {added}</p>
+
+<ul class="rows" aria-label="Okutulanlar">
+	{#each rows as r (r.key)}
+		<li class="row {r.state}">
+			<div class="bt">
+				<p class="t">{r.title || r.isbn}</p>
+				{#if r.authors}<p class="d">{r.authors}</p>{/if}
+				<p class="st">{LABEL[r.state]}</p>
+			</div>
+			{#if r.state === 'added'}
+				<button type="button" class="act" aria-label="{r.title} eklemesini geri al" onclick={() => undo(r)}>
+					Geri al
+				</button>
+			{:else if r.state === 'exists'}
+				<a class="act" href={resolve('/(app)/kitap/[id]', { id: r.bookId })}>Kitaba git</a>
+			{:else if r.state === 'missing' || r.state === 'offline'}
+				<a class="act" href="{resolve('/(app)/ekle')}?isbn={r.isbn}">Elle ekle</a>
+			{/if}
+		</li>
+	{/each}
+</ul>
+
+<style>
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	h1 {
+		font-size: var(--fs-28);
+		margin: 6px 0 4px;
+	}
+	.done {
+		display: grid;
+		place-content: center;
+		min-height: var(--tap);
+		padding: 0 16px;
+		border-radius: var(--r-sm);
+		background: var(--accent);
+		color: var(--on-accent);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.muted {
+		color: var(--muted);
+		margin: 0 0 12px;
+	}
+	.manual {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 8px;
+		align-items: start;
+		margin-top: 14px;
+	}
+	.manual :global(.btn) {
+		margin-top: 26px;
+	}
+	.count {
+		margin: 4px 0 8px;
+		font-weight: 600;
+	}
+	.rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 10px 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.bt {
+		flex: 1;
+		min-width: 0;
+	}
+	.t {
+		margin: 0;
+		font-weight: 600;
+	}
+	.d {
+		margin: 2px 0 0;
+		font-size: var(--fs-14);
+		color: var(--muted);
+	}
+	.st {
+		margin: 2px 0 0;
+		font-size: var(--fs-14);
+		color: var(--muted);
+	}
+	.st::before {
+		content: '';
+		display: inline-block;
+		width: 8px;
+		height: 8px;
+		margin-right: 6px;
+		border-radius: 50%;
+		background: var(--muted);
+	}
+	.added .st::before {
+		background: var(--st-ok);
+	}
+	.exists .st::before,
+	.missing .st::before,
+	.offline .st::before {
+		background: var(--st-wip);
+	}
+	.act {
+		flex: none;
+		display: grid;
+		place-content: center;
+		min-height: var(--tap);
+		padding: 0 12px;
+		border-radius: var(--r-sm);
+		border: 1px solid var(--border);
+		background: none;
+		color: var(--text);
+		font: inherit;
+		font-size: var(--fs-14);
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.row {
+			animation: in 0.35s var(--e) both;
+		}
+		@keyframes in {
+			from {
+				opacity: 0;
+				transform: translateX(-12px);
+			}
+		}
+	}
+</style>
