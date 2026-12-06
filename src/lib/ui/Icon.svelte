@@ -16,7 +16,9 @@
 		trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
 		external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
 		shelf: 'M4 4v16M20 4v16M4 9h16M4 15h16',
-		restore: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4'
+		restore: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4',
+		scan: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M13 9v6M16 9v6',
+		close: 'M6 6l12 12M18 6L6 18'
 	} as const;
 	export type IconName = keyof typeof PATHS;
 </script>

@@ -4,6 +4,8 @@
 	import { page } from '$app/state';
 	import BookForm from '#lib/ui/BookForm.svelte';
 	import CatalogSearch from '#lib/ui/CatalogSearch.svelte';
+	import ScannerView from '#lib/ui/ScannerView.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { findByIsbn, type BookInput } from '#lib/books/model.ts';
@@ -18,6 +20,18 @@
 	let initial = $state<BookInput | undefined>(undefined);
 	let formKey = $state(0);
 	let fromCatalog = $state(false);
+	let scanning = $state(false);
+
+	function scanned(isbn: string) {
+		scanning = false;
+		void finder?.search(isbn);
+	}
+
+	async function closeScanner() {
+		scanning = false;
+		await tick();
+		document.getElementById('f-catalog')?.focus();
+	}
 
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
 	onMount(() => {
@@ -73,8 +87,17 @@
 
 <section class="quick" aria-labelledby="quick-h">
 	<h2 id="quick-h">Hızlı ekle</h2>
+	<div class="qa">
+		<button type="button" class="qbtn" onclick={() => (scanning = true)}>
+			<Icon name="scan" /> Barkod okut
+		</button>
+	</div>
 	<CatalogSearch bind:this={finder} onpick={pick} onmissing={missing} />
 </section>
+
+{#if scanning}
+	<ScannerView onisbn={scanned} onclose={closeScanner} />
+{/if}
 
 <section bind:this={formBox} class="manual" aria-labelledby="form-h">
 	<h2 id="form-h">Kitap bilgileri</h2>
@@ -101,6 +124,28 @@
 		border-radius: var(--r-lg);
 		background: var(--surface);
 		border: 1px solid var(--border);
+	}
+	.qa {
+		display: flex;
+		gap: 8px;
+		margin-bottom: 14px;
+	}
+	.qbtn {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		min-height: 48px;
+		padding: 0 12px;
+		border-radius: var(--r-sm);
+		border: 1px solid var(--border);
+		background: var(--bg);
+		color: var(--text);
+		font: inherit;
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
 	}
 	.manual {
 		scroll-margin-top: 12px;
