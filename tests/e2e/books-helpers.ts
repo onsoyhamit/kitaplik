@@ -1,0 +1,76 @@
+// Emülatöre doğrudan kitap yazar (REST, sahip yetkisiyle: kurallar atlanır). Canlı projeye dokunmaz.
+const FS = 'http://127.0.0.1:8080/v1/projects/demo-kitapligim/databases/(default)/documents';
+
+export interface SeedBook {
+	title: string;
+	authors?: string[];
+	status?: 'unread' | 'reading' | 'read';
+	currentPage?: number | null;
+	pageCount?: number | null;
+	isbn?: string;
+	shelfIds?: string[];
+	deletedAt?: Date | null;
+	createdAt?: Date;
+}
+
+type Value = Record<string, unknown>;
+const v = (x: unknown): Value => {
+	if (x === null || x === undefined) return { nullValue: null };
+	if (x instanceof Date) return { timestampValue: x.toISOString() };
+	if (Array.isArray(x)) return { arrayValue: { values: x.map(v) } };
+	if (typeof x === 'number') return { integerValue: String(x) };
+	return { stringValue: String(x) };
+};
+
+function fields(b: SeedBook, i: number): Record<string, Value> {
+	const created = b.createdAt ?? new Date(Date.now() - i * 60_000);
+	const doc = {
+		title: b.title,
+		authors: b.authors ?? [],
+		publisher: '',
+		isbn: b.isbn ?? '',
+		pageCount: b.pageCount ?? null,
+		currentPage: b.currentPage ?? null,
+		status: b.status ?? 'unread',
+		startedAt: null,
+		finishedAt: null,
+		shelfIds: b.shelfIds ?? [],
+		link1000kitap: '',
+		coverPath: '',
+		coverThumbUrl: '',
+		coverFullUrl: '',
+		coverUrlExternal: '',
+		createdAt: created,
+		updatedAt: created,
+		deletedAt: b.deletedAt ?? null
+	};
+	return Object.fromEntries(Object.entries(doc).map(([k, x]) => [k, v(x)]));
+}
+
+/** Kitapları tohumlar; sayı verilirse "Kitap 0001"… adlı kitaplar üretir. Belge kimliklerini döner. */
+export async function seedBooks(uid: string, books: SeedBook[] | number): Promise<string[]> {
+	const list: SeedBook[] =
+		typeof books === 'number'
+			? Array.from({ length: books }, (_, i) => ({
+					title: `Kitap ${String(i + 1).padStart(4, '0')}`,
+					authors: [`Yazar ${i % 50}`],
+					status: (['unread', 'reading', 'read'] as const)[i % 3]
+				}))
+			: books;
+	const ids = list.map((_, i) => `b${String(i).padStart(5, '0')}${Math.random().toString(36).slice(2, 6)}`);
+	for (let s = 0; s < list.length; s += 400) {
+		const writes = list.slice(s, s + 400).map((b, j) => ({
+			update: {
+				name: `projects/demo-kitapligim/databases/(default)/documents/users/${uid}/books/${ids[s + j]}`,
+				fields: fields(b, s + j)
+			}
+		}));
+		const res = await fetch(`${FS}:batchWrite`, {
+			method: 'POST',
+			headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+			body: JSON.stringify({ writes })
+		});
+		if (!res.ok) throw new Error(`Tohumlama başarısız: ${res.status} ${await res.text()}`);
+	}
+	return ids;
+}

@@ -3,16 +3,31 @@
 import type { Unsubscribe } from 'firebase/firestore';
 import type { Book } from './model.ts';
 import { toBook } from './convert.ts';
+import { readQuickCopy, saveQuickCopy } from './quick-copy.ts';
 
-export const library = $state<{ books: Book[]; loaded: boolean }>({ books: [], loaded: false });
+const local = () => (typeof localStorage === 'undefined' ? undefined : localStorage);
+
+class Library {
+	/** Dizi bütün olarak değiştirilir (derin izleme yok: 1.000 kitapta gereksiz maliyet). */
+	books = $state.raw<Book[]>([]);
+	loaded = $state(false);
+}
+export const library = new Library();
 
 let unsub: Unsubscribe | undefined;
 let watching: string | undefined;
+/** Hızlı açılış kopyasının ertelenmiş yazması (her anlık görüntüde değil). */
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 export async function watchLibrary(uid: string): Promise<void> {
 	if (watching === uid) return;
 	stopLibrary();
 	watching = uid;
+	const copy = readQuickCopy(local(), uid);
+	if (copy) {
+		library.books = copy;
+		library.loaded = true;
+	}
 	const [{ collection, onSnapshot }, { getDb }] = await Promise.all([
 		import('firebase/firestore'),
 		import('../firebase/db.ts')
@@ -24,9 +39,13 @@ export async function watchLibrary(uid: string): Promise<void> {
 		(snap) => {
 			library.books = snap.docs.map((d) => toBook(d.id, d.data({ serverTimestamps: 'estimate' })));
 			library.loaded = true;
+			clearTimeout(saveTimer);
+			const books = library.books;
+			saveTimer = setTimeout(() => {
+				if (watching === uid) saveQuickCopy(local(), uid, books);
+			}, 800);
 			if (!purged && !snap.metadata.fromCache) {
 				purged = true;
-				const books = library.books;
 				// eslint-disable-next-line svelte/prefer-svelte-reactivity -- anlık zaman, tepkisel değil
 				const now = new Date();
 				void import('./write.ts')
@@ -39,6 +58,7 @@ export async function watchLibrary(uid: string): Promise<void> {
 }
 
 export function stopLibrary(): void {
+	clearTimeout(saveTimer);
 	unsub?.();
 	unsub = undefined;
 	watching = undefined;

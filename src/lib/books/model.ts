@@ -57,25 +57,38 @@ export function foldTr(s: string): string {
 		.replace(/[\u0300-\u036f]/g, '');
 }
 
+/** Kitap nesneleri değişmez (her güncellemede yenisi gelir); sadeleştirilmiş metin bir kez hesaplanır. */
+const hayCache = new WeakMap<Book, string>();
 function haystack(b: Book): string {
-	return foldTr([b.title, ...b.authors, b.publisher, b.isbn].join(' '));
+	let h = hayCache.get(b);
+	if (h === undefined) {
+		h = foldTr([b.title, ...b.authors, b.publisher, b.isbn].join(' '));
+		hayCache.set(b, h);
+	}
+	return h;
 }
 
-/** Sorgudaki her kelime başlık, yazarlar, yayınevi veya ISBN'de geçmeli. */
-export function matchesQuery(b: Book, q: string): boolean {
-	const words = foldTr(q).split(/\s+/).filter(Boolean);
+const queryWords = (q: string) => foldTr(q).split(/\s+/).filter(Boolean);
+
+function matchesWords(b: Book, words: string[]): boolean {
 	if (!words.length) return true;
 	const hay = haystack(b);
 	return words.every((w) => hay.includes(w) || (b.isbn !== '' && b.isbn.includes(w.replace(/-/g, ''))));
 }
 
+/** Sorgudaki her kelime başlık, yazarlar, yayınevi veya ISBN'de geçmeli. */
+export function matchesQuery(b: Book, q: string): boolean {
+	return matchesWords(b, queryWords(q));
+}
+
 export function filterBooks(books: Book[], f: BookFilter): Book[] {
+	const words = queryWords(f.query);
 	return books.filter(
 		(b) =>
 			!b.deletedAt &&
 			(f.status === 'all' || b.status === f.status) &&
 			(!f.shelfId || b.shelfIds.includes(f.shelfId)) &&
-			matchesQuery(b, f.query)
+			matchesWords(b, words)
 	);
 }
 

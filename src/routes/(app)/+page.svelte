@@ -1,22 +1,157 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import Masthead from '#lib/ui/Masthead.svelte';
+	import BookRow from '#lib/ui/BookRow.svelte';
+	import Chips from '#lib/ui/Chips.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { profile } from '#lib/data/profile-store.svelte.ts';
+	import { library } from '#lib/books/store.svelte.ts';
+	import { filterBooks, sortBooks, statusCounts, type SortKey } from '#lib/books/model.ts';
+	import { readListView, writeListView, type ListView } from '#lib/books/list-view.ts';
+
+	const store = typeof sessionStorage === 'undefined' ? undefined : sessionStorage;
+	let view = $state<ListView>(readListView(store));
+	$effect(() => writeListView(store, $state.snapshot(view)));
+
+	const counts = $derived(statusCounts(library.books));
+	const shown = $derived(sortBooks(filterBooks(library.books, view), view.sort));
+	// Uzun listede ilk ekran hemen çizilir, kalanı bir sonraki fırsatta (ilk satır beklemesin).
+	const FIRST = 40;
+	let cap = $state(FIRST);
+	$effect(() => {
+		if (!library.loaded || cap !== FIRST) return;
+		const t = setTimeout(() => (cap = Infinity), 0);
+		return () => clearTimeout(t);
+	});
+	const rendered = $derived(shown.length > cap ? shown.slice(0, cap) : shown);
+	const chips = $derived([
+		{ value: 'all' as const, label: 'Tümü', count: counts.all },
+		{ value: 'reading' as const, label: 'Okuyorum', count: counts.reading },
+		{ value: 'unread' as const, label: 'Okunmadı', count: counts.unread },
+		{ value: 'read' as const, label: 'Okundu', count: counts.read }
+	]);
+	const SORTS: { value: SortKey; label: string }[] = [
+		{ value: 'added', label: 'Son eklenen' },
+		{ value: 'title', label: 'Ada göre' },
+		{ value: 'author', label: 'Yazara göre' }
+	];
 </script>
 
 <svelte:head><title>Kitaplığım</title></svelte:head>
 
 <div class="stg">
 	<div style="--k:0">
-		<Masthead name={profile.data?.displayName ?? session.user?.displayName} count={0} />
+		<Masthead name={profile.data?.displayName ?? session.user?.displayName} count={counts.all} />
 	</div>
-	<section class="empty" style="--k:1" aria-labelledby="empty-h">
-		<h2 id="empty-h">Kitaplığın şimdilik boş</h2>
-		<p>Kitap ekleme çok yakında burada olacak.</p>
-	</section>
+	{#if library.loaded && counts.all === 0}
+		<section class="empty" style="--k:1" aria-labelledby="empty-h">
+			<h2 id="empty-h">Kitaplığın şimdilik boş</h2>
+			<p>İlk kitabını ekleyerek başla.</p>
+			<a class="btn" href={resolve('/(app)/ekle')}><Icon name="plus" size={20} />Kitap ekle</a>
+		</section>
+	{:else}
+		<label class="search" style="--k:1">
+			<Icon name="search" size={20} />
+			<input
+				type="search"
+				placeholder="Kitap, yazar veya ISBN ara"
+				aria-label="Kitap, yazar veya ISBN ara"
+				autocomplete="off"
+				spellcheck="false"
+				bind:value={view.query}
+			/>
+		</label>
+		<div style="--k:2">
+			<Chips label="Okuma durumu" items={chips} value={view.status} onchange={(v) => (view.status = v)} />
+		</div>
+		<div class="bar" style="--k:3">
+			<span class="muted">{shown.length} kitap</span>
+			<label class="sort">
+				<Icon name="sort" size={18} />
+				<span class="sr">Sırala</span>
+				<select aria-label="Sırala" bind:value={view.sort}>
+					{#each SORTS as s (s.value)}<option value={s.value}>{s.label}</option>{/each}
+				</select>
+			</label>
+		</div>
+		{#if library.loaded && shown.length === 0}
+			<p class="none">Aramana uyan kitap yok.</p>
+		{/if}
+		<ul class="list" aria-label="Kitaplar">
+			{#each rendered as b, i (b.id)}<BookRow book={b} {i} />{/each}
+		</ul>
+	{/if}
 </div>
 
 <style>
+	.search {
+		min-height: var(--tap);
+		border-radius: var(--r-sm);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 0 12px;
+		color: var(--muted);
+	}
+	.search:focus-within {
+		border-color: var(--accent);
+	}
+	.search input {
+		flex: 1;
+		min-width: 0;
+		min-height: var(--tap);
+		border: 0;
+		background: none;
+		color: var(--text);
+		font: var(--fs-16) var(--font-body);
+		outline: none;
+	}
+	.search input::placeholder {
+		color: var(--muted);
+	}
+	.bar {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: var(--fs-14);
+		margin: 2px 0;
+	}
+	.muted {
+		color: var(--muted);
+	}
+	.sort {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		color: var(--muted);
+	}
+	.sort select {
+		min-height: var(--tap);
+		border: 0;
+		background: none;
+		color: var(--text);
+		font: 500 var(--fs-14) var(--font-body);
+		cursor: pointer;
+	}
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+	}
+	.list {
+		margin: 0;
+		padding: 0;
+	}
+	.none {
+		color: var(--muted);
+		text-align: center;
+		margin: 24px 0;
+	}
 	.empty {
 		margin-top: 32px;
 		padding: 24px;
@@ -30,6 +165,18 @@
 	}
 	.empty p {
 		color: var(--muted);
-		margin: 0;
+		margin: 0 0 16px;
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--tap);
+		padding: 0 18px;
+		border-radius: var(--r-sm);
+		background: var(--accent);
+		color: var(--on-accent);
+		font-weight: 600;
+		text-decoration: none;
 	}
 </style>

@@ -9,7 +9,9 @@
 		eyeOff:
 			'M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.8M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2',
 		mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
-		back: 'M15 5l-7 7 7 7'
+		back: 'M15 5l-7 7 7 7',
+		search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
+		sort: 'M4 6h13M4 12h9M4 18h5M18 9v11M15 17l3 3 3-3'
 	} as const;
 	export type IconName = keyof typeof PATHS;
 </script>
