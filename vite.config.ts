@@ -24,7 +24,8 @@ export default defineConfig({
 					include: ['tests/rules/**/*.test.ts', 'tests/integration/**/*.test.ts'],
 					environment: 'node',
 					fileParallelism: false,
-					testTimeout: 20000
+					testTimeout: 20000,
+					env: { PUBLIC_USE_EMULATORS: 'true' }
 				}
 			}
 		]

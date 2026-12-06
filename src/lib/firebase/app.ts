@@ -50,6 +50,11 @@ export function getDb(): Firestore {
 	return db;
 }
 
+/** terminate() edilmiş örneği bırakır; sonraki getDb() yenisini kurar (çıkış sonrası yeni oturum için). */
+export function resetDb(): void {
+	db = undefined;
+}
+
 let appCheckStarted = false;
 
 /** App Check'i ilk çizimi bekletmeden, tarayıcı boşa çıkınca başlatır. */
