@@ -15,6 +15,10 @@
 	const writer = () => import('#lib/data/settings.ts');
 	import { applySettings, markSettingsDirty, readStoredSettings } from '#lib/design/apply-theme.ts';
 	import type { FontScale, Settings, Theme } from '#lib/data/profile-logic.ts';
+	import { resolve } from '$app/paths';
+	import { library } from '#lib/books/store.svelte.ts';
+
+	const trashCount = $derived(library.books.filter((b) => b.deletedAt).length);
 
 	const THEME_OPTIONS: { value: Theme; label: string }[] = [
 		{ value: 'system', label: 'Sistem' },
@@ -182,7 +186,12 @@
 		{#if settingsError}<p class="err" role="alert">{settingsError}</p>{/if}
 	</section>
 
-	<section class="card" style="--k:3" aria-labelledby="h-oturum">
+	<section class="card" style="--k:3" aria-labelledby="h-kitaplik">
+		<h2 id="h-kitaplik">Kitaplık</h2>
+		<a class="link" href={resolve('/(app)/cop')}>Çöp kutusu · {trashCount}</a>
+	</section>
+
+	<section class="card" style="--k:4" aria-labelledby="h-oturum">
 		<h2 id="h-oturum">Oturum</h2>
 		<Button onclick={() => signOutAndClear()}>Çıkış yap</Button>
 		<p class="hint">Çıkışta bu cihazdaki kayıtlı kopya da silinir.</p>
@@ -218,6 +227,13 @@
 	h1 {
 		font-size: var(--fs-28);
 		margin: 6px 0 16px;
+	}
+	.link {
+		display: flex;
+		align-items: center;
+		min-height: var(--tap);
+		color: var(--accent);
+		font-weight: 600;
 	}
 	.card {
 		border: 1px solid var(--border);

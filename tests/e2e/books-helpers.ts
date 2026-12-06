@@ -11,6 +11,7 @@ export interface SeedBook {
 	shelfIds?: string[];
 	deletedAt?: Date | null;
 	createdAt?: Date;
+	coverPath?: string;
 }
 
 type Value = Record<string, unknown>;
@@ -36,7 +37,7 @@ function fields(b: SeedBook, i: number): Record<string, Value> {
 		finishedAt: null,
 		shelfIds: b.shelfIds ?? [],
 		link1000kitap: '',
-		coverPath: '',
+		coverPath: b.coverPath ?? '',
 		coverThumbUrl: '',
 		coverFullUrl: '',
 		coverUrlExternal: '',
@@ -93,4 +94,14 @@ export async function storageMeta(path: string): Promise<{ size: number; content
 	if (!res.ok) return null;
 	const m = (await res.json()) as { size: string; contentType: string };
 	return { size: Number(m.size), contentType: m.contentType };
+}
+
+/** Storage emülatörüne sahip yetkisiyle küçük bir WebP nesnesi koyar. */
+export async function uploadAsOwner(path: string): Promise<void> {
+	const res = await fetch(`${ST}?name=${encodeURIComponent(path)}`, {
+		method: 'POST',
+		headers: { Authorization: 'Bearer owner', 'Content-Type': 'image/webp' },
+		body: new Uint8Array(64)
+	});
+	if (!res.ok) throw new Error(`Yükleme başarısız: ${res.status} ${await res.text()}`);
 }

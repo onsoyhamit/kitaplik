@@ -15,6 +15,7 @@
 	$effect(() => writeListView(store, $state.snapshot(view)));
 
 	const counts = $derived(statusCounts(library.books));
+	const trashCount = $derived(library.books.filter((b) => b.deletedAt).length);
 	// Tam liste bir kez kurulur ve süzme varken bütünüyle gizlenir; sonuçlar ayrı, küçük bir listede çizilir.
 	// (1.000 satırı tek tek gizlemek/silmek tarayıcıda yüzlerce ms'lik çizim işi doğuruyordu.)
 	const all = $derived(
@@ -96,6 +97,9 @@
 			</ul>
 		{/if}
 	{/if}
+	{#if trashCount > 0}
+		<p class="trash"><a href={resolve('/(app)/cop')}>Çöp kutusu ({trashCount})</a></p>
+	{/if}
 </div>
 
 <style>
@@ -160,6 +164,17 @@
 	.list {
 		margin: 0;
 		padding: 0;
+	}
+	.trash {
+		text-align: center;
+		margin: 16px 0 0;
+	}
+	.trash a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap);
+		color: var(--muted);
+		font-size: var(--fs-14);
 	}
 	.none {
 		color: var(--muted);
