@@ -6,7 +6,7 @@ Kişisel kitaplık uygulaması: kitaplar, okuma durumu, notlar ve ödünç takib
 
 ## Geliştirme
 
-Gereksinimler: Node.js ≥ 20. Güvenlik kuralı testleri ve emülatör için ayrıca Java 11+ ve Firebase CLI.
+Gereksinimler: Node.js ≥ 20. Emülatör gerektiren testler için ayrıca Java 11+ (Firebase CLI `npm install` ile gelir).
 
 ```bash
 npm install
@@ -20,5 +20,10 @@ npm run dev               # http://localhost:5173
 | `npm run lint` | Biçim ve lint |
 | `npm test` | Birim testleri |
 | `npm run test:rules` | Firebase emülatörüyle kural ve entegrasyon testleri |
-| `npm run test:e2e` | Playwright uçtan uca testler (telefon + masaüstü) |
+| `npm run test:e2e` | Playwright uçtan uca testler (telefon + masaüstü); emülatör yoksa giriş gerektirenler atlanır |
+| `npm run test:e2e:emu` | Uçtan uca testlerin tamamı, Firebase emülatörüyle |
 | `npm run build` | `build/` klasörüne üretim çıktısı |
+| `npm run bundle` | İlk yük bütçesi (≤ 150 KB gzip); `build` sonrası |
+| `npm run emulators` | Emülatörleri elle başlatır (arayüz: http://localhost:4000) |
+
+`PUBLIC_USE_EMULATORS=true` ile derlenen uygulama yalnız yerel emülatörlere bağlanır; canlı projeye dokunmaz.
