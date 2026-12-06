@@ -15,7 +15,16 @@
 	$effect(() => writeListView(store, $state.snapshot(view)));
 
 	const counts = $derived(statusCounts(library.books));
-	const shown = $derived(sortBooks(filterBooks(library.books, view), view.sort));
+	// Tam liste bir kez kurulur ve süzme varken bütünüyle gizlenir; sonuçlar ayrı, küçük bir listede çizilir.
+	// (1.000 satırı tek tek gizlemek/silmek tarayıcıda yüzlerce ms'lik çizim işi doğuruyordu.)
+	const all = $derived(
+		sortBooks(
+			library.books.filter((b) => !b.deletedAt),
+			view.sort
+		)
+	);
+	const filtering = $derived(view.query.trim() !== '' || view.status !== 'all' || view.shelfId !== null);
+	const results = $derived(filtering ? filterBooks(all, view) : all);
 	// Uzun listede ilk ekran hemen çizilir, kalanı bir sonraki fırsatta (ilk satır beklemesin).
 	const FIRST = 40;
 	let cap = $state(FIRST);
@@ -24,7 +33,7 @@
 		const t = setTimeout(() => (cap = Infinity), 0);
 		return () => clearTimeout(t);
 	});
-	const rendered = $derived(shown.length > cap ? shown.slice(0, cap) : shown);
+	const rendered = $derived(all.length > cap ? all.slice(0, cap) : all);
 	const chips = $derived([
 		{ value: 'all' as const, label: 'Tümü', count: counts.all },
 		{ value: 'reading' as const, label: 'Okuyorum', count: counts.reading },
@@ -66,7 +75,7 @@
 			<Chips label="Okuma durumu" items={chips} value={view.status} onchange={(v) => (view.status = v)} />
 		</div>
 		<div class="bar" style="--k:3">
-			<span class="muted">{shown.length} kitap</span>
+			<span class="muted">{results.length} kitap</span>
 			<label class="sort">
 				<Icon name="sort" size={18} />
 				<span class="sr">Sırala</span>
@@ -75,12 +84,17 @@
 				</select>
 			</label>
 		</div>
-		{#if library.loaded && shown.length === 0}
+		{#if library.loaded && results.length === 0}
 			<p class="none">Aramana uyan kitap yok.</p>
 		{/if}
-		<ul class="list" aria-label="Kitaplar">
+		<ul class="list" aria-label="Kitaplar" hidden={filtering}>
 			{#each rendered as b, i (b.id)}<BookRow book={b} {i} />{/each}
 		</ul>
+		{#if filtering}
+			<ul class="list" aria-label="Kitaplar">
+				{#each results as b (b.id)}<BookRow book={b} i={99} />{/each}
+			</ul>
+		{/if}
 	{/if}
 </div>
 

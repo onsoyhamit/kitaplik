@@ -29,6 +29,15 @@ export const LIMITS = {
 	link: 500
 } as const;
 
+/** Kaldığın sayfa için hata metni; geçerliyse undefined. */
+export function currentPageError(n: number | null, pageCount: number | null): string | undefined {
+	if (n === null) return undefined;
+	if (!Number.isInteger(n) || n < 1 || n > LIMITS.pages)
+		return 'Kaldığın sayfa 1 ile 20.000 arasında olmalı.';
+	if (pageCount !== null && n > pageCount) return 'Kaldığın sayfa, sayfa sayısından büyük olamaz.';
+	return undefined;
+}
+
 export function validateBookInput(
 	i: BookInput
 ): { ok: true; data: BookInput } | { ok: false; errors: FieldErrors } {
@@ -51,9 +60,8 @@ export function validateBookInput(
 	if (data.isbn && !isValidIsbn(data.isbn)) e.isbn = 'ISBN geçerli görünmüyor.';
 	const pagesOk = (n: number | null) => n === null || (Number.isInteger(n) && n >= 1 && n <= LIMITS.pages);
 	if (!pagesOk(data.pageCount)) e.pageCount = 'Sayfa sayısı 1 ile 20.000 arasında olmalı.';
-	if (!pagesOk(data.currentPage)) e.currentPage = 'Kaldığın sayfa 1 ile 20.000 arasında olmalı.';
-	else if (data.currentPage !== null && data.pageCount !== null && data.currentPage > data.pageCount)
-		e.currentPage = 'Kaldığın sayfa, sayfa sayısından büyük olamaz.';
+	const cp = currentPageError(data.currentPage, data.pageCount);
+	if (cp) e.currentPage = cp;
 	if (data.link1000kitap && !data.link1000kitap.startsWith('https://1000kitap.com/'))
 		e.link1000kitap = '1000Kitap bağlantısı https://1000kitap.com/ ile başlamalı.';
 	else if (data.link1000kitap.length > LIMITS.link) e.link1000kitap = 'Bağlantı çok uzun.';

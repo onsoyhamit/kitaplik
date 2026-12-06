@@ -93,6 +93,9 @@ test.describe('kitap listesi', () => {
 		const firstRowAt = await page.evaluate(() => (window as unknown as { firstRowAt: number }).firstRowAt);
 		expect(firstRowAt).toBeLessThanOrEqual(1500);
 
+		// Liste otursun (kalan satırlar ve sunucudan gelen anlık görüntü işlenmiş olsun), sonra ölç.
+		await expect(rows(page)).toHaveCount(1000);
+		await page.waitForTimeout(1500);
 		// Paralel koşan testlerin gürültüsüne karşı üç ölçümün ortancası.
 		const times: number[] = [];
 		for (let k = 0; k < 3; k++) {
@@ -102,13 +105,17 @@ test.describe('kitap listesi', () => {
 					const t0 = performance.now();
 					input.value = 'Kitap 0999';
 					input.dispatchEvent(new Event('input', { bubbles: true }));
-					while (document.querySelectorAll('[data-book-row]').length !== 1)
-						await new Promise(requestAnimationFrame);
+					const visible = () => document.querySelectorAll('ul:not([hidden]) > [data-book-row]').length;
+					while (visible() !== 1) await new Promise(requestAnimationFrame);
+					// Çizim karesi de ölçüme girsin.
+					await new Promise(requestAnimationFrame);
+					await new Promise((r) => setTimeout(r, 0));
 					return performance.now() - t0;
 				})
 			);
 			await search(page).fill('');
 			await expect(rows(page)).toHaveCount(1000);
+			await page.waitForTimeout(800); // yeniden görünen satırlar çizilsin; ölçüm yalnız aramayı kapsasın
 		}
 		const searchMs = times.sort((a, b) => a - b)[1];
 		expect(searchMs).toBeLessThanOrEqual(150);

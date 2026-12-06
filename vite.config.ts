@@ -66,6 +66,8 @@ export default defineConfig({
 		sveltekit({
 			// Tek sayfa uygulama: tüm yollar index.html'e düşer (Firebase Hosting rewrite ile aynı).
 			adapter: adapter({ fallback: 'index.html' }),
+			// Mutlak yollar: /kitap/abc gibi iç içe bir adres doğrudan açılınca dosyalar /kitap/_app/... diye aranmasın.
+			paths: { relative: false },
 			// CSP, satır içi başlatma betiğinin hash'iyle birlikte index.html'e meta etiketi olarak yazılır.
 			csp: { mode: 'hash', directives: cspDirectives(process.env.PUBLIC_USE_EMULATORS === 'true') }
 		})

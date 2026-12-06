@@ -11,7 +11,12 @@
 		mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
 		back: 'M15 5l-7 7 7 7',
 		search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM20 20l-4-4',
-		sort: 'M4 6h13M4 12h9M4 18h5M18 9v11M15 17l3 3 3-3'
+		sort: 'M4 6h13M4 12h9M4 18h5M18 9v11M15 17l3 3 3-3',
+		edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
+		trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+		external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+		shelf: 'M4 4v16M20 4v16M4 9h16M4 15h16',
+		restore: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4'
 	} as const;
 	export type IconName = keyof typeof PATHS;
 </script>

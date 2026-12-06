@@ -14,6 +14,7 @@
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
+	import Toast from './Toast.svelte';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -37,6 +38,7 @@
 	</nav>
 
 	<main class="content">{@render children()}</main>
+	<Toast />
 
 	<nav class="tabs" aria-label="Sekmeler">
 		{#each TABS as t (t.path)}
