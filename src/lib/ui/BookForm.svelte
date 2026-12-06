@@ -1,0 +1,267 @@
+<script lang="ts">
+	import { tick } from 'svelte';
+	import TextField from './TextField.svelte';
+	import Button from './Button.svelte';
+	import StatusPicker from './StatusPicker.svelte';
+	import type { BookInput, BookStatus } from '#lib/books/model.ts';
+	import { validateBookInput, type FieldErrors } from '#lib/books/validate.ts';
+	import { dateToField, fieldToDate, parsePages, splitAuthors } from '#lib/books/form.ts';
+
+	let {
+		initial,
+		shelves = [],
+		submitLabel = 'Kaydet',
+		onsubmit
+	}: {
+		initial?: BookInput;
+		shelves?: { id: string; name: string }[];
+		submitLabel?: string;
+		onsubmit: (data: BookInput, coverFile: File | null) => void | Promise<void>;
+	} = $props();
+
+	// Form, açıldığı andaki değerlerle başlar (sonraki uzak değişiklikler yazılanı ezmez).
+	const init = (() => initial)();
+	let title = $state(init?.title ?? '');
+	let authors = $state(init?.authors.join(', ') ?? '');
+	let publisher = $state(init?.publisher ?? '');
+	let isbn = $state(init?.isbn ?? '');
+	let pageCount = $state(init?.pageCount?.toString() ?? '');
+	let currentPage = $state(init?.currentPage?.toString() ?? '');
+	let status = $state<BookStatus>(init?.status ?? 'unread');
+	let startedAt = $state(dateToField(init?.startedAt ?? null));
+	let finishedAt = $state(dateToField(init?.finishedAt ?? null));
+	let shelfIds = $state<string[]>(init?.shelfIds ?? []);
+	let link = $state(init?.link1000kitap ?? '');
+	let errors = $state<FieldErrors>({});
+	let busy = $state(false);
+
+	const authorChips = $derived(splitAuthors(authors));
+	const today = () => dateToField(new Date());
+
+	function pickStatus(s: BookStatus) {
+		status = s;
+		if (s === 'reading' && !startedAt) startedAt = today();
+		if (s === 'read' && !finishedAt) finishedAt = today();
+	}
+
+	/** Alan sırası: ilk hatalı alana odaklanmak için. */
+	const ORDER: (keyof BookInput)[] = [
+		'title',
+		'authors',
+		'publisher',
+		'isbn',
+		'pageCount',
+		'currentPage',
+		'startedAt',
+		'finishedAt',
+		'link1000kitap'
+	];
+
+	async function submit(e: SubmitEvent) {
+		e.preventDefault();
+		const res = validateBookInput({
+			title,
+			authors: splitAuthors(authors),
+			publisher,
+			isbn,
+			pageCount: parsePages(pageCount),
+			currentPage: status === 'reading' ? parsePages(currentPage) : (init?.currentPage ?? null),
+			status,
+			startedAt: status === 'unread' ? null : fieldToDate(startedAt),
+			finishedAt: status === 'read' ? fieldToDate(finishedAt) : null,
+			shelfIds,
+			link1000kitap: link,
+			coverUrlExternal: init?.coverUrlExternal ?? ''
+		});
+		if (!res.ok) {
+			errors = res.errors;
+			await tick();
+			const first = ORDER.find((k) => errors[k]);
+			document.getElementById(`f-${first}`)?.focus();
+			return;
+		}
+		errors = {};
+		busy = true;
+		try {
+			await onsubmit(res.data, null);
+		} finally {
+			busy = false;
+		}
+	}
+
+	function toggleShelf(id: string) {
+		shelfIds = shelfIds.includes(id) ? shelfIds.filter((x) => x !== id) : [...shelfIds, id];
+	}
+</script>
+
+<form novalidate onsubmit={submit}>
+	<TextField id="f-title" label="Kitap adı" bind:value={title} error={errors.title} autocomplete="off" />
+	<TextField
+		id="f-authors"
+		label="Yazarlar"
+		bind:value={authors}
+		error={errors.authors}
+		autocomplete="off"
+		placeholder="Birden çok yazarı virgülle ayır"
+	/>
+	{#if authorChips.length > 1}
+		<ul class="chips" aria-label="Yazarlar">
+			{#each authorChips as a, i (i)}<li>{a}</li>{/each}
+		</ul>
+	{/if}
+	<TextField id="f-publisher" label="Yayınevi" bind:value={publisher} error={errors.publisher} />
+	<div class="two">
+		<TextField id="f-isbn" label="ISBN" bind:value={isbn} error={errors.isbn} inputmode="numeric" />
+		<TextField
+			id="f-pageCount"
+			label="Sayfa sayısı"
+			bind:value={pageCount}
+			error={errors.pageCount}
+			inputmode="numeric"
+		/>
+	</div>
+
+	<p class="lbl">Durum</p>
+	<StatusPicker value={status} onchange={pickStatus} />
+
+	{#if status === 'reading'}
+		<TextField
+			id="f-currentPage"
+			label="Kaldığın sayfa"
+			bind:value={currentPage}
+			error={errors.currentPage}
+			inputmode="numeric"
+		/>
+	{/if}
+	{#if status !== 'unread'}
+		<div class="two">
+			<div class="fld">
+				<label for="f-startedAt">Başlama tarihi</label>
+				<input id="f-startedAt" type="date" bind:value={startedAt} max={today()} />
+			</div>
+			{#if status === 'read'}
+				<div class="fld">
+					<label for="f-finishedAt">Bitiş tarihi</label>
+					<input
+						id="f-finishedAt"
+						type="date"
+						bind:value={finishedAt}
+						max={today()}
+						aria-invalid={errors.finishedAt ? 'true' : undefined}
+						aria-describedby={errors.finishedAt ? 'f-finishedAt-err' : undefined}
+					/>
+					{#if errors.finishedAt}<p class="err" id="f-finishedAt-err">{errors.finishedAt}</p>{/if}
+				</div>
+			{/if}
+		</div>
+	{/if}
+
+	{#if shelves.length}
+		<fieldset>
+			<legend class="lbl">Raflar</legend>
+			<div class="shelves">
+				{#each shelves as s (s.id)}
+					<label class="shelf">
+						<input type="checkbox" checked={shelfIds.includes(s.id)} onchange={() => toggleShelf(s.id)} />
+						<span>{s.name}</span>
+					</label>
+				{/each}
+			</div>
+		</fieldset>
+	{/if}
+
+	<TextField
+		id="f-link1000kitap"
+		label="1000Kitap bağlantısı"
+		bind:value={link}
+		error={errors.link1000kitap}
+		inputmode="url"
+		placeholder="https://1000kitap.com/kitap/..."
+	/>
+
+	<div class="submit"><Button type="submit" variant="primary" {busy}>{submitLabel}</Button></div>
+</form>
+
+<style>
+	.two {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+	}
+	.lbl {
+		font-size: var(--fs-14);
+		color: var(--muted);
+		margin: 0 0 6px;
+		padding: 0;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		list-style: none;
+		margin: -6px 0 14px;
+		padding: 0;
+	}
+	.chips li {
+		padding: 2px 10px;
+		border-radius: 99px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		font-size: var(--fs-14);
+	}
+	.fld {
+		margin-bottom: 14px;
+	}
+	.fld label {
+		display: block;
+		font-size: var(--fs-14);
+		color: var(--muted);
+		margin-bottom: 6px;
+	}
+	.fld input {
+		width: 100%;
+		min-height: 48px;
+		padding: 0 12px;
+		border-radius: var(--r-sm);
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--text);
+		font: var(--fs-16) var(--font-body);
+	}
+	.err {
+		margin: 6px 0 0;
+		font-size: var(--fs-14);
+		color: var(--st-no);
+	}
+	fieldset {
+		border: 0;
+		margin: 0 0 14px;
+		padding: 0;
+	}
+	.shelves {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.shelf {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: var(--tap);
+		padding: 0 14px;
+		border-radius: 99px;
+		border: 1px solid var(--border);
+		cursor: pointer;
+	}
+	.shelf:has(input:checked) {
+		background: var(--chip-on-bg);
+		border-color: var(--chip-on-bg);
+		color: var(--chip-on-fg);
+	}
+	.shelf input {
+		accent-color: var(--accent);
+	}
+	.submit {
+		margin-top: 20px;
+	}
+</style>

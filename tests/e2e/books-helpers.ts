@@ -74,3 +74,11 @@ export async function seedBooks(uid: string, books: SeedBook[] | number): Promis
 	}
 	return ids;
 }
+
+/** Sunucudaki kitap belgesini sahip yetkisiyle okur (yoksa null). Alan değerleri sadeleştirilir. */
+export async function readBookAsAdmin(uid: string, id: string): Promise<Record<string, unknown> | null> {
+	const res = await fetch(`${FS}/users/${uid}/books/${id}`, { headers: { Authorization: 'Bearer owner' } });
+	if (res.status === 404) return null;
+	const { fields } = (await res.json()) as { fields: Record<string, Record<string, unknown>> };
+	return Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, Object.values(v)[0]]));
+}

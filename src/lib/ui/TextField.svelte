@@ -4,6 +4,7 @@
 
 	let {
 		label,
+		id: idProp,
 		value = $bindable(''),
 		error = null,
 		type = 'text',
@@ -11,13 +12,15 @@
 		...rest
 	}: {
 		label: string;
+		id?: string;
 		value?: string;
 		error?: string | null;
 		type?: 'text' | 'email' | 'password';
 		trailing?: Snippet;
 	} & Omit<HTMLInputAttributes, 'value' | 'type'> = $props();
 
-	const id = $props.id();
+	const uid = $props.id();
+	const id = $derived(idProp ?? uid);
 </script>
 
 <div class="fld">
