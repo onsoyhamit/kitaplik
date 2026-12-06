@@ -3,6 +3,8 @@ import adapter from '@sveltejs/adapter-static';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+	// İstemciye yalnız PUBLIC_ önekli değişkenler gömülür (Firebase web anahtarları gizli değildir).
+	envPrefix: 'PUBLIC_',
 	plugins: [
 		sveltekit({
 			// Tek sayfa uygulama: tüm yollar index.html'e düşer (Firebase Hosting rewrite ile aynı).
