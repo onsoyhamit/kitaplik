@@ -26,17 +26,20 @@ const PAGE = 25;
  * çağıran taraf önce yeniden kimlik doğrulamalıdır.
  */
 export async function deleteUserTree(uid: string): Promise<void> {
-	await deleteStorageCovers(uid);
 	const db = getDb();
-	for (const name of SUBCOLLECTIONS) {
-		const col = collection(db, 'users', uid, name);
-		for (;;) {
-			const snap = await getDocs(query(col, limit(PAGE)));
-			if (snap.empty) break;
-			const batch = writeBatch(db);
-			for (const d of snap.docs) batch.delete(d.ref);
-			await batch.commit();
-		}
-	}
+	await deleteStorageCovers(uid);
+	// Koleksiyonlar birbirinden bağımsız: paralel silinir (toplam süre en yavaşı kadar).
+	await Promise.all(
+		SUBCOLLECTIONS.map(async (name) => {
+			const col = collection(db, 'users', uid, name);
+			for (;;) {
+				const snap = await getDocs(query(col, limit(PAGE)));
+				if (snap.empty) break;
+				const batch = writeBatch(db);
+				for (const d of snap.docs) batch.delete(d.ref);
+				await batch.commit();
+			}
+		})
+	);
 	await deleteDoc(doc(db, 'users', uid));
 }

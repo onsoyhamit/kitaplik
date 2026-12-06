@@ -11,12 +11,14 @@
 	import { currentPageError } from '#lib/books/validate.ts';
 	import { formatDay } from '#lib/books/dates.ts';
 	import { coverUploads } from '#lib/books/cover-uploads.svelte.ts';
+	import { shelves } from '#lib/books/shelves.svelte.ts';
 	import type { BookStatus } from '#lib/books/model.ts';
 
 	const id = $derived(page.params.id ?? '');
 	const found = $derived(bookById(id));
 	const book = $derived(found && !found.deletedAt ? found : undefined);
 	const uid = $derived(session.user?.uid ?? '');
+	const bookShelves = $derived(book ? shelves.list.filter((s) => book.shelfIds.includes(s.id)) : []);
 	/** Yazmalar Firestore'u getirir: ilk yükü büyütmesin diye tembel. */
 	const writes = () => import('#lib/books/write.ts');
 
@@ -135,6 +137,12 @@
 			</p>
 		{/if}
 
+		{#if bookShelves.length}
+			<ul class="shelves" aria-label="Raflar">
+				{#each bookShelves as s (s.id)}<li>{s.name}</li>{/each}
+			</ul>
+		{/if}
+
 		{#if book.link1000kitap}
 			<p>
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- dış site -->
@@ -246,6 +254,20 @@
 		flex-wrap: wrap;
 		font-size: var(--fs-14);
 		color: var(--muted);
+	}
+	.shelves {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		list-style: none;
+		margin: 0 0 12px;
+		padding: 0;
+	}
+	.shelves li {
+		padding: 4px 12px;
+		border-radius: 99px;
+		border: 1px solid var(--border);
+		font-size: var(--fs-14);
 	}
 	.ext {
 		display: inline-flex;

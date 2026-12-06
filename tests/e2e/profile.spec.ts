@@ -71,7 +71,8 @@ test.describe('emülatörle', () => {
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Onay için şifren', { exact: true }).fill('abc12345');
 		await dialog.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
-		await expect(page).toHaveURL(/\/giris$/);
+		// Silme: yeniden kimlik doğrulama + kapaklar + bütün koleksiyonlar; emülatörde birkaç saniye sürebilir.
+		await expect(page).toHaveURL(/\/giris$/, { timeout: 20_000 });
 		await page.getByLabel('E-posta').fill(email);
 		await page.getByLabel('Şifre', { exact: true }).fill('abc12345');
 		await page.getByRole('button', { name: 'Giriş yap' }).click();

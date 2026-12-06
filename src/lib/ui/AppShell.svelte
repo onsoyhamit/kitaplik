@@ -32,6 +32,9 @@
 				</a>
 			{/if}
 		{/each}
+		<a class="nav" href={resolve('/(app)/raflar')} aria-current={active('/raflar') ? 'page' : undefined}>
+			<Icon name="shelf" />Raflar
+		</a>
 		<a class="addb" href={resolve('/(app)/ekle')} aria-current={active('/ekle') ? 'page' : undefined}>
 			<Icon name="plus" /> Kitap ekle
 		</a>

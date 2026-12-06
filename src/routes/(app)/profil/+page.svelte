@@ -188,6 +188,7 @@
 
 	<section class="card" style="--k:3" aria-labelledby="h-kitaplik">
 		<h2 id="h-kitaplik">Kitaplık</h2>
+		<a class="link" href={resolve('/(app)/raflar')}>Raflar</a>
 		<a class="link" href={resolve('/(app)/cop')}>Çöp kutusu · {trashCount}</a>
 	</section>
 

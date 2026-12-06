@@ -21,6 +21,7 @@ import { getAuthClient } from '../firebase/app.ts';
 import { profileName } from '../data/profile-logic.ts';
 import { stopProfile, watchProfile } from '../data/profile-store.svelte.ts';
 import { stopLibrary, watchLibrary } from '../books/store.svelte.ts';
+import { stopShelves, watchShelves } from '../books/shelves.svelte.ts';
 import { clearQuickCopies } from '../books/quick-copy.ts';
 import { forgetProfileReady, markProfileReady } from '../data/profile-ready.ts';
 import { clearSettingsDirty, readStoredSettings, settingsDirty } from '../design/apply-theme.ts';
@@ -70,6 +71,7 @@ function apply(u: User | null): void {
 	if (!u) {
 		stopProfile();
 		stopLibrary();
+		stopShelves();
 		if (typeof localStorage !== 'undefined') clearQuickCopies(localStorage);
 		session.status = 'signedOut';
 		session.pendingDelete = false;
@@ -95,6 +97,7 @@ function apply(u: User | null): void {
 	// Firestore ilk yükte değil, burada tembel yüklenir.
 	void watchProfile(u.uid);
 	void watchLibrary(u.uid);
+	void watchShelves(u.uid);
 	completeProfile(u);
 }
 
@@ -200,6 +203,7 @@ export async function signOutAndClear(): Promise<boolean> {
 	try {
 		stopProfile();
 		stopLibrary();
+		stopShelves();
 		if (typeof localStorage !== 'undefined') clearQuickCopies(localStorage);
 		clearSettingsDirty(); // bir sonraki kullanıcının hesabına bu cihazın seçimi gitmesin
 		await signOut(getAuthClient());
@@ -266,6 +270,7 @@ export async function completePendingDelete(): Promise<void> {
 async function eraseAccount(u: User): Promise<void> {
 	stopProfile();
 	stopLibrary();
+	stopShelves();
 	const { deleteUserTree } = await import('../data/account.ts');
 	await deleteUserTree(u.uid);
 	await deleteUser(u);

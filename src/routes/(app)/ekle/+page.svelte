@@ -6,6 +6,7 @@
 	import { session } from '#lib/auth/session.svelte.ts';
 	import type { BookInput } from '#lib/books/model.ts';
 	import { startCoverUpload } from '#lib/books/cover-uploads.svelte.ts';
+	import { shelves } from '#lib/books/shelves.svelte.ts';
 	import { onMount } from 'svelte';
 
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
@@ -32,7 +33,7 @@
 <svelte:head><title>Kitap ekle · Kitaplığım</title></svelte:head>
 
 <h1>Kitap ekle</h1>
-<BookForm onsubmit={save} />
+<BookForm shelves={shelves.list} onsubmit={save} />
 
 <style>
 	h1 {

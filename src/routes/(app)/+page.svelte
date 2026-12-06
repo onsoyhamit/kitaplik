@@ -7,6 +7,7 @@
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { profile } from '#lib/data/profile-store.svelte.ts';
 	import { library } from '#lib/books/store.svelte.ts';
+	import { shelves } from '#lib/books/shelves.svelte.ts';
 	import { filterBooks, sortBooks, statusCounts, type SortKey } from '#lib/books/model.ts';
 	import { readListView, writeListView, type ListView } from '#lib/books/list-view.ts';
 
@@ -24,6 +25,11 @@
 			view.sort
 		)
 	);
+	// Silinmiş bir raf seçili kaldıysa süzme bırakılır.
+	$effect(() => {
+		if (shelves.loaded && view.shelfId && !shelves.list.some((s) => s.id === view.shelfId))
+			view.shelfId = null;
+	});
 	const filtering = $derived(view.query.trim() !== '' || view.status !== 'all' || view.shelfId !== null);
 	const results = $derived(filtering ? filterBooks(all, view) : all);
 	// Uzun listede ilk ekran hemen çizilir, kalanı bir sonraki fırsatta (ilk satır beklemesin).
@@ -77,6 +83,16 @@
 		</div>
 		<div class="bar" style="--k:3">
 			<span class="muted">{results.length} kitap</span>
+			{#if shelves.list.length}
+				<label class="sort">
+					<Icon name="shelf" size={18} />
+					<span class="sr">Raf</span>
+					<select aria-label="Raf" bind:value={view.shelfId}>
+						<option value={null}>Bütün raflar</option>
+						{#each shelves.list as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+					</select>
+				</label>
+			{/if}
 			<label class="sort">
 				<Icon name="sort" size={18} />
 				<span class="sr">Sırala</span>

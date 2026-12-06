@@ -10,6 +10,7 @@
 	import { diffInput, toInput } from '#lib/books/form.ts';
 	import type { BookInput } from '#lib/books/model.ts';
 	import { startCoverUpload } from '#lib/books/cover-uploads.svelte.ts';
+	import { shelves } from '#lib/books/shelves.svelte.ts';
 	import { onMount } from 'svelte';
 
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
@@ -53,7 +54,7 @@
 
 {#if initial}
 	<h1>Kitabı düzenle</h1>
-	<BookForm {initial} onsubmit={save} />
+	<BookForm {initial} shelves={shelves.list} onsubmit={save} />
 {:else if library.loaded}
 	<section class="nf">
 		<h1>Bu kitap bulunamadı</h1>

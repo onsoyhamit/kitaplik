@@ -77,6 +77,10 @@ test.describe('kitap listesi', () => {
 		await seedBooks(uid, 1000);
 		await signInViaEmulator(page, email, PW);
 		await expect(rows(page)).toHaveCount(1000, { timeout: 30_000 });
+		// Önbellek sıcak: hızlı açılış kopyası yazılmış olsun (anlık görüntüden 800 ms sonra yazılır).
+		await expect
+			.poll(() => page.evaluate((k) => localStorage.getItem(k)?.length ?? 0, `kitapligim.books.${uid}`))
+			.toBeGreaterThan(1000);
 
 		// İlk satırın görünme anını sayfa içinde, gezinme başından itibaren ölç (önbellek sıcak).
 		await page.addInitScript(() => {
