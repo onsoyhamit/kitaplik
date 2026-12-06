@@ -10,6 +10,7 @@
 	import { shelves } from '#lib/books/shelves.svelte.ts';
 	import { filterBooks, sortBooks, statusCounts, type SortKey } from '#lib/books/model.ts';
 	import { readListView, writeListView, type ListView } from '#lib/books/list-view.ts';
+	import { loans } from '#lib/loans/store.svelte.ts';
 
 	const store = typeof sessionStorage === 'undefined' ? undefined : sessionStorage;
 	let view = $state<ListView>(readListView(store));
@@ -30,8 +31,21 @@
 		if (shelves.loaded && view.shelfId && !shelves.list.some((s) => s.id === view.shelfId))
 			view.shelfId = null;
 	});
+	/** Ödünçteki kitaplar: kitap kimliği → kişinin adı. */
+	const lent = $derived.by(() => {
+		const names = new Map(loans.people.map((p) => [p.id, p.name]));
+		return new Map(
+			loans.list.filter((l) => !l.returnedAt).map((l) => [l.bookId, names.get(l.personId) ?? ''])
+		);
+	});
+	const lentCount = $derived(all.filter((b) => lent.has(b.id)).length);
 	const filtering = $derived(view.query.trim() !== '' || view.status !== 'all' || view.shelfId !== null);
-	const results = $derived(filtering ? filterBooks(all, view) : all);
+	const results = $derived.by(() => {
+		if (!filtering) return all;
+		const lentOnly = view.status === 'lent';
+		const r = filterBooks(all, { ...view, status: view.status === 'lent' ? 'all' : view.status });
+		return lentOnly ? r.filter((b) => lent.has(b.id)) : r;
+	});
 	// Uzun listede ilk ekran hemen çizilir, kalanı bir sonraki fırsatta (ilk satır beklemesin).
 	const FIRST = 40;
 	let cap = $state(FIRST);
@@ -45,7 +59,10 @@
 		{ value: 'all' as const, label: 'Tümü', count: counts.all },
 		{ value: 'reading' as const, label: 'Okuyorum', count: counts.reading },
 		{ value: 'unread' as const, label: 'Okunmadı', count: counts.unread },
-		{ value: 'read' as const, label: 'Okundu', count: counts.read }
+		{ value: 'read' as const, label: 'Okundu', count: counts.read },
+		...(lentCount || view.status === 'lent'
+			? [{ value: 'lent' as const, label: 'Ödünçte', count: lentCount }]
+			: [])
 	]);
 	const SORTS: { value: SortKey; label: string }[] = [
 		{ value: 'added', label: 'Son eklenen' },
@@ -105,11 +122,11 @@
 			<p class="none">Aramana uyan kitap yok.</p>
 		{/if}
 		<ul class="list" aria-label="Kitaplar" hidden={filtering}>
-			{#each rendered as b, i (b.id)}<BookRow book={b} {i} />{/each}
+			{#each rendered as b, i (b.id)}<BookRow book={b} {i} lentTo={lent.get(b.id)} />{/each}
 		</ul>
 		{#if filtering}
 			<ul class="list" aria-label="Kitaplar">
-				{#each results as b (b.id)}<BookRow book={b} i={99} />{/each}
+				{#each results as b (b.id)}<BookRow book={b} i={99} lentTo={lent.get(b.id)} />{/each}
 			</ul>
 		{/if}
 	{/if}

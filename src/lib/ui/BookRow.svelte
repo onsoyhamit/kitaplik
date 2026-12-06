@@ -4,7 +4,7 @@
 	import Cover from './Cover.svelte';
 	import StatusDot from './StatusDot.svelte';
 
-	let { book, i = 0 }: { book: Book; i?: number } = $props();
+	let { book, i = 0, lentTo }: { book: Book; i?: number; lentTo?: string } = $props();
 </script>
 
 <li class="bk" class:anim={i < 12} style:--i={i} data-book-row>
@@ -16,11 +16,17 @@
 			<p class="s">
 				<StatusDot status={book.status} />{#if book.status === 'reading' && book.currentPage}&nbsp;· s. {book.currentPage}{/if}
 			</p>
+			{#if lentTo}<p class="ln">Ödünçte · {lentTo}</p>{/if}
 		</div>
 	</a>
 </li>
 
 <style>
+	.ln {
+		margin: 2px 0 0;
+		font-size: var(--fs-12);
+		color: var(--muted);
+	}
 	.bk {
 		list-style: none;
 		border-bottom: 1px solid var(--border);

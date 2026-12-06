@@ -5,6 +5,8 @@
 	import Cover from '#lib/ui/Cover.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import StatusPicker from '#lib/ui/StatusPicker.svelte';
+	import LoanCard from '#lib/ui/LoanCard.svelte';
+	import NotesCard from '#lib/ui/NotesCard.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { bookById, library } from '#lib/books/store.svelte.ts';
@@ -152,14 +154,8 @@
 			</p>
 		{/if}
 
-		<section class="card">
-			<h2 class="lbl">ÖDÜNÇ</h2>
-			<p class="muted">Yakında: kitabı kime verdiğini buradan takip edeceksin.</p>
-		</section>
-		<section class="card">
-			<h2 class="lbl">NOTLAR</h2>
-			<p class="muted">Yakında: sayfa numaralı notlar ve fotoğraflar.</p>
-		</section>
+		<LoanCard bookId={book.id} {uid} />
+		<NotesCard bookId={book.id} />
 
 		<button type="button" class="danger" onclick={toTrash}><Icon name="trash" size={20} />Çöpe at</button>
 	</article>
@@ -276,19 +272,6 @@
 		min-height: var(--tap);
 		color: var(--accent);
 		font-weight: 600;
-	}
-	.card {
-		border: 1px solid var(--border);
-		border-radius: var(--r-lg);
-		padding: 14px;
-		margin: 14px 0;
-		animation: in 0.55s var(--e) 0.25s both;
-	}
-	.lbl {
-		font: 600 var(--fs-12) var(--font-body);
-		letter-spacing: 0.04em;
-		color: var(--muted);
-		margin: 0 0 6px;
 	}
 	.danger {
 		display: inline-flex;

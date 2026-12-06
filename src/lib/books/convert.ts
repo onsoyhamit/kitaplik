@@ -10,7 +10,8 @@ export function date(v: unknown): Date | null {
 }
 export const str = (v: unknown) => (typeof v === 'string' ? v : '');
 export const num = (v: unknown) => (typeof v === 'number' ? v : null);
-export const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+export const strs = (v: unknown) =>
+	Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
 export function toBook(id: string, d: Record<string, unknown>): Book {
 	return {

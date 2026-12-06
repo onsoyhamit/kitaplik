@@ -111,7 +111,9 @@ export async function uploadAsOwner(path: string): Promise<void> {
  * `id` alanı belge kimliği olur. Date → timestamp, null → null.
  */
 export async function seedDocs(uid: string, col: string, docs: Record<string, unknown>[]): Promise<string[]> {
-	const ids = docs.map((d, i) => String(d.id ?? `${col.slice(0, 1)}${i}${Math.random().toString(36).slice(2, 8)}`));
+	const ids = docs.map((d, i) =>
+		String(d.id ?? `${col.slice(0, 1)}${i}${Math.random().toString(36).slice(2, 8)}`)
+	);
 	const writes = docs.map((d, i) => {
 		const rest = Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'id'));
 		return {
@@ -132,7 +134,9 @@ export async function seedDocs(uid: string, col: string, docs: Record<string, un
 
 /** users/{uid}/{col} belgelerini sahip yetkisiyle listeler (alanlar sadeleştirilmiş, id dahil). */
 export async function listDocsAsAdmin(uid: string, col: string): Promise<Record<string, unknown>[]> {
-	const res = await fetch(`${FS}/users/${uid}/${col}?pageSize=300`, { headers: { Authorization: 'Bearer owner' } });
+	const res = await fetch(`${FS}/users/${uid}/${col}?pageSize=300`, {
+		headers: { Authorization: 'Bearer owner' }
+	});
 	const { documents = [] } = (await res.json()) as {
 		documents?: { name: string; fields: Record<string, Record<string, unknown>> }[];
 	};
