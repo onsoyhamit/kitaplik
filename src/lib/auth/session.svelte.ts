@@ -16,9 +16,7 @@ import {
 	updateProfile,
 	type User
 } from 'firebase/auth';
-import { clearIndexedDbPersistence, deleteDoc, doc, terminate } from 'firebase/firestore';
-import { getAuthClient, getDb, resetDb } from '../firebase/app.ts';
-import { ensureProfile } from '../data/profile.ts';
+import { getAuthClient } from '../firebase/app.ts';
 import { profileName } from '../data/profile-logic.ts';
 import { detectGoogleMethod } from './google.ts';
 
@@ -49,9 +47,10 @@ function apply(u: User | null): void {
 	}
 	session.status = 'signedIn';
 	// Arayüzü ağ için bekletme: çevrimdışı açılışta profil sonra tamamlanır.
-	ensureProfile(u.uid, profileName(u.displayName, u.email)).catch((e) =>
-		console.warn('Profil tamamlanamadı, sonra yeniden denenecek.', e)
-	);
+	// Firestore ilk yükte değil, burada tembel yüklenir.
+	import('../data/profile.ts')
+		.then((m) => m.ensureProfile(u.uid, profileName(u.displayName, u.email)))
+		.catch((e) => console.warn('Profil tamamlanamadı, sonra yeniden denenecek.', e));
 }
 
 let started = false;
@@ -110,6 +109,10 @@ export async function refreshVerification(): Promise<boolean> {
 /** Çıkış yapar ve bu cihazdaki Firestore önbelleğini siler (ortak cihazda veri kalmasın). */
 export async function signOutAndClear(): Promise<void> {
 	await signOut(getAuthClient());
+	const [{ terminate, clearIndexedDbPersistence }, { getDb, resetDb }] = await Promise.all([
+		import('firebase/firestore'),
+		import('../firebase/db.ts')
+	]);
 	const db = getDb();
 	await terminate(db);
 	resetDb();
@@ -131,6 +134,10 @@ export async function deleteAccount(password?: string): Promise<void> {
 	} else if (providers.includes('google.com')) {
 		await reauthenticateWithPopup(u, googleProvider());
 	}
+	const [{ deleteDoc, doc }, { getDb }] = await Promise.all([
+		import('firebase/firestore'),
+		import('../firebase/db.ts')
+	]);
 	await deleteDoc(doc(getDb(), 'users', u.uid));
 	await deleteUser(u);
 	await signOutAndClear().catch(() => apply(null));

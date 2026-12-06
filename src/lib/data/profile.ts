@@ -1,5 +1,5 @@
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { getDb } from '../firebase/app.ts';
+import { getDb } from '../firebase/db.ts';
 import { profilePatch } from './profile-logic.ts';
 
 /** Profil belgesini oluşturur ya da yalnız eksik alanlarını tamamlar (merge). */

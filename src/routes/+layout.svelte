@@ -9,6 +9,7 @@
 	import { guardRoute } from '#lib/auth/guard.ts';
 	import { startAppCheck } from '#lib/firebase/app.ts';
 	import Skeleton from '#lib/ui/Skeleton.svelte';
+	import UpdateToast from '#lib/ui/UpdateToast.svelte';
 
 	let { children } = $props();
 	let configError = $state<string | null>(null);
@@ -44,6 +45,7 @@
 {:else}
 	{@render children()}
 {/if}
+<UpdateToast />
 
 <style>
 	.cfg {

@@ -1,0 +1,54 @@
+// Uygulama kabuğu önbellekten açılır; ağ beklenmez (1.x'teki açılış takılmasının ana nedeni ağ öncelikliydi).
+// Yeni sürüm arka planda kurulur ve kullanıcı "Yenile" diyene kadar bekler (skipWaiting yalnız mesajla).
+import { self } from '$app/service-worker';
+import { assets, immutable } from '$app/manifest';
+import { version } from '$app/env';
+
+const CACHE = `kabuk-${version}`;
+const SHELL = '/';
+const PRECACHE = [SHELL, ...immutable.map((f) => f.path), ...assets.map((f) => f.path)];
+
+self.addEventListener('install', (event) => {
+	event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+});
+
+self.addEventListener('activate', (event) => {
+	event.waitUntil(
+		(async () => {
+			for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+			await self.clients.claim();
+		})()
+	);
+});
+
+self.addEventListener('message', (event) => {
+	if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+	const req = event.request;
+	if (req.method !== 'GET') return;
+	const url = new URL(req.url);
+	// Firebase, Google ve diğer dış istekler SW'ye uğramaz.
+	if (url.origin !== self.location.origin) return;
+
+	if (req.mode === 'navigate') {
+		// Tek sayfa uygulama: her gezinme önbellekteki kabuğu alır.
+		event.respondWith(caches.match(SHELL, { ignoreVary: true }).then((hit) => hit ?? fetch(req)));
+		return;
+	}
+
+	event.respondWith(
+		(async () => {
+			// Vary (ör. Origin) farkı yüzünden önbellekteki dosya kaçmasın.
+			const hit = await caches.match(req, { ignoreVary: true });
+			if (hit) return hit;
+			const res = await fetch(req);
+			if (res.ok && url.pathname.startsWith('/_app/immutable/')) {
+				const c = await caches.open(CACHE);
+				void c.put(req, res.clone());
+			}
+			return res;
+		})()
+	);
+});

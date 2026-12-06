@@ -18,7 +18,8 @@
 		"test:rules": "firebase emulators:exec --only auth,firestore,storage --project demo-kitapligim \"vitest run --project emulator\"",
 		"test:e2e": "playwright test",
 		"emulators": "firebase emulators:start --project demo-kitapligim",
-		"test:e2e:emu": "firebase emulators:exec --only auth,firestore --project demo-kitapligim \"playwright test\""
+		"test:e2e:emu": "firebase emulators:exec --only auth,firestore --project demo-kitapligim \"playwright test\"",
+		"bundle": "node scripts/check-bundle.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",

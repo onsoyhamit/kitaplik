@@ -2,13 +2,70 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { defineConfig } from 'vitest/config';
 
+type CspDirectives = NonNullable<NonNullable<Parameters<typeof sveltekit>[0]>['csp']>['directives'];
+
+/** İçerik güvenlik politikası. Emülatör derlemesinde yalnız localhost emülatör adresleri eklenir. */
+function cspDirectives(emulated: boolean): CspDirectives {
+	const emu = emulated
+		? (['http://localhost:9099', 'http://localhost:8080', 'http://localhost:9199'] as const)
+		: [];
+	return {
+		'default-src': ['self'],
+		'script-src': [
+			'self',
+			'https://www.gstatic.com',
+			'https://www.google.com',
+			'https://www.recaptcha.net',
+			'https://apis.google.com'
+		],
+		'style-src': ['self', 'unsafe-inline'],
+		'font-src': ['self'],
+		'img-src': [
+			'self',
+			'data:',
+			'blob:',
+			'https://covers.openlibrary.org',
+			'https://*.archive.org',
+			'https://books.google.com',
+			'https://*.googleusercontent.com',
+			'https://*.gstatic.com',
+			'https://firebasestorage.googleapis.com'
+		],
+		'connect-src': [
+			'self',
+			'https://*.googleapis.com',
+			'https://*.google.com',
+			'https://*.firebaseapp.com',
+			'https://*.firebasestorage.app',
+			'https://openlibrary.org',
+			'https://covers.openlibrary.org',
+			...emu
+		],
+		'frame-src': [
+			'https://*.firebaseapp.com',
+			'https://www.google.com',
+			'https://recaptcha.google.com',
+			'https://www.recaptcha.net',
+			...emu
+		],
+		'worker-src': ['self'],
+		'manifest-src': ['self'],
+		'object-src': ['none'],
+		'base-uri': ['self'],
+		'form-action': ['self'],
+		...(emulated ? {} : { 'upgrade-insecure-requests': true })
+	};
+}
+
 export default defineConfig({
 	// İstemciye yalnız PUBLIC_ önekli değişkenler gömülür (Firebase web anahtarları gizli değildir).
 	envPrefix: 'PUBLIC_',
 	plugins: [
 		sveltekit({
 			// Tek sayfa uygulama: tüm yollar index.html'e düşer (Firebase Hosting rewrite ile aynı).
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html' }),
+			// CSP, satır içi başlatma betiğinin hash'iyle birlikte index.html'e meta etiketi olarak yazılır.
+			csp: { mode: 'hash', directives: cspDirectives(process.env.PUBLIC_USE_EMULATORS === 'true') }
 		})
 	],
 	test: {

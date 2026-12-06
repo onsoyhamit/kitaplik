@@ -1,16 +1,9 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, type Auth } from 'firebase/auth';
-import {
-	initializeFirestore,
-	connectFirestoreEmulator,
-	persistentLocalCache,
-	persistentMultipleTabManager,
-	type Firestore
-} from 'firebase/firestore';
 import { readFirebaseConfig, useEmulators } from './config.ts';
 
 const env = import.meta.env as unknown as Record<string, string | undefined>;
-const emulated = useEmulators(env);
+export const emulated = useEmulators(env);
 
 /** Emülatörde gerçek proje anahtarı gerekmez; "demo-" önekli proje hiçbir canlı kaynağa dokunamaz. */
 const DEMO = {
@@ -24,9 +17,8 @@ const DEMO = {
 
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
-let db: Firestore | undefined;
 
-function getApp(): FirebaseApp {
+export function getApp(): FirebaseApp {
 	if (!app) app = getApps()[0] ?? initializeApp(emulated ? DEMO : readFirebaseConfig(env));
 	return app;
 }
@@ -38,21 +30,6 @@ export function getAuthClient(): Auth {
 		if (emulated) connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
 	}
 	return auth;
-}
-
-export function getDb(): Firestore {
-	if (!db) {
-		db = initializeFirestore(getApp(), {
-			localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-		});
-		if (emulated) connectFirestoreEmulator(db, 'localhost', 8080);
-	}
-	return db;
-}
-
-/** terminate() edilmiş örneği bırakır; sonraki getDb() yenisini kurar (çıkış sonrası yeni oturum için). */
-export function resetDb(): void {
-	db = undefined;
 }
 
 let appCheckStarted = false;

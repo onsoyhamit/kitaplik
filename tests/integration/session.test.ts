@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { doc, getDoc } from 'firebase/firestore';
-import { getDb } from '#lib/firebase/app.ts';
+import { getDb } from '#lib/firebase/db.ts';
 import {
 	initSession,
 	refreshVerification,
