@@ -6,7 +6,7 @@ import {
 	initializeTestEnvironment,
 	type RulesTestEnvironment
 } from '@firebase/rules-unit-testing';
-import { ref, uploadBytes } from 'firebase/storage';
+import { deleteObject, getBytes, ref, uploadBytes } from 'firebase/storage';
 
 let env: RulesTestEnvironment;
 
@@ -18,24 +18,39 @@ beforeAll(async () => {
 });
 afterAll(() => env.cleanup());
 
-const bytes = new Uint8Array([1, 2, 3]);
-const meta = { contentType: 'image/webp' };
+const KB = 1024;
+const bytes = (n: number) => new Uint8Array(n);
+const webp = { contentType: 'image/webp' };
 const storageOf = (uid: string, verified = true) =>
 	env.authenticatedContext(uid, { email_verified: verified }).storage();
+const cover = (uid: string, owner: string, name: string, verified = true) =>
+	ref(storageOf(uid, verified), `users/${owner}/covers/b1/${name}`);
 
-test('sahip kendi alanına yükleyebilir', async () => {
-	await assertSucceeds(uploadBytes(ref(storageOf('alice'), 'users/alice/x.webp'), bytes, meta));
+test('sahip kapak yükler, okur ve siler', async () => {
+	await assertSucceeds(uploadBytes(cover('alice', 'alice', 'thumb.webp'), bytes(10 * KB), webp));
+	await assertSucceeds(uploadBytes(cover('alice', 'alice', 'full.webp'), bytes(900 * KB), webp));
+	await assertSucceeds(getBytes(cover('alice', 'alice', 'thumb.webp')));
+	await assertSucceeds(deleteObject(cover('alice', 'alice', 'thumb.webp')));
 });
 
-test('başkasının alanına yüklenemez', async () => {
-	await assertFails(uploadBytes(ref(storageOf('bob'), 'users/alice/x.webp'), bytes, meta));
+test('yalnız WebP ve boyut sınırları içinde', async () => {
+	await assertFails(
+		uploadBytes(cover('alice', 'alice', 'thumb.webp'), bytes(KB), { contentType: 'image/png' })
+	);
+	await assertFails(uploadBytes(cover('alice', 'alice', 'thumb.webp'), bytes(250 * KB), webp));
+	await assertFails(uploadBytes(cover('alice', 'alice', 'full.webp'), bytes(2048 * KB), webp));
+	await assertFails(uploadBytes(cover('alice', 'alice', 'x.webp'), bytes(KB), webp));
 });
 
-test('doğrulanmamış hesap yükleyemez', async () => {
-	await assertFails(uploadBytes(ref(storageOf('alice', false), 'users/alice/y.webp'), bytes, meta));
+test('başkası yükleyemez ve okuyamaz, doğrulanmamış hesap yükleyemez', async () => {
+	await assertSucceeds(uploadBytes(cover('alice', 'alice', 'full.webp'), bytes(KB), webp));
+	await assertFails(uploadBytes(cover('bob', 'alice', 'thumb.webp'), bytes(KB), webp));
+	await assertFails(getBytes(cover('bob', 'alice', 'full.webp')));
+	await assertFails(uploadBytes(cover('alice', 'alice', 'thumb.webp', false), bytes(KB), webp));
 });
 
 test('kök ve tanımsız yollar kapalı', async () => {
-	await assertFails(uploadBytes(ref(storageOf('alice'), 'x.webp'), bytes, meta));
-	await assertFails(uploadBytes(ref(storageOf('alice'), 'public/x.webp'), bytes, meta));
+	await assertFails(uploadBytes(ref(storageOf('alice'), 'x.webp'), bytes(KB), webp));
+	await assertFails(uploadBytes(ref(storageOf('alice'), 'users/alice/x.webp'), bytes(KB), webp));
+	await assertFails(uploadBytes(ref(storageOf('alice'), 'public/x.webp'), bytes(KB), webp));
 });

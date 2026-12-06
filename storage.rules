@@ -1,13 +1,28 @@
 rules_version = '2';
 // Yalnız sahibine ait users/{uid}/** alanı; geri kalan her şey kapalı.
-// Görsel türü/boyut sınırları Aşama 2'de eklenir.
+// Yazma yalnız tanımlı yollara, yalnız WebP ve boyut sınırları içinde.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /users/{uid}/{allPaths=**} {
-      allow read, write: if request.auth != null
+    function isOwner(uid) {
+      return request.auth != null
         && request.auth.uid == uid
         && request.auth.token.email_verified == true;
     }
+
+    // Sahibi kendi klasörünü okuyabilir ve listeleyebilir (hesap silmede kapaklar listelenir).
+    match /users/{uid}/{allPaths=**} {
+      allow read: if isOwner(uid);
+    }
+
+    // Kitap kapakları: thumb.webp (~160 px, ≤ 200 KB) ve full.webp (~800 px, ≤ 1,5 MB).
+    match /users/{uid}/covers/{bookId}/{name} {
+      allow delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.contentType == 'image/webp'
+        && ((name == 'thumb.webp' && request.resource.size <= 200 * 1024)
+          || (name == 'full.webp' && request.resource.size <= 1536 * 1024));
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

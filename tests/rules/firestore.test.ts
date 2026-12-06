@@ -151,3 +151,90 @@ test('profil belgesi (1.x {uid, createdAt} dahil) yalnız yeni girişle silinebi
 	await assertFails(deleteDoc(doc(alice(), 'users/alice')));
 	await assertSucceeds(deleteDoc(doc(aliceFresh(), 'users/alice')));
 });
+
+// ── Aşama 2: kitaplar ve raflar ──
+const validBook = (p: Record<string, unknown> = {}) => ({
+	title: 'Tutunamayanlar',
+	authors: ['Oğuz Atay'],
+	publisher: 'İletişim',
+	isbn: '9789754700008',
+	pageCount: 724,
+	currentPage: null,
+	status: 'unread',
+	startedAt: null,
+	finishedAt: null,
+	shelfIds: [],
+	link1000kitap: '',
+	coverPath: '',
+	coverThumbUrl: '',
+	coverFullUrl: '',
+	coverUrlExternal: '',
+	createdAt: serverTimestamp(),
+	updatedAt: serverTimestamp(),
+	deletedAt: null,
+	...p
+});
+const aliceBook = (db = alice()) => doc(db, 'users/alice/books/b1');
+
+test('sahip kitap oluşturur, okur, günceller, çöpe atar ve kalıcı siler', async () => {
+	await assertSucceeds(setDoc(aliceBook(), validBook()));
+	await assertSucceeds(getDoc(aliceBook()));
+	await assertSucceeds(getDocs(collection(alice(), 'users/alice/books')));
+	await assertSucceeds(
+		updateDoc(aliceBook(), { status: 'reading', startedAt: serverTimestamp(), updatedAt: serverTimestamp() })
+	);
+	await assertSucceeds(
+		updateDoc(aliceBook(), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp() })
+	);
+	await assertSucceeds(deleteDoc(aliceBook()));
+});
+
+test('kitaplara başkası ve doğrulanmamış hesap erişemez', async () => {
+	await seed('users/alice/books/b1', { title: 'x' });
+	await assertFails(getDoc(doc(bob(), 'users/alice/books/b1')));
+	await assertFails(getDocs(collection(bob(), 'users/alice/books')));
+	await assertFails(setDoc(doc(bob(), 'users/alice/books/b2'), validBook()));
+	await assertFails(deleteDoc(doc(bob(), 'users/alice/books/b1')));
+	await assertFails(getDoc(doc(aliceUnverified(), 'users/alice/books/b1')));
+	await assertFails(setDoc(doc(aliceUnverified(), 'users/alice/books/b2'), validBook()));
+});
+
+test('şemaya uymayan kitap reddedilir', async () => {
+	const bad: Record<string, unknown>[] = [
+		{ fazla: 1 },
+		{ title: '' },
+		{ title: 'a'.repeat(201) },
+		{ status: 'okundu' },
+		{ authors: Array.from({ length: 11 }, () => 'Y') },
+		{ pageCount: 0 },
+		{ pageCount: 1.5 },
+		{ currentPage: 20001 },
+		{ shelfIds: Array.from({ length: 21 }, (_, i) => `r${i}`) },
+		{ link1000kitap: 'a'.repeat(501) },
+		{ startedAt: 'dün' },
+		{ createdAt: new Date(2020, 0, 1) }
+	];
+	for (const p of bad) await assertFails(setDoc(aliceBook(), validBook(p)));
+	const missing = validBook();
+	delete (missing as Record<string, unknown>).deletedAt;
+	await assertFails(setDoc(aliceBook(), missing));
+});
+
+test('güncellemede createdAt değişmez, updatedAt sunucu zamanı olmalı', async () => {
+	await assertSucceeds(setDoc(aliceBook(), validBook()));
+	await assertFails(updateDoc(aliceBook(), { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+	await assertFails(updateDoc(aliceBook(), { status: 'read' }));
+	await assertFails(updateDoc(aliceBook(), { status: 'read', updatedAt: new Date(2020, 0, 1) }));
+});
+
+test('raflar: geçerli raf yazılır, geçersiz ad reddedilir, başkası erişemez', async () => {
+	const shelf = (name: string) => ({ name, order: 0, createdAt: serverTimestamp() });
+	await assertSucceeds(setDoc(doc(alice(), 'users/alice/shelves/r1'), shelf('Roman')));
+	await assertSucceeds(updateDoc(doc(alice(), 'users/alice/shelves/r1'), { name: 'Romanlar', order: 2 }));
+	await assertFails(setDoc(doc(alice(), 'users/alice/shelves/r2'), shelf('')));
+	await assertFails(setDoc(doc(alice(), 'users/alice/shelves/r2'), shelf('a'.repeat(41))));
+	await assertFails(setDoc(doc(alice(), 'users/alice/shelves/r2'), { ...shelf('Şiir'), renk: 'mavi' }));
+	await assertFails(getDoc(doc(bob(), 'users/alice/shelves/r1')));
+	await assertFails(setDoc(doc(bob(), 'users/alice/shelves/r3'), shelf('Tarih')));
+	await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/shelves/r1')));
+});

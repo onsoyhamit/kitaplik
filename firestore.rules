@@ -42,6 +42,45 @@ service cloud.firestore {
         && (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
     }
 
+    function optStr(d, k, max) {
+      return d.get(k, '') is string && d.get(k, '').size() <= max;
+    }
+
+    function optPages(d, k) {
+      return d.get(k, null) == null || (d.get(k, null) is int && d.get(k, 0) >= 1 && d.get(k, 0) <= 20000);
+    }
+
+    function optDate(d, k) {
+      return d.get(k, null) == null || d.get(k, null) is timestamp;
+    }
+
+    // Kitap belgesi (src/lib/books/model.ts Book, id hariç). updatedAt her yazmada sunucu zamanı.
+    function validBook(d) {
+      return d.keys().hasOnly(['title', 'authors', 'publisher', 'isbn', 'pageCount', 'currentPage',
+          'status', 'startedAt', 'finishedAt', 'shelfIds', 'link1000kitap', 'coverPath',
+          'coverThumbUrl', 'coverFullUrl', 'coverUrlExternal', 'createdAt', 'updatedAt', 'deletedAt'])
+        && d.keys().hasAll(['title', 'authors', 'status', 'shelfIds', 'createdAt', 'updatedAt', 'deletedAt'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 200
+        && d.authors is list && d.authors.size() <= 10
+        && d.status in ['unread', 'reading', 'read']
+        && d.shelfIds is list && d.shelfIds.size() <= 20
+        && optStr(d, 'publisher', 200) && optStr(d, 'isbn', 13) && optStr(d, 'link1000kitap', 500)
+        && optStr(d, 'coverPath', 300) && optStr(d, 'coverThumbUrl', 1000)
+        && optStr(d, 'coverFullUrl', 1000) && optStr(d, 'coverUrlExternal', 1000)
+        && optPages(d, 'pageCount') && optPages(d, 'currentPage')
+        && optDate(d, 'startedAt') && optDate(d, 'finishedAt') && optDate(d, 'deletedAt')
+        && d.createdAt is timestamp
+        && d.updatedAt == request.time;
+    }
+
+    function validShelf(d) {
+      return d.keys().hasOnly(['name', 'order', 'createdAt'])
+        && d.keys().hasAll(['name', 'order', 'createdAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.order is int
+        && d.createdAt is timestamp;
+    }
+
     match /users/{uid} {
       allow get: if isOwner(uid) && isVerified();
       allow list: if false;
@@ -51,6 +90,24 @@ service cloud.firestore {
         && keepsImmutable();
       // Profil yalnız hesap silmede silinir (1.x {uid, createdAt} belgesi dahil): yeni giriş şart.
       allow delete: if isOwner(uid) && isVerified() && recentLogin();
+
+      match /books/{bookId} {
+        allow read: if isOwner(uid) && isVerified();
+        allow create: if isOwner(uid) && isVerified() && validBook(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid) && isVerified() && validBook(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid) && isVerified();
+      }
+
+      match /shelves/{shelfId} {
+        allow read: if isOwner(uid) && isVerified();
+        allow create: if isOwner(uid) && isVerified() && validShelf(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid) && isVerified() && validShelf(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(uid) && isVerified();
+      }
 
       // 1.x eski veri: okunur, yazılamaz. Silme yalnız sahibin kendi hesabını silmesi içindir
       // (arayüz silmeden hemen önce yeniden kimlik doğrular).
