@@ -357,6 +357,16 @@
 		font-size: var(--fs-14);
 		color: var(--muted);
 	}
+	/* Görünüme kaydırılan alan, alt sekme çubuğu ve yapışık Kaydet çubuğunun altında kalmasın.
+	   (html'e scroll-padding verilmez: yapışık düğmenin kendisini kaydırırken sayfa yerinde durmaz.) */
+	form :global(:is(input, select, textarea, button[type='button'])) {
+		scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom));
+	}
+	@media (min-width: 1024px) {
+		form :global(:is(input, select, textarea, button[type='button'])) {
+			scroll-margin-bottom: 80px;
+		}
+	}
 	/* Uzun formda Kaydet hep erişilebilir: telefonda alt sekme çubuğunun hemen üstünde yapışık. */
 	.submit {
 		position: sticky;

@@ -99,8 +99,10 @@ test.describe('kapak fotoğrafı', () => {
 			.setInputFiles({ name: 'b.jpg', mimeType: 'image/jpeg', buffer: await smallJpeg(page, '#2f5d50') });
 		await page.getByRole('button', { name: 'Kaydet' }).click();
 		await expect.poll(() => page.locator('img.cv').getAttribute('src'), { timeout: 30_000 }).not.toBe(first);
-		const doc = await readBookAsAdmin(uid, id);
-		expect(doc?.coverFullUrl).not.toBe(first);
+		// Ekrandaki görüntü yazma sunucuya varmadan değişebilir; belgeyi varana dek yokla.
+		await expect
+			.poll(async () => (await readBookAsAdmin(uid, id))?.coverFullUrl, { timeout: 30_000 })
+			.not.toBe(first);
 	});
 
 	test('çözülemeyen biçimde mesaj; kitap yine kaydedilir', async ({ page }) => {
