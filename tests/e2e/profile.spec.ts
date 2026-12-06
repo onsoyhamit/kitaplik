@@ -42,6 +42,26 @@ test.describe('emülatörle', () => {
 		await expect(page).toHaveURL(/\/giris$/);
 	});
 
+	test('iki sekme açıkken çıkış bu cihazdaki önbelleği siler (ortak cihaz)', async ({ page, context }) => {
+		const email = uniqueEmail('ikisekme');
+		await createVerifiedUser(email, 'abc12345');
+		await signInViaEmulator(page, email, 'abc12345');
+		const other = await context.newPage();
+		await other.goto('/');
+		await expect(other.getByRole('link', { name: 'Profil' }).first()).toBeVisible();
+		const firestoreDbs = () =>
+			page.evaluate(
+				async () => (await indexedDB.databases()).filter((d) => d.name?.startsWith('firestore/')).length
+			);
+		await expect.poll(firestoreDbs).toBeGreaterThan(0);
+		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await page.getByRole('button', { name: 'Çıkış yap' }).click();
+		await expect(page).toHaveURL(/\/giris$/);
+		await expect(other).toHaveURL(/\/giris$/);
+		await expect.poll(firestoreDbs, { timeout: 10_000 }).toBe(0);
+		await expect(page.getByRole('status')).toHaveCount(0);
+	});
+
 	test('hesap silme → /giris, aynı bilgilerle giriş başarısız', async ({ page }) => {
 		const email = uniqueEmail('sil');
 		await createVerifiedUser(email, 'abc12345');
@@ -55,6 +75,6 @@ test.describe('emülatörle', () => {
 		await page.getByLabel('E-posta').fill(email);
 		await page.getByLabel('Şifre', { exact: true }).fill('abc12345');
 		await page.getByRole('button', { name: 'Giriş yap' }).click();
-		await expect(page.getByRole('alert')).toHaveText('E-posta veya şifre hatalı.');
+		await expect(page.getByRole('alert')).toHaveText(/^E-posta veya şifre hatalı./);
 	});
 });

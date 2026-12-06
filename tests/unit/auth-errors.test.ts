@@ -1,11 +1,13 @@
 import { expect, test } from 'vitest';
 import { authErrorMessage } from '#lib/auth/errors.ts';
 
+const WRONG = 'E-posta veya şifre hatalı. Google ile kaydolduysan "Google ile devam et"i kullan.';
+
 test('bilinen hata kodları Türkçe mesaja çevrilir', () => {
-	expect(authErrorMessage('auth/invalid-credential')).toBe('E-posta veya şifre hatalı.');
-	expect(authErrorMessage('auth/wrong-password')).toBe('E-posta veya şifre hatalı.');
+	expect(authErrorMessage('auth/invalid-credential')).toBe(WRONG);
+	expect(authErrorMessage('auth/wrong-password')).toBe(WRONG);
 	expect(authErrorMessage('auth/email-already-in-use')).toBe(
-		'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.'
+		'Bu e-postayla zaten bir hesap var. Giriş yap; Google ile kaydolduysan "Google ile devam et"i kullan.'
 	);
 	expect(authErrorMessage('auth/account-exists-with-different-credential')).toBe(
 		'Bu e-posta başka bir yöntemle kayıtlı. E-posta ve şifrenle giriş yap.'

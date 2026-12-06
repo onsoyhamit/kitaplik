@@ -2,7 +2,13 @@
 	import Button from '#lib/ui/Button.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
 	import PasswordField from '#lib/ui/PasswordField.svelte';
-	import { deleteAccount, session, signInMethod, signOutAndClear } from '#lib/auth/session.svelte.ts';
+	import {
+		completePendingDelete,
+		deleteAccount,
+		session,
+		signInMethod,
+		signOutAndClear
+	} from '#lib/auth/session.svelte.ts';
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
 	import { profile } from '#lib/data/profile-store.svelte.ts';
 	import { updateDisplayName, updateSettings } from '#lib/data/settings.ts';
@@ -62,6 +68,19 @@
 	let deleting = $state(false);
 	let deleteError = $state<string | null>(null);
 
+	// iOS: Google yeniden girişinden dönüldü, onay yeniden sorulur.
+	$effect(() => {
+		if (session.pendingDelete && dialog && !dialog.open) {
+			deleteError = null;
+			dialog.showModal();
+		}
+	});
+
+	function cancelDelete() {
+		session.pendingDelete = false;
+		dialog?.close();
+	}
+
 	function openDelete() {
 		password = '';
 		deleteError = null;
@@ -73,7 +92,8 @@
 		deleting = true;
 		deleteError = null;
 		try {
-			await deleteAccount(method === 'password' ? password : undefined);
+			if (session.pendingDelete) await completePendingDelete();
+			else await deleteAccount(method === 'password' ? password : undefined);
 			dialog?.close();
 		} catch (err) {
 			deleteError = authErrorMessage(errorCode(err));
@@ -159,21 +179,23 @@
 	</section>
 </div>
 
-<dialog bind:this={dialog} aria-labelledby="h-sil">
+<dialog bind:this={dialog} aria-labelledby="h-sil" onclose={() => (session.pendingDelete = false)}>
 	<form onsubmit={confirmDelete} novalidate>
 		<h2 id="h-sil">Hesap kalıcı olarak silinsin mi?</h2>
 		<p>
 			Kitapların, notların, ödünç kayıtların ve eski sürümden kalan verilerin dahil her şey silinir. Bu işlem
 			geri alınamaz.
 		</p>
-		{#if method === 'password'}
+		{#if session.pendingDelete}
+			<p class="hint">Google ile kimliğin doğrulandı. Silmeyi tamamlamak için onayla.</p>
+		{:else if method === 'password'}
 			<PasswordField label="Onay için şifren" bind:value={password} />
 		{:else}
 			<p class="hint">Onay için Google hesabınla yeniden giriş penceresi açılacak.</p>
 		{/if}
 		{#if deleteError}<p class="err" role="alert">{deleteError}</p>{/if}
 		<div class="actions">
-			<Button onclick={() => dialog?.close()} disabled={deleting}>Vazgeç</Button>
+			<Button onclick={cancelDelete} disabled={deleting}>Vazgeç</Button>
 			<button type="submit" class="danger solid" disabled={deleting} aria-busy={deleting}>
 				Kalıcı olarak sil
 			</button>

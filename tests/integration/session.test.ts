@@ -78,7 +78,14 @@ test('hesap silme 1.x verisi dahil bütün ağacı ve hesabı siler', async () =
 test('signOutAndClear yerel önbelleği siler', async () => {
 	await signInWithEmail('ali@test.dev', 'abc12345');
 	await waitFor(() => session.status === 'signedIn');
-	await signOutAndClear();
+	// Pozitif kontrol: önbellek gerçekten diske yazılmış olmalı, yoksa test hiçbir şey kanıtlamaz.
+	await getDoc(doc(getDb(), 'users', session.user!.uid));
+	let stored = false;
+	await waitFor(() => {
+		void indexedDbHasFirestoreData().then((v) => (stored = v));
+		return stored;
+	});
+	expect(await signOutAndClear()).toBe(true);
 	expect(session.status).toBe('signedOut');
 	expect(await indexedDbHasFirestoreData()).toBe(false);
 });

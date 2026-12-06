@@ -67,7 +67,7 @@ test.describe('emülatörle', () => {
 		await page.getByLabel('E-posta').fill(email);
 		await page.getByLabel('Şifre', { exact: true }).fill('yanlis999');
 		await page.getByRole('button', { name: 'Giriş yap' }).click();
-		await expect(page.getByRole('alert')).toHaveText('E-posta veya şifre hatalı.');
+		await expect(page.getByRole('alert')).toHaveText(/^E-posta veya şifre hatalı./);
 	});
 
 	test('Google ile giriş (emülatör hesabı)', async ({ page }) => {

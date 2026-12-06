@@ -4,6 +4,7 @@ import {
 	connectFirestoreEmulator,
 	persistentLocalCache,
 	persistentMultipleTabManager,
+	terminate,
 	type Firestore
 } from 'firebase/firestore';
 import { emulated, getApp } from './app.ts';
@@ -23,4 +24,11 @@ export function getDb(): Firestore {
 /** terminate() edilmiş örneği bırakır; sonraki getDb() yenisini kurar (çıkış sonrası yeni oturum için). */
 export function resetDb(): void {
 	db = undefined;
+}
+
+/** Bu sekmenin Firestore örneğini kapatır; yerel önbellek kilidi bırakılır ki çıkış yapan sekme silebilsin. */
+export async function releaseDb(): Promise<void> {
+	const d = db;
+	db = undefined;
+	if (d) await terminate(d);
 }

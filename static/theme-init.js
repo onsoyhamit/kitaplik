@@ -5,7 +5,7 @@
 	try {
 		var v = JSON.parse(localStorage.getItem('kitapligim.settings') || 'null');
 		if (v && ['system', 'light', 'dark'].indexOf(v.theme) >= 0 && [0.9, 1, 1.15, 1.3].indexOf(v.fontScale) >= 0) s = v;
-	} catch (e) {
+	} catch {
 		/* bozuk kayıt: varsayılan */
 	}
 	var dark = s.theme === 'dark' || (s.theme === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);

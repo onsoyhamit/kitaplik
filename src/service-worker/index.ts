@@ -3,6 +3,7 @@
 import { self } from '$app/service-worker';
 import { assets, immutable } from '$app/manifest';
 import { version } from '$app/env';
+import { swHandles } from '../lib/pwa/sw-routing.ts';
 
 const CACHE = `kabuk-${version}`;
 const SHELL = '/';
@@ -29,8 +30,8 @@ self.addEventListener('fetch', (event) => {
 	const req = event.request;
 	if (req.method !== 'GET') return;
 	const url = new URL(req.url);
-	// Firebase, Google ve diğer dış istekler SW'ye uğramaz.
-	if (url.origin !== self.location.origin) return;
+	// Dış istekler ve Firebase giriş yardımcıları (/__/auth/…) SW'ye uğramaz.
+	if (!swHandles(url, self.location.origin)) return;
 
 	if (req.mode === 'navigate') {
 		// Tek sayfa uygulama: her gezinme önbellekteki kabuğu alır.

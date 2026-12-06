@@ -42,6 +42,7 @@ function cspDirectives(emulated: boolean): CspDirectives {
 			...emu
 		],
 		'frame-src': [
+			'self',
 			'https://*.firebaseapp.com',
 			'https://www.google.com',
 			'https://recaptcha.google.com',

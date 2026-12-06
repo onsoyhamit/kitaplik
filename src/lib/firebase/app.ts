@@ -1,6 +1,7 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, type Auth } from 'firebase/auth';
 import { readFirebaseConfig, useEmulators } from './config.ts';
+import { resolveAuthDomain } from './auth-domain.ts';
 
 const env = import.meta.env as unknown as Record<string, string | undefined>;
 export const emulated = useEmulators(env);
@@ -18,8 +19,14 @@ const DEMO = {
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
 
+function liveConfig() {
+	const c = readFirebaseConfig(env);
+	const host = typeof location === 'undefined' ? '' : location.host;
+	return { ...c, authDomain: resolveAuthDomain(c.authDomain ?? '', host) };
+}
+
 export function getApp(): FirebaseApp {
-	if (!app) app = getApps()[0] ?? initializeApp(emulated ? DEMO : readFirebaseConfig(env));
+	if (!app) app = getApps()[0] ?? initializeApp(emulated ? DEMO : liveConfig());
 	return app;
 }
 

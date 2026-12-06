@@ -38,6 +38,7 @@
 <svelte:head><title>Giriş · Kitaplığım</title></svelte:head>
 
 <AuthCard title="Kitaplığım" lead="Kitapların, notların ve kime ne verdiğin — tek yerde.">
+	{#if session.notice}<p class="alert" role="status">{session.notice}</p>{/if}
 	{#if error}<p class="alert" role="alert">{error}</p>{/if}
 	<Button
 		variant="google"

@@ -1,4 +1,5 @@
-const WRONG = 'E-posta veya şifre hatalı.';
+const GOOGLE_HINT = 'Google ile kaydolduysan "Google ile devam et"i kullan.';
+const WRONG = `E-posta veya şifre hatalı. ${GOOGLE_HINT}`;
 
 const MESSAGES: Record<string, string | null> = {
 	'auth/invalid-credential': WRONG,
@@ -7,7 +8,7 @@ const MESSAGES: Record<string, string | null> = {
 	'auth/invalid-email': 'E-posta adresi geçerli görünmüyor.',
 	'auth/missing-password': 'Şifreni yaz.',
 	'auth/weak-password': 'Şifre en az 8 karakter olmalı.',
-	'auth/email-already-in-use': 'Bu e-postayla zaten bir hesap var. Giriş yapmayı dene.',
+	'auth/email-already-in-use': `Bu e-postayla zaten bir hesap var. Giriş yap; ${GOOGLE_HINT}`,
 	'auth/account-exists-with-different-credential':
 		'Bu e-posta başka bir yöntemle kayıtlı. E-posta ve şifrenle giriş yap.',
 	'auth/too-many-requests': 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',

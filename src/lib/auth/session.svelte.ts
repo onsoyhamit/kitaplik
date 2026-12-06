@@ -7,6 +7,7 @@ import {
 	onAuthStateChanged,
 	reauthenticateWithCredential,
 	reauthenticateWithPopup,
+	reauthenticateWithRedirect,
 	sendEmailVerification,
 	sendPasswordResetEmail,
 	signInWithEmailAndPassword,
@@ -20,15 +21,27 @@ import { getAuthClient } from '../firebase/app.ts';
 import { profileName } from '../data/profile-logic.ts';
 import { stopProfile, watchProfile } from '../data/profile-store.svelte.ts';
 import { detectGoogleMethod } from './google.ts';
+import { markPendingDelete, takePendingDelete } from './pending-delete.ts';
+import { retryUntil } from './retry.ts';
 
 export { pickGoogleMethod } from './google.ts';
 
 export type SessionStatus = 'loading' | 'signedOut' | 'unverified' | 'signedIn';
 
-export const session = $state<{ status: SessionStatus; user: User | null; redirectError: unknown }>({
+export const session = $state<{
+	status: SessionStatus;
+	user: User | null;
+	redirectError: unknown;
+	/** Çıkış sonrası kullanıcıya gösterilecek not (ör. önbellek silinemedi). */
+	notice: string | null;
+	/** iOS'ta Google yeniden girişinden dönüldü; silme onayı bekleniyor. */
+	pendingDelete: boolean;
+}>({
 	status: 'loading',
 	user: null,
-	redirectError: null
+	redirectError: null,
+	notice: null,
+	pendingDelete: false
 });
 
 /** E-posta/şifre hesabı doğrulanmadan uygulamaya giremez; Google hesapları zaten doğrulanmıştır. */
@@ -36,11 +49,22 @@ function needsVerification(u: User): boolean {
 	return !u.emailVerified && u.providerData.some((p) => p.providerId === 'password');
 }
 
+/** Bu sekmede Firestore açıldı mı? Çıkışta (başka sekmeden de olsa) kapatılır ki önbellek silinebilsin. */
+let dbOpened = false;
+
+function releaseLocalDb(): Promise<void> {
+	if (!dbOpened) return Promise.resolve();
+	dbOpened = false;
+	return import('../firebase/db.ts').then((m) => m.releaseDb());
+}
+
 function apply(u: User | null): void {
 	session.user = u;
 	if (!u) {
 		stopProfile();
 		session.status = 'signedOut';
+		session.pendingDelete = false;
+		void releaseLocalDb().catch((e) => console.warn('Firestore kapatılamadı.', e));
 		return;
 	}
 	if (needsVerification(u)) {
@@ -48,6 +72,8 @@ function apply(u: User | null): void {
 		return;
 	}
 	session.status = 'signedIn';
+	session.notice = null;
+	dbOpened = true;
 	// Arayüzü ağ için bekletme: çevrimdışı açılışta profil sonra tamamlanır.
 	// Firestore ilk yükte değil, burada tembel yüklenir.
 	import('../data/profile.ts')
@@ -64,7 +90,12 @@ export function initSession(): void {
 	const auth = getAuthClient();
 	onAuthStateChanged(auth, apply);
 	// iOS ana ekran uygulamasında Google yönlendirmesinden dönüş.
-	getRedirectResult(auth).catch((e) => (session.redirectError = e));
+	getRedirectResult(auth)
+		.then((r) => {
+			if (r?.operationType === 'reauthenticate' && takePendingDelete(sessionStorage, r.user.uid, Date.now()))
+				session.pendingDelete = true;
+		})
+		.catch((e) => (session.redirectError = e));
 }
 
 function googleProvider(): GoogleAuthProvider {
@@ -109,23 +140,29 @@ export async function refreshVerification(): Promise<boolean> {
 	return u.emailVerified;
 }
 
-/** Çıkış yapar ve bu cihazdaki Firestore önbelleğini siler (ortak cihazda veri kalmasın). */
-export async function signOutAndClear(): Promise<void> {
+export const CACHE_NOT_CLEARED =
+	'Bu cihazdaki kayıtlı kopya silinemedi. Uygulamanın açık diğer pencerelerini kapatıp tekrar giriş yapıp çıkış yap.';
+
+/**
+ * Çıkış yapar ve bu cihazdaki Firestore önbelleğini siler (ortak cihazda veri kalmasın).
+ * Diğer sekmeler oturumun kapandığını görünce kendi örneklerini kapatır; kilit bırakılana kadar yeniden denenir.
+ * Silinemezse kullanıcıya söylenir. Silindiyse true.
+ */
+export async function signOutAndClear(): Promise<boolean> {
 	stopProfile();
 	await signOut(getAuthClient());
-	const [{ terminate, clearIndexedDbPersistence }, { getDb, resetDb }] = await Promise.all([
+	dbOpened = true; // bu sekmede açılmamış olsa da kilit için temiz bir örnek gerekir
+	await releaseLocalDb();
+	const [{ clearIndexedDbPersistence }, { getDb, releaseDb }] = await Promise.all([
 		import('firebase/firestore'),
 		import('../firebase/db.ts')
 	]);
 	const db = getDb();
-	await terminate(db);
-	resetDb();
-	try {
-		await clearIndexedDbPersistence(db);
-	} catch (e) {
-		console.warn('Yerel önbellek silinemedi.', e);
-	}
+	await releaseDb();
+	const cleared = await retryUntil(() => clearIndexedDbPersistence(db), 8, 500);
 	apply(null);
+	if (!cleared) session.notice = CACHE_NOT_CLEARED;
+	return cleared;
 }
 
 export type SignInMethod = 'password' | 'google';
@@ -144,9 +181,25 @@ export async function deleteAccount(password?: string): Promise<void> {
 	if (signInMethod(u) === 'password') {
 		if (!password) throw Object.assign(new Error('Şifre gerekli'), { code: 'auth/missing-password' });
 		await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
+	} else if (detectGoogleMethod() === 'redirect') {
+		// Sayfa Google'a gider; dönüşte initSession silme onayını yeniden sorar.
+		markPendingDelete(sessionStorage, u.uid, Date.now());
+		await reauthenticateWithRedirect(u, googleProvider());
+		return;
 	} else {
 		await reauthenticateWithPopup(u, googleProvider());
 	}
+	await eraseAccount(u);
+}
+
+/** iOS'ta Google yeniden girişinden dönüldükten sonra kullanıcı onaylayınca silmeyi tamamlar. */
+export async function completePendingDelete(): Promise<void> {
+	const u = getAuthClient().currentUser;
+	session.pendingDelete = false;
+	if (u) await eraseAccount(u);
+}
+
+async function eraseAccount(u: User): Promise<void> {
 	stopProfile();
 	const { deleteUserTree } = await import('../data/account.ts');
 	await deleteUserTree(u.uid);
