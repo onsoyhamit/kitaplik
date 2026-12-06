@@ -1,0 +1,131 @@
+// Kitap modeli ve istemci tarafı arama/filtre/sıralama. Firebase'e bağımlı değildir (birim testli).
+
+export type BookStatus = 'unread' | 'reading' | 'read';
+
+export interface Book {
+	id: string;
+	title: string;
+	authors: string[];
+	publisher: string;
+	isbn: string;
+	pageCount: number | null;
+	currentPage: number | null;
+	status: BookStatus;
+	startedAt: Date | null;
+	finishedAt: Date | null;
+	shelfIds: string[];
+	link1000kitap: string;
+	coverPath: string;
+	coverThumbUrl: string;
+	coverFullUrl: string;
+	coverUrlExternal: string;
+	/** Sunucu henüz onaylamadıysa null. */
+	createdAt: Date | null;
+	updatedAt: Date | null;
+	/** Doluysa kitap çöp kutusundadır. */
+	deletedAt: Date | null;
+}
+
+export type BookInput = Omit<
+	Book,
+	'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'coverPath' | 'coverThumbUrl' | 'coverFullUrl'
+>;
+
+export type SortKey = 'added' | 'title' | 'author';
+
+export interface BookFilter {
+	query: string;
+	status: BookStatus | 'all';
+	shelfId: string | null;
+}
+
+export const STATUS_LABEL: Record<BookStatus, string> = {
+	unread: 'Okunmadı',
+	reading: 'Okuyorum',
+	read: 'Okundu'
+};
+
+const DAY = 86_400_000;
+const TRASH_DAYS = 30;
+
+/** Türkçe duyarsız karşılaştırma için sadeleştirir: küçük harf, ı→i, şapka ve noktalar atılır. */
+export function foldTr(s: string): string {
+	return s
+		.toLocaleLowerCase('tr')
+		.replace(/ı/g, 'i')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '');
+}
+
+function haystack(b: Book): string {
+	return foldTr([b.title, ...b.authors, b.publisher, b.isbn].join(' '));
+}
+
+/** Sorgudaki her kelime başlık, yazarlar, yayınevi veya ISBN'de geçmeli. */
+export function matchesQuery(b: Book, q: string): boolean {
+	const words = foldTr(q).split(/\s+/).filter(Boolean);
+	if (!words.length) return true;
+	const hay = haystack(b);
+	return words.every((w) => hay.includes(w) || (b.isbn !== '' && b.isbn.includes(w.replace(/-/g, ''))));
+}
+
+export function filterBooks(books: Book[], f: BookFilter): Book[] {
+	return books.filter(
+		(b) =>
+			!b.deletedAt &&
+			(f.status === 'all' || b.status === f.status) &&
+			(!f.shelfId || b.shelfIds.includes(f.shelfId)) &&
+			matchesQuery(b, f.query)
+	);
+}
+
+const collator = new Intl.Collator('tr', { sensitivity: 'base' });
+
+export function sortBooks(books: Book[], key: SortKey): Book[] {
+	const out = [...books];
+	if (key === 'added') {
+		// Henüz sunucuya gitmemiş (createdAt null) yeni kitaplar en üstte.
+		const t = (b: Book) => b.createdAt?.getTime() ?? Infinity;
+		out.sort((a, b) => t(b) - t(a));
+	} else if (key === 'title') {
+		out.sort((a, b) => collator.compare(a.title, b.title));
+	} else {
+		out.sort((a, b) => {
+			const x = a.authors[0];
+			const y = b.authors[0];
+			if (!x || !y) return x ? -1 : y ? 1 : 0;
+			return collator.compare(x, y) || collator.compare(a.title, b.title);
+		});
+	}
+	return out;
+}
+
+export function statusCounts(books: Book[]): Record<BookStatus | 'all', number> {
+	const c = { all: 0, unread: 0, reading: 0, read: 0 };
+	for (const b of books) {
+		if (b.deletedAt) continue;
+		c.all++;
+		c[b.status]++;
+	}
+	return c;
+}
+
+/** Durum değişikliği: başlama/bitiş tarihi yalnız boşsa bugüne ayarlanır; tarihler silinmez. */
+export function statusPatch(
+	b: Pick<Book, 'status' | 'startedAt' | 'finishedAt'>,
+	next: BookStatus,
+	now: Date
+): Partial<Book> {
+	const p: Partial<Book> = { status: next };
+	if (next === 'reading' && !b.startedAt) p.startedAt = now;
+	if (next === 'read' && !b.finishedAt) p.finishedAt = now;
+	return p;
+}
+
+export function isPurgeDue(deletedAt: Date | null, now: Date): boolean {
+	return !!deletedAt && now.getTime() - deletedAt.getTime() >= TRASH_DAYS * DAY;
+}
+
+export function trashDaysLeft(deletedAt: Date, now: Date): number {
+	return Math.max(0, Math.ceil(TRASH_DAYS - (now.getTime() - deletedAt.getTime()) / DAY));
+}

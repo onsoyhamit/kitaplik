@@ -101,14 +101,14 @@ tests/e2e/books.spec.ts, tests/e2e/fixtures/kapak.jpg, tests/e2e/books-helpers.t
 
 - [ ] **Step 1: Testleri yaz** — `books-model.test.ts`:
   - `foldTr('İSTANBUL') === 'istanbul'`, `foldTr('ılık') === 'ilik'`, `foldTr('Çalıkuşu') === 'calikusu'`, `foldTr('Âşık') === 'asik'`, `foldTr('ĞÜÖŞ') === 'guos'`.
-  - `matchesQuery`: "Kürk Mantolu Madonna" / Sabahattin Ali kitabı `'kurk'`, `'KÜRK'`, `'madonna kurk'` (her kelime ayrı ayrı geçmeli), `'sabahattin'` ile bulunur; `'978-975-470-000-4'` ve `'9789754700004'` aynı ISBN'i bulur; `'dune'` bulmaz; boş sorgu her kitabı bulur.
+  - `matchesQuery`: "Kürk Mantolu Madonna" / Sabahattin Ali kitabı `'kurk'`, `'KÜRK'`, `'madonna kurk'` (her kelime ayrı ayrı geçmeli), `'sabahattin'` ile bulunur; `'978-975-470-000-8'` ve `'9789754700008'` aynı ISBN'i bulur; `'dune'` bulmaz; boş sorgu her kitabı bulur.
   - `filterBooks`: `deletedAt` dolu kitap hiçbir filtrede yok; `status:'reading'` yalnız okunanları; `shelfId` yalnız o raftakileri döndürür.
   - `sortBooks('added')`: `createdAt` yeniden eskiye, `createdAt: null` (henüz sunucuya gitmemiş) en üstte; `'title'`: Türkçe sıra (`Çalıkuşu` `Cevdet Bey`'den sonra, `Ölü Canlar` `Oblomov`'dan sonra); `'author'`: ilk yazara göre Türkçe sıra, yazarsız en sonda.
   - `statusCounts`: çöp hariç `{all, unread, reading, read}`.
   - `statusPatch`: `unread→reading` `startedAt` boşsa `now`, doluysa korunur; `→read` `finishedAt` boşsa `now`; `→unread` tarihleri silmez (yalnız `status`).
   - `isPurgeDue`: 29 gün 23 saat `false`, 30 gün `true`, `null` `false`; `trashDaysLeft` 0'ın altına inmez.
 - `books-validate.test.ts`:
-  - `normalizeIsbn(' 978-975-470 000-4 ') === '9789754700004'`; `isValidIsbn('9789754700004')` doğru sağlama ile `true`, son hane değişince `false`; `'0306406152'` (ISBN-10) `true`, `'030640615X'` geçerli sağlama örneğiyle test edilir.
+  - `normalizeIsbn(' 978-975-470 000-4 ') === '9789754700008'`; `isValidIsbn('9789754700004')` doğru sağlama ile `true`, son hane değişince `false`; `'0306406152'` (ISBN-10) `true`, `'030640615X'` geçerli sağlama örneğiyle test edilir.
   - `validateBookInput` hata mesajları (birebir): boş başlık → `'Kitabın adını yaz.'`; 200 karakterden uzun başlık → `'Kitap adı en fazla 200 karakter olabilir.'`; geçersiz ISBN → `'ISBN geçerli görünmüyor.'`; sayfa sayısı 0 veya > 20000 → `'Sayfa sayısı 1 ile 20.000 arasında olmalı.'`; `currentPage > pageCount` → `'Kaldığın sayfa, sayfa sayısından büyük olamaz.'`; `link1000kitap` doluysa `https://1000kitap.com/` ile başlamazsa → `'1000Kitap bağlantısı https://1000kitap.com/ ile başlamalı.'`; `finishedAt < startedAt` → `'Bitiş tarihi başlangıçtan önce olamaz.'`; 10'dan fazla yazar → `'En fazla 10 yazar eklenebilir.'`. Başarılıysa metinler kırpılmış, boş yazarlar atılmış, ISBN normalize edilmiş döner.
 - [ ] **Step 2: Koştur, kırmızı gör** — `npx vitest run --project unit tests/unit/books-*.test.ts` → modül yok hatası.
 - [ ] **Step 3: Uygula.** `foldTr`: `toLocaleLowerCase('tr')`, `ı→i`, NFD + birleşik işaretleri sil. Sıralama `Intl.Collator('tr')`. Kelime eşleşmesi: sorgu `foldTr` + boşlukla bölünür, her kelime birleştirilmiş alan metninde geçmeli; ISBN için sorgudan tireler atılmış hali de denenir.
