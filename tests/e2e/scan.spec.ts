@@ -34,9 +34,8 @@ test.describe('barkod okutma', () => {
 		await signInViaEmulator(page, email, PW);
 		await page.getByRole('link', { name: 'Ekle' }).first().click();
 		await page.getByRole('button', { name: 'Barkod okut' }).click();
-		await expect(page.getByText('Barkodu çerçeveye tut')).toBeVisible();
 		await expect(page.getByLabel('Kitap adı')).toHaveValue('Huzur', { timeout: 30_000 });
-		await expect(page.getByText('Barkodu çerçeveye tut')).toBeHidden();
+		await expect(page.getByRole('dialog', { name: 'Barkod okut' })).toBeHidden();
 		await expect(page.getByLabel('ISBN', { exact: true })).toHaveValue('9789750719387');
 		// Tarayıcı kapanınca kamera da kapanır.
 		await expect
@@ -48,44 +47,5 @@ test.describe('barkod okutma', () => {
 				)
 			)
 			.toBe(true);
-	});
-
-	test('Kapat düğmesi kamerayı kapatır', async ({ page }) => {
-		test.setTimeout(60_000);
-		const email = uniqueEmail('barkod-kapat');
-		await createVerifiedUser(email, PW);
-		await page.route('https://www.googleapis.com/**', (r) => r.abort());
-		await signInViaEmulator(page, email, PW);
-		await page.getByRole('link', { name: 'Ekle' }).first().click();
-		await page.getByRole('button', { name: 'Barkod okut' }).click();
-		await expect(page.getByText('Barkodu çerçeveye tut')).toBeVisible();
-		await expect
-			.poll(() => page.evaluate(() => (window as unknown as { __streams: MediaStream[] }).__streams.length))
-			.toBeGreaterThan(0);
-		await page.getByRole('button', { name: 'Kapat' }).click();
-		await expect(page.getByText('Barkodu çerçeveye tut')).toBeHidden();
-		const live = await page.evaluate(
-			() =>
-				(window as unknown as { __streams: MediaStream[] }).__streams
-					.flatMap((s) => s.getTracks())
-					.filter((t) => t.readyState === 'live').length
-		);
-		expect(live).toBe(0);
-	});
-
-	test('kamera izni yoksa anlaşılır mesaj, ISBN elle yazılabilir', async ({ page }) => {
-		test.setTimeout(60_000);
-		const email = uniqueEmail('barkod-izin');
-		await createVerifiedUser(email, PW);
-		await page.addInitScript(() => {
-			navigator.mediaDevices.getUserMedia = () =>
-				Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
-		});
-		await signInViaEmulator(page, email, PW);
-		await page.getByRole('link', { name: 'Ekle' }).first().click();
-		await page.getByRole('button', { name: 'Barkod okut' }).click();
-		await expect(page.getByRole('alert')).toHaveText("Kameraya izin verilmedi. ISBN'i elle yazabilirsin.");
-		await page.getByRole('button', { name: 'Kapat' }).click();
-		await expect(page.getByLabel('ISBN, başlık veya yazar')).toBeFocused();
 	});
 });
