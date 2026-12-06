@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+
+test('kayıtlı tema ve yazı boyutu uygulama kodu yüklenmeden uygulanır (yanıp sönme yok)', async ({
+	page
+}) => {
+	await page.goto('/giris');
+	await page.evaluate(() =>
+		localStorage.setItem('kitapligim.settings', JSON.stringify({ theme: 'dark', fontScale: 1.3 }))
+	);
+	// Uygulama JS'i hiç gelmezse bile ilk çizim doğru temada olmalı.
+	await page.route('**/_app/**/*.js', (r) => r.abort());
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	const html = page.locator('html');
+	await expect(html).toHaveAttribute('data-theme', 'dark');
+	expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20.8px');
+	expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(15, 26, 43)');
+});
+
+test.describe('emülatörle', () => {
+	requireEmulator();
+
+	test('tema ve yazı boyutu kalıcı', async ({ page }) => {
+		const email = uniqueEmail('tema');
+		await createVerifiedUser(email, 'abc12345');
+		await signInViaEmulator(page, email, 'abc12345');
+		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await page.getByText('Koyu', { exact: true }).click();
+		await page.getByText('%130', { exact: true }).click();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		expect(await page.evaluate(() => getComputedStyle(document.body).fontSize)).toBe('20.8px');
+	});
+
+	test('çıkış → /giris', async ({ page }) => {
+		const email = uniqueEmail('cikis');
+		await createVerifiedUser(email, 'abc12345');
+		await signInViaEmulator(page, email, 'abc12345');
+		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await page.getByRole('button', { name: 'Çıkış yap' }).click();
+		await expect(page).toHaveURL(/\/giris$/);
+	});
+
+	test('hesap silme → /giris, aynı bilgilerle giriş başarısız', async ({ page }) => {
+		const email = uniqueEmail('sil');
+		await createVerifiedUser(email, 'abc12345');
+		await signInViaEmulator(page, email, 'abc12345');
+		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await page.getByRole('button', { name: 'Hesabımı ve tüm verilerimi sil' }).click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByLabel('Onay için şifren', { exact: true }).fill('abc12345');
+		await dialog.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
+		await expect(page).toHaveURL(/\/giris$/);
+		await page.getByLabel('E-posta').fill(email);
+		await page.getByLabel('Şifre', { exact: true }).fill('abc12345');
+		await page.getByRole('button', { name: 'Giriş yap' }).click();
+		await expect(page.getByRole('alert')).toHaveText('E-posta veya şifre hatalı.');
+	});
+});

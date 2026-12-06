@@ -18,6 +18,7 @@ import {
 } from 'firebase/auth';
 import { getAuthClient } from '../firebase/app.ts';
 import { profileName } from '../data/profile-logic.ts';
+import { stopProfile, watchProfile } from '../data/profile-store.svelte.ts';
 import { detectGoogleMethod } from './google.ts';
 
 export { pickGoogleMethod } from './google.ts';
@@ -38,6 +39,7 @@ function needsVerification(u: User): boolean {
 function apply(u: User | null): void {
 	session.user = u;
 	if (!u) {
+		stopProfile();
 		session.status = 'signedOut';
 		return;
 	}
@@ -50,7 +52,8 @@ function apply(u: User | null): void {
 	// Firestore ilk yükte değil, burada tembel yüklenir.
 	import('../data/profile.ts')
 		.then((m) => m.ensureProfile(u.uid, profileName(u.displayName, u.email)))
-		.catch((e) => console.warn('Profil tamamlanamadı, sonra yeniden denenecek.', e));
+		.catch((e) => console.warn('Profil tamamlanamadı, sonra yeniden denenecek.', e))
+		.finally(() => void watchProfile(u.uid));
 }
 
 let started = false;
@@ -108,6 +111,7 @@ export async function refreshVerification(): Promise<boolean> {
 
 /** Çıkış yapar ve bu cihazdaki Firestore önbelleğini siler (ortak cihazda veri kalmasın). */
 export async function signOutAndClear(): Promise<void> {
+	stopProfile();
 	await signOut(getAuthClient());
 	const [{ terminate, clearIndexedDbPersistence }, { getDb, resetDb }] = await Promise.all([
 		import('firebase/firestore'),
@@ -124,21 +128,28 @@ export async function signOutAndClear(): Promise<void> {
 	apply(null);
 }
 
-/** Yeniden kimlik doğrular, profil belgesini ve hesabı siler. */
+export type SignInMethod = 'password' | 'google';
+
+export function signInMethod(u: User | null = session.user): SignInMethod {
+	return u?.providerData.some((p) => p.providerId === 'password') ? 'password' : 'google';
+}
+
+/**
+ * Kullanıcının kendi hesabını siler: yeniden kimlik doğrular, users/{uid} ağacının tamamını
+ * (1.x verisi dahil) ve en son Auth hesabını siler. E-posta kullanıcısı şifresini vermelidir.
+ */
 export async function deleteAccount(password?: string): Promise<void> {
 	const u = getAuthClient().currentUser;
 	if (!u) return;
-	const providers = u.providerData.map((p) => p.providerId);
-	if (providers.includes('password') && password !== undefined) {
+	if (signInMethod(u) === 'password') {
+		if (!password) throw Object.assign(new Error('Şifre gerekli'), { code: 'auth/missing-password' });
 		await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
-	} else if (providers.includes('google.com')) {
+	} else {
 		await reauthenticateWithPopup(u, googleProvider());
 	}
-	const [{ deleteDoc, doc }, { getDb }] = await Promise.all([
-		import('firebase/firestore'),
-		import('../firebase/db.ts')
-	]);
-	await deleteDoc(doc(getDb(), 'users', u.uid));
+	stopProfile();
+	const { deleteUserTree } = await import('../data/account.ts');
+	await deleteUserTree(u.uid);
 	await deleteUser(u);
 	await signOutAndClear().catch(() => apply(null));
 }

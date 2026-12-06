@@ -8,6 +8,7 @@
 	import { initSession, session } from '#lib/auth/session.svelte.ts';
 	import { guardRoute } from '#lib/auth/guard.ts';
 	import { startAppCheck } from '#lib/firebase/app.ts';
+	import { applySettings, readStoredSettings } from '#lib/design/apply-theme.ts';
 	import Skeleton from '#lib/ui/Skeleton.svelte';
 	import UpdateToast from '#lib/ui/UpdateToast.svelte';
 
@@ -15,6 +16,10 @@
 	let configError = $state<string | null>(null);
 
 	onMount(() => {
+		// Cihaz teması değişince "Sistem" tercihi izlensin.
+		const mq = matchMedia('(prefers-color-scheme: dark)');
+		const onScheme = () => applySettings(readStoredSettings());
+		mq.addEventListener('change', onScheme);
 		try {
 			initSession();
 			startAppCheck();
@@ -22,6 +27,7 @@
 			configError = e instanceof Error ? e.message : String(e);
 			console.error(e);
 		}
+		return () => mq.removeEventListener('change', onScheme);
 	});
 
 	const target = $derived(guardRoute(session.status, page.url.pathname));

@@ -28,7 +28,12 @@ beforeAll(async () => {
 beforeEach(() => env.clearFirestore());
 afterAll(() => env.cleanup());
 
-const alice = () => env.authenticatedContext('alice', { email_verified: true }).firestore();
+const nowSec = () => Math.floor(Date.now() / 1000);
+// Varsayılan oturum bir saat önce açılmış sayılır; hesap silme için "yeni giriş" ayrıca verilir.
+const alice = () =>
+	env.authenticatedContext('alice', { email_verified: true, auth_time: nowSec() - 3600 }).firestore();
+const aliceFresh = () =>
+	env.authenticatedContext('alice', { email_verified: true, auth_time: nowSec() - 30 }).firestore();
 const bob = () => env.authenticatedContext('bob', { email_verified: true }).firestore();
 const aliceUnverified = () => env.authenticatedContext('alice', { email_verified: false }).firestore();
 const valid = () => ({
@@ -107,7 +112,7 @@ test('1.x profil belgesi eski alanlar korunarak tamamlanır', async () => {
 	await assertFails(updateDoc(doc(alice(), 'users/alice'), { uid: 'bob' }));
 });
 
-test('1.x verisi sahibince okunur ama değiştirilemez/silinemez', async () => {
+test('1.x verisi sahibince okunur ama değiştirilemez; eski oturumla silinemez', async () => {
 	await seed('users/alice/library/main', { books: [], set: {} });
 	await seed('users/alice/covers/c1', { d: 'data:image/webp;base64,AA' });
 	await seed('users/alice/notePhotos/p1', { b: 'b1', d: 'data:image/webp;base64,AA', t: 1 });
@@ -120,6 +125,20 @@ test('1.x verisi sahibince okunur ama değiştirilemez/silinemez', async () => {
 	await assertFails(deleteDoc(doc(alice(), 'users/alice/covers/c1')));
 	await assertFails(deleteDoc(doc(alice(), 'users/alice/notePhotos/p1')));
 	await assertFails(setDoc(doc(alice(), 'users/alice/covers/c2'), { d: 'data:image/webp;base64,AA' }));
+});
+
+test('1.x verisi yalnız yeni girişle (hesap silme) silinebilir', async () => {
+	await seed('users/alice/library/main', { books: [], set: {} });
+	await seed('users/alice/covers/c1', { d: 'data:image/webp;base64,AA' });
+	await seed('users/alice/notePhotos/p1', { b: 'b1', d: 'data:image/webp;base64,AA', t: 1 });
+	await assertSucceeds(getDocs(collection(aliceFresh(), 'users/alice/covers')));
+	await assertSucceeds(deleteDoc(doc(aliceFresh(), 'users/alice/library/main')));
+	await assertSucceeds(deleteDoc(doc(aliceFresh(), 'users/alice/covers/c1')));
+	await assertSucceeds(deleteDoc(doc(aliceFresh(), 'users/alice/notePhotos/p1')));
+	// Yeni giriş yazma izni vermez, başkasının verisine de dokunamaz.
+	await assertFails(setDoc(doc(aliceFresh(), 'users/alice/covers/c2'), { d: 'data:image/webp;base64,AA' }));
+	await seed('users/bob/library/main', { books: [], set: {} });
+	await assertFails(deleteDoc(doc(aliceFresh(), 'users/bob/library/main')));
 });
 
 test('tanımsız yollar kapalı', async () => {

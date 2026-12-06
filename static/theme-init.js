@@ -1,0 +1,17 @@
+// İlk çizimden önce kayıtlı tema ve yazı boyutunu uygular (açık tema yanıp sönmesin).
+// src/lib/design/apply-theme.ts ile aynı anahtar ve kurallar.
+(function () {
+	var s = { theme: 'system', fontScale: 1 };
+	try {
+		var v = JSON.parse(localStorage.getItem('kitapligim.settings') || 'null');
+		if (v && ['system', 'light', 'dark'].indexOf(v.theme) >= 0 && [0.9, 1, 1.15, 1.3].indexOf(v.fontScale) >= 0) s = v;
+	} catch (e) {
+		/* bozuk kayıt: varsayılan */
+	}
+	var dark = s.theme === 'dark' || (s.theme === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+	var html = document.documentElement;
+	html.setAttribute('data-theme', dark ? 'dark' : 'light');
+	html.style.fontSize = 16 * s.fontScale + 'px';
+	var meta = document.querySelector('meta[name=theme-color]');
+	if (meta) meta.setAttribute('content', dark ? '#0F1A2B' : '#F7F3EC');
+})();

@@ -1,6 +1,6 @@
 rules_version = '2';
 // Kitaplığım v2 — her kullanıcı yalnız kendi verisini görür.
-// 1.x verisi (library, covers, notePhotos) korunur: sahibine salt-okunur.
+// 1.x verisi (library, covers, notePhotos) korunur: sahibine salt-okunur; yalnız hesap silmede silinir.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -31,6 +31,11 @@ service cloud.firestore {
         && (!('uid' in d) || d.uid == uid);
     }
 
+    // Son 5 dakika içinde giriş yapılmış mı? (hesap silme öncesi yeniden doğrulama)
+    function recentLogin() {
+      return request.time < timestamp.value(request.auth.token.auth_time * 1000) + duration.value(5, 'm');
+    }
+
     // Var olan uid/createdAt alanları sonradan değiştirilemez.
     function keepsImmutable() {
       return (!('uid' in resource.data) || request.resource.data.get('uid', null) == resource.data.uid)
@@ -46,18 +51,22 @@ service cloud.firestore {
         && keepsImmutable();
       allow delete: if isOwner(uid) && isVerified();
 
-      // 1.x eski veri: okunur, yazılamaz.
+      // 1.x eski veri: okunur, yazılamaz. Silme yalnız sahibin kendi hesabını silmesi içindir
+      // (arayüz silmeden hemen önce yeniden kimlik doğrular).
       match /library/{docId} {
         allow read: if isOwner(uid) && isVerified();
-        allow write: if false;
+        allow create, update: if false;
+        allow delete: if isOwner(uid) && isVerified() && recentLogin();
       }
       match /covers/{coverId} {
         allow read: if isOwner(uid) && isVerified();
-        allow write: if false;
+        allow create, update: if false;
+        allow delete: if isOwner(uid) && isVerified() && recentLogin();
       }
       match /notePhotos/{photoId} {
         allow read: if isOwner(uid) && isVerified();
-        allow write: if false;
+        allow create, update: if false;
+        allow delete: if isOwner(uid) && isVerified() && recentLogin();
       }
     }
 

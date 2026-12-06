@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { doc, getDoc } from 'firebase/firestore';
 import { getDb } from '#lib/firebase/db.ts';
 import {
+	deleteAccount,
 	initSession,
 	refreshVerification,
 	registerWithEmail,
@@ -62,7 +63,21 @@ test('1.x kullanıcısı girişte profilini tamamlar, eski verisi değişmez', a
 	expect(await readAsAdmin(`users/${uid}/library/main`)).toEqual(before.library);
 });
 
+test('hesap silme 1.x verisi dahil bütün ağacı ve hesabı siler', async () => {
+	await signOutAndClear();
+	const { uid } = await seedLegacyUser('silinecek@test.dev', 'abc12345');
+	await signInWithEmail('silinecek@test.dev', 'abc12345');
+	await waitFor(() => session.status === 'signedIn');
+	await deleteAccount('abc12345');
+	expect(session.status).toBe('signedOut');
+	expect(await readAsAdmin(`users/${uid}/library/main`)).toBeUndefined();
+	expect(await readAsAdmin(`users/${uid}`)).toBeUndefined();
+	await expect(signInWithEmail('silinecek@test.dev', 'abc12345')).rejects.toThrow();
+});
+
 test('signOutAndClear yerel önbelleği siler', async () => {
+	await signInWithEmail('ali@test.dev', 'abc12345');
+	await waitFor(() => session.status === 'signedIn');
 	await signOutAndClear();
 	expect(session.status).toBe('signedOut');
 	expect(await indexedDbHasFirestoreData()).toBe(false);
