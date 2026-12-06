@@ -1,5 +1,5 @@
 // İlk yük bütçesi: ilk çizim için indirilen JS'in gzip toplamı ≤ 150 KB.
-// Sayılan: index.html'in yüklediği giriş dosyaları + kök düzen düğümü (nodes/0) ve bunların statik içe aktarma zinciri.
+// Sayılan: index.html'in yüklediği giriş dosyaları + bütün sayfa/düzen düğümleri (nodes/*) ve statik içe aktarma zincirleri.
 // Kullanım: npm run build && node scripts/check-bundle.mjs
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
@@ -19,10 +19,10 @@ for (const tag of html.match(/<link\b[^>]*>/g) ?? []) {
 for (const m of html.matchAll(/<script\b[^>]*src="([^"]+)"/g)) start.add(toFile(m[1]));
 for (const m of html.matchAll(/import\(\s*["']([^"']+\.js)["']\s*\)/g)) start.add(toFile(m[1]));
 const nodesDir = join(root, '_app/immutable/nodes');
-const rootNode = existsSync(nodesDir)
-	? readdirSync(nodesDir).find((f) => /^0\.[\w-]+\.js$/.test(f))
-	: undefined;
-if (rootNode) start.add(join(nodesDir, rootNode));
+const nodes = existsSync(nodesDir) ? readdirSync(nodesDir).filter((f) => f.endsWith('.js')) : [];
+const rootNode = nodes.find((f) => /^0\.[\w-]+\.js$/.test(f));
+// Hangi sayfa düğümünün ilk açılışta yükleneceği adrese göre değişir; hepsini saymak en kötü durumu ölçer.
+for (const n of nodes) start.add(join(nodesDir, n));
 
 // Statik içe aktarmaları izle (dinamik import() tembel yüklemedir, sayılmaz).
 const seen = new Set();

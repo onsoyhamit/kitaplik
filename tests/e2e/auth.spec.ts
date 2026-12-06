@@ -75,6 +75,10 @@ test.describe('emülatörle', () => {
 		const popupPromise = page.waitForEvent('popup');
 		await page.getByRole('button', { name: 'Google ile devam et' }).click();
 		const popup = await popupPromise;
+		// Emülatörün Google penceresi dar ekranda formu gizliyor; pencere bizim arayüzümüz değil.
+		await popup.waitForLoadState('domcontentloaded');
+		await popup.setViewportSize({ width: 1024, height: 800 });
+		await popup.reload();
 		await popup.getByText('Add new account').click();
 		await popup.getByText('Auto-generate user information').click();
 		await popup.getByText('Sign in with Google.com').click();

@@ -145,3 +145,9 @@ test('tanımsız yollar kapalı', async () => {
 	await assertFails(setDoc(doc(alice(), 'other/x'), { a: 1 }));
 	await assertFails(setDoc(doc(alice(), 'users/alice/unknown/x'), { a: 1 }));
 });
+
+test('profil belgesi (1.x {uid, createdAt} dahil) yalnız yeni girişle silinebilir', async () => {
+	await seed('users/alice', { uid: 'alice', createdAt: 1 });
+	await assertFails(deleteDoc(doc(alice(), 'users/alice')));
+	await assertSucceeds(deleteDoc(doc(aliceFresh(), 'users/alice')));
+});

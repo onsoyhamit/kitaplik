@@ -24,11 +24,16 @@ export function uniqueEmail(tag: string): string {
 }
 
 export async function verifyEmail(email: string): Promise<void> {
-	const res = await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/oobCodes`);
-	const { oobCodes } = (await res.json()) as {
-		oobCodes: { email: string; requestType: string; oobLink: string }[];
-	};
-	const code = oobCodes.filter((c) => c.email === email && c.requestType === 'VERIFY_EMAIL').at(-1);
+	// Uygulama /dogrula'ya, doğrulama e-postası gönderilmeden önce geçebilir: kod gelene kadar bekle.
+	let code: { oobLink: string } | undefined;
+	for (let i = 0; i < 50 && !code; i++) {
+		const res = await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/oobCodes`);
+		const { oobCodes } = (await res.json()) as {
+			oobCodes: { email: string; requestType: string; oobLink: string }[];
+		};
+		code = oobCodes.filter((c) => c.email === email && c.requestType === 'VERIFY_EMAIL').at(-1);
+		if (!code) await new Promise((r) => setTimeout(r, 200));
+	}
 	if (!code) throw new Error(`Doğrulama kodu yok: ${email}`);
 	await fetch(code.oobLink);
 }

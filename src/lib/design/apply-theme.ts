@@ -15,6 +15,7 @@ export function prefersDark(): boolean {
 }
 
 export function applySettings(s: Settings, dark = prefersDark()): void {
+	if (typeof document === 'undefined') return; // sunucu/Node: çizilecek sayfa yok
 	const theme = resolveTheme(s.theme, dark);
 	const html = document.documentElement;
 	html.dataset.theme = theme;
@@ -24,6 +25,36 @@ export function applySettings(s: Settings, dark = prefersDark()): void {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: s.theme, fontScale: s.fontScale }));
 	} catch {
 		// Gizli sekme vb.: bellek yoksa yalnız bu açılışa uygulanır.
+	}
+}
+
+const DIRTY_KEY = 'kitapligim.settingsDirty';
+
+/**
+ * Bu cihazda seçilmiş ama hesaba henüz yazılmamış ayar var mı? Uygulama yazma bitmeden kapanırsa
+ * sonraki açılışta sunucudaki eski değer yerel seçimi ezmesin, yazma yeniden gönderilsin.
+ */
+export function settingsDirty(): boolean {
+	try {
+		return localStorage.getItem(DIRTY_KEY) === '1';
+	} catch {
+		return false;
+	}
+}
+
+export function markSettingsDirty(): void {
+	try {
+		localStorage.setItem(DIRTY_KEY, '1');
+	} catch {
+		// depolama yok: yalnız bu açılış
+	}
+}
+
+export function clearSettingsDirty(): void {
+	try {
+		localStorage.removeItem(DIRTY_KEY);
+	} catch {
+		// depolama yok
 	}
 }
 

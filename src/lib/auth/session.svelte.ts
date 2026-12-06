@@ -20,7 +20,10 @@ import {
 import { getAuthClient } from '../firebase/app.ts';
 import { profileName } from '../data/profile-logic.ts';
 import { stopProfile, watchProfile } from '../data/profile-store.svelte.ts';
+import { forgetProfileReady, markProfileReady } from '../data/profile-ready.ts';
+import { clearSettingsDirty, readStoredSettings, settingsDirty } from '../design/apply-theme.ts';
 import { detectGoogleMethod } from './google.ts';
+import { authErrorMessage, errorCode } from './errors.ts';
 import { markPendingDelete, takePendingDelete } from './pending-delete.ts';
 import { retryUntil } from './retry.ts';
 
@@ -49,8 +52,10 @@ function needsVerification(u: User): boolean {
 	return !u.emailVerified && u.providerData.some((p) => p.providerId === 'password');
 }
 
-/** Bu sekmede Firestore açıldı mı? Çıkışta (başka sekmeden de olsa) kapatılır ki önbellek silinebilsin. */
+/** Bu sekmede Firestore açıldı mı? Çıkışta (başka sekmeden de olsa) bırakılır ki önbellek silinebilsin. */
 let dbOpened = false;
+/** Çıkış bu sekmeden mi başlatıldı? */
+let signingOut = false;
 
 function releaseLocalDb(): Promise<void> {
 	if (!dbOpened) return Promise.resolve();
@@ -64,6 +69,14 @@ function apply(u: User | null): void {
 		stopProfile();
 		session.status = 'signedOut';
 		session.pendingDelete = false;
+		forgetProfileReady();
+		if (dbOpened && !signingOut && typeof location !== 'undefined') {
+			// Çıkış başka sekmede yapıldı. Firestore'u kapatmak (terminate) önbelleğe son bir yazma yapar ve
+			// o sekmenin sildiği önbelleği geri getirir; sayfayı yenilemek bağlantıyı yazmadan bırakır.
+			dbOpened = false;
+			location.reload();
+			return;
+		}
 		void releaseLocalDb().catch((e) => console.warn('Firestore kapatılamadı.', e));
 		return;
 	}
@@ -74,12 +87,36 @@ function apply(u: User | null): void {
 	session.status = 'signedIn';
 	session.notice = null;
 	dbOpened = true;
-	// Arayüzü ağ için bekletme: çevrimdışı açılışta profil sonra tamamlanır.
+	// Profil hemen dinlenir; tamamlama yazması arayüzü ve dinlemeyi bekletmez.
 	// Firestore ilk yükte değil, burada tembel yüklenir.
+	void watchProfile(u.uid);
+	completeProfile(u);
+}
+
+const stillSignedIn = (u: User) => session.status === 'signedIn' && session.user?.uid === u.uid;
+
+/**
+ * Eksik profil alanlarını tamamlar. Çıkış yapıldıysa hiçbir şey yapmaz (kapatılmış Firestore yeniden
+ * açılıp silinen önbellek geri gelmesin). Başarısızsa bağlantı gelince bir kez daha dener.
+ */
+function completeProfile(u: User): void {
 	import('../data/profile.ts')
-		.then((m) => m.ensureProfile(u.uid, profileName(u.displayName, u.email)))
-		.catch((e) => console.warn('Profil tamamlanamadı, sonra yeniden denenecek.', e))
-		.finally(() => void watchProfile(u.uid));
+		.then(async (m) => {
+			if (!stillSignedIn(u)) return;
+			await m.ensureProfile(u.uid, profileName(u.displayName, u.email));
+			markProfileReady(u.uid);
+			// Önceki açılışta hesaba yazılamamış ayar varsa şimdi gönder.
+			if (settingsDirty()) {
+				const s = await import('../data/settings.ts');
+				await s.updateSettings(u.uid, readStoredSettings(), {});
+			}
+		})
+		.catch((e) => {
+			if (!stillSignedIn(u)) return;
+			console.warn('Profil tamamlanamadı; bağlantı gelince yeniden denenecek.', e);
+			if (typeof window !== 'undefined')
+				window.addEventListener('online', () => stillSignedIn(u) && completeProfile(u), { once: true });
+		});
 }
 
 let started = false;
@@ -117,7 +154,12 @@ export async function signInWithEmail(email: string, password: string): Promise<
 export async function registerWithEmail(name: string, email: string, password: string): Promise<void> {
 	const { user } = await createUserWithEmailAndPassword(getAuthClient(), email.trim(), password);
 	await updateProfile(user, { displayName: name.trim() });
-	await sendEmailVerification(user);
+	try {
+		await sendEmailVerification(user);
+	} catch (e) {
+		// Hesap açıldı; doğrulama sayfası bunu gösterir, kullanıcı "Yeniden gönder" ile dener.
+		session.notice = `Doğrulama e-postası gönderilemedi. ${authErrorMessage(errorCode(e)) ?? ''}`.trim();
+	}
 	apply(user);
 }
 
@@ -149,20 +191,35 @@ export const CACHE_NOT_CLEARED =
  * Silinemezse kullanıcıya söylenir. Silindiyse true.
  */
 export async function signOutAndClear(): Promise<boolean> {
-	stopProfile();
-	await signOut(getAuthClient());
-	dbOpened = true; // bu sekmede açılmamış olsa da kilit için temiz bir örnek gerekir
-	await releaseLocalDb();
-	const [{ clearIndexedDbPersistence }, { getDb, releaseDb }] = await Promise.all([
-		import('firebase/firestore'),
-		import('../firebase/db.ts')
-	]);
-	const db = getDb();
-	await releaseDb();
-	const cleared = await retryUntil(() => clearIndexedDbPersistence(db), 8, 500);
-	apply(null);
-	if (!cleared) session.notice = CACHE_NOT_CLEARED;
-	return cleared;
+	signingOut = true;
+	try {
+		stopProfile();
+		clearSettingsDirty(); // bir sonraki kullanıcının hesabına bu cihazın seçimi gitmesin
+		await signOut(getAuthClient());
+		dbOpened = false;
+		const [{ clearIndexedDbPersistence }, { getDb, releaseDb, hasLocalCache }] = await Promise.all([
+			import('firebase/firestore'),
+			import('../firebase/db.ts')
+		]);
+		await releaseDb(); // süren kapatma dahil
+		const db = getDb(); // silme için başlatılmamış, temiz bir örnek
+		await releaseDb();
+		// Diğer sekmeler bağlantıyı bırakırken önbellek geri gelebilir: silindiği görülene kadar yeniden dene.
+		const cleared = await retryUntil(
+			async () => {
+				await clearIndexedDbPersistence(db);
+				await new Promise((r) => setTimeout(r, 300));
+				if (await hasLocalCache()) throw new Error('Önbellek yeniden oluştu.');
+			},
+			10,
+			500
+		);
+		apply(null);
+		if (!cleared) session.notice = CACHE_NOT_CLEARED;
+		return cleared;
+	} finally {
+		signingOut = false;
+	}
 }
 
 export type SignInMethod = 'password' | 'google';

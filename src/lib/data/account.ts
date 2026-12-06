@@ -1,9 +1,10 @@
-import { collection, deleteDoc, doc, getDocs, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, limit, query, writeBatch } from 'firebase/firestore';
 import { getDb } from '../firebase/db.ts';
 
 /** Kullanıcının kendi users/{uid} ağacı. 1.x'ten kalanlar dahil; v2 alt koleksiyonları sonraki aşamalarda eklenir. */
 const SUBCOLLECTIONS = ['library', 'covers', 'notePhotos'] as const;
-const BATCH = 400;
+/** Kapak ve not fotoğrafı belgeleri büyük (data URL); bir seferde az indirilir, iş parça parça ilerler. */
+const PAGE = 25;
 
 /**
  * Kullanıcının bütün verisini siler: önce alt koleksiyonlar, en son profil belgesi.
@@ -13,10 +14,12 @@ const BATCH = 400;
 export async function deleteUserTree(uid: string): Promise<void> {
 	const db = getDb();
 	for (const name of SUBCOLLECTIONS) {
-		const snap = await getDocs(collection(db, 'users', uid, name));
-		for (let i = 0; i < snap.docs.length; i += BATCH) {
+		const col = collection(db, 'users', uid, name);
+		for (;;) {
+			const snap = await getDocs(query(col, limit(PAGE)));
+			if (snap.empty) break;
 			const batch = writeBatch(db);
-			for (const d of snap.docs.slice(i, i + BATCH)) batch.delete(d.ref);
+			for (const d of snap.docs) batch.delete(d.ref);
 			await batch.commit();
 		}
 	}

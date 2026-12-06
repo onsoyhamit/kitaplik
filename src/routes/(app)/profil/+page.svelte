@@ -10,9 +10,10 @@
 		signOutAndClear
 	} from '#lib/auth/session.svelte.ts';
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
-	import { profile } from '#lib/data/profile-store.svelte.ts';
-	import { updateDisplayName, updateSettings } from '#lib/data/settings.ts';
-	import { readStoredSettings } from '#lib/design/apply-theme.ts';
+	import { effectiveSettings, profile } from '#lib/data/profile-store.svelte.ts';
+	// Firestore yazıcısı tembel yüklenir: /profil doğrudan açılınca ilk yük büyümesin.
+	const writer = () => import('#lib/data/settings.ts');
+	import { applySettings, markSettingsDirty, readStoredSettings } from '#lib/design/apply-theme.ts';
 	import type { FontScale, Settings, Theme } from '#lib/data/profile-logic.ts';
 
 	const THEME_OPTIONS: { value: Theme; label: string }[] = [
@@ -28,7 +29,7 @@
 	];
 
 	const uid = $derived(session.user?.uid ?? '');
-	const settings = $derived<Settings>(profile.data?.settings ?? readStoredSettings());
+	const settings = $derived<Settings>(effectiveSettings() ?? readStoredSettings());
 	const method = $derived(signInMethod());
 
 	let name = $state('');
@@ -46,21 +47,31 @@
 			nameError = 'Adını yaz.';
 			return;
 		}
-		nameNote = 'Kaydedildi.';
+		// Çevrimdışıyken yazma bağlantı gelince gider; o zamana kadar "Kaydediliyor…" kalır.
+		nameNote = 'Kaydediliyor…';
 		nameTouched = false;
-		updateDisplayName(uid, name).catch(() => {
-			nameNote = null;
-			nameError = 'Kaydedilemedi. Tekrar dene.';
-		});
+		writer()
+			.then((m) => m.updateDisplayName(uid, name))
+			.then(() => (nameNote = 'Kaydedildi.'))
+			.catch(() => {
+				nameNote = null;
+				nameError = 'Kaydedilemedi. Tekrar dene.';
+			});
 	}
 
 	let settingsError = $state<string | null>(null);
 	function change(patch: Partial<Settings>) {
 		settingsError = null;
-		// Hemen uygulanır; çevrimdışıysa yazma bağlanınca gider.
-		updateSettings(uid, profile.data?.settings, patch).catch(() => {
-			settingsError = 'Ayar bu cihazda uygulandı ama hesaba kaydedilemedi.';
-		});
+		// Hemen uygulanır (yazıcı modülü inmeden); çevrimdışıysa yazma bağlanınca gider.
+		const next: Settings = { ...(effectiveSettings() ?? readStoredSettings()), ...patch };
+		profile.pending = next;
+		markSettingsDirty();
+		applySettings(next);
+		writer()
+			.then((m) => m.updateSettings(uid, next, {}))
+			.catch(() => {
+				settingsError = 'Ayar bu cihazda uygulandı ama hesaba kaydedilemedi.';
+			});
 	}
 
 	let dialog = $state<HTMLDialogElement>();

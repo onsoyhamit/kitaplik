@@ -19,7 +19,10 @@
 	const check = () => void refreshVerification().catch(() => {});
 
 	onMount(() => {
-		const poll = setInterval(check, 5000);
+		// Yalnız sayfa görünürken ve bağlantı varken yoklar (pil ve kota boşa gitmesin).
+		const poll = setInterval(() => {
+			if (document.visibilityState === 'visible' && navigator.onLine) check();
+		}, 5000);
 		const tick = setInterval(() => (wait = Math.max(0, wait - 1)), 1000);
 		const onVisible = () => document.visibilityState === 'visible' && check();
 		document.addEventListener('visibilitychange', onVisible);
@@ -55,6 +58,7 @@
 		dön; kendiliğinden devam edeceğiz.
 	</p>
 	<p class="hint">Gelmediyse istenmeyen (spam) klasörüne de bak.</p>
+	{#if session.notice}<p class="alert" role="alert">{session.notice}</p>{/if}
 	{#if error}<p class="alert" role="alert">{error}</p>{/if}
 	{#if note}<p role="status" class="hint">{note}</p>{/if}
 	<Button variant="primary" onclick={check}>Doğruladım</Button>

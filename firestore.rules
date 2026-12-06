@@ -49,7 +49,8 @@ service cloud.firestore {
       allow update: if isOwner(uid) && isVerified()
         && validProfile(request.resource.data, uid)
         && keepsImmutable();
-      allow delete: if isOwner(uid) && isVerified();
+      // Profil yalnız hesap silmede silinir (1.x {uid, createdAt} belgesi dahil): yeni giriş şart.
+      allow delete: if isOwner(uid) && isVerified() && recentLogin();
 
       // 1.x eski veri: okunur, yazılamaz. Silme yalnız sahibin kendi hesabını silmesi içindir
       // (arayüz silmeden hemen önce yeniden kimlik doğrular).

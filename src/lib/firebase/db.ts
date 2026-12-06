@@ -27,8 +27,21 @@ export function resetDb(): void {
 }
 
 /** Bu sekmenin Firestore örneğini kapatır; yerel önbellek kilidi bırakılır ki çıkış yapan sekme silebilsin. */
-export async function releaseDb(): Promise<void> {
+let releasing: Promise<void> = Promise.resolve();
+
+/**
+ * Bu sekmenin Firestore örneğini kapatır. Kapatma sürerken yeniden çağrılırsa aynı kapatmayı bekler
+ * (önbellek, kapatma bitmeden silinmeye çalışılmasın).
+ */
+export function releaseDb(): Promise<void> {
 	const d = db;
 	db = undefined;
-	if (d) await terminate(d);
+	if (d) releasing = terminate(d);
+	return releasing;
+}
+
+/** Bu cihazda Firestore'un disk önbelleği duruyor mu? Tarayıcı listeleyemiyorsa false. */
+export async function hasLocalCache(): Promise<boolean> {
+	if (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function') return false;
+	return (await indexedDB.databases()).some((d) => d.name?.startsWith('firestore/'));
 }

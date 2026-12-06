@@ -25,8 +25,8 @@ test.describe('emülatörle', () => {
 		await createVerifiedUser(email, 'abc12345');
 		await signInViaEmulator(page, email, 'abc12345');
 		await page.getByRole('link', { name: 'Profil' }).first().click();
-		await page.getByText('Koyu', { exact: true }).click();
-		await page.getByText('%130', { exact: true }).click();
+		await page.getByRole('radio', { name: 'Koyu', exact: true }).check();
+		await page.getByRole('radio', { name: '%130', exact: true }).check();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 		await page.reload();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
