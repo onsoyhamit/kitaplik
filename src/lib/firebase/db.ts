@@ -5,6 +5,7 @@ import {
 	persistentLocalCache,
 	persistentMultipleTabManager,
 	terminate,
+	waitForPendingWrites,
 	type Firestore
 } from 'firebase/firestore';
 import { emulated, getApp } from './app.ts';
@@ -44,4 +45,16 @@ export function releaseDb(): Promise<void> {
 export async function hasLocalCache(): Promise<boolean> {
 	if (typeof indexedDB === 'undefined' || typeof indexedDB.databases !== 'function') return false;
 	return (await indexedDB.databases()).some((d) => d.name?.startsWith('firestore/'));
+}
+
+/** Sunucuya henüz gitmemiş yazma var mı? `ms` içinde gönderilemezse (çevrimdışı) true. */
+export async function hasPendingWrites(ms: number): Promise<boolean> {
+	if (!db) return false;
+	return Promise.race([
+		waitForPendingWrites(db).then(
+			() => false,
+			() => false
+		),
+		new Promise<boolean>((r) => setTimeout(() => r(true), ms))
+	]);
 }

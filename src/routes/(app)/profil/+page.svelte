@@ -5,11 +5,26 @@
 	import {
 		completePendingDelete,
 		deleteAccount,
+		hasUnsentChanges,
 		session,
 		signInMethod,
 		signOutAndClear
 	} from '#lib/auth/session.svelte.ts';
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
+	import ConfirmDialog from '#lib/ui/ConfirmDialog.svelte';
+
+	let unsentDialog = $state<ConfirmDialog>();
+	let checkingOut = $state(false);
+	/** Gönderilmemiş değişiklik varsa çıkış önce sorar (çıkış bu cihazdaki kuyruğu siler). */
+	async function signOutSafely() {
+		checkingOut = true;
+		try {
+			if (await hasUnsentChanges()) unsentDialog?.open();
+			else await signOutAndClear();
+		} finally {
+			checkingOut = false;
+		}
+	}
 	import { effectiveSettings, profile } from '#lib/data/profile-store.svelte.ts';
 	// Firestore yazıcısı tembel yüklenir: /profil doğrudan açılınca ilk yük büyümesin.
 	const writer = () => import('#lib/data/settings.ts');
@@ -194,11 +209,21 @@
 
 	<section class="card" style="--k:4" aria-labelledby="h-oturum">
 		<h2 id="h-oturum">Oturum</h2>
-		<Button onclick={() => signOutAndClear()}>Çıkış yap</Button>
+		<Button busy={checkingOut} onclick={signOutSafely}>Çıkış yap</Button>
 		<p class="hint">Çıkışta bu cihazdaki kayıtlı kopya da silinir.</p>
 		<button type="button" class="danger" onclick={openDelete}>Hesabımı ve tüm verilerimi sil</button>
 	</section>
 </div>
+
+<ConfirmDialog
+	bind:this={unsentDialog}
+	title="Henüz gönderilmemiş değişiklikler var"
+	body="Bu cihazda internete bağlanınca gönderilecek değişiklikler var. Şimdi çıkarsan kaybolurlar. Önce bağlantının gelmesini bekle."
+	confirmLabel="Yine de çıkış yap"
+	onconfirm={async () => {
+		await signOutAndClear();
+	}}
+/>
 
 <dialog bind:this={dialog} aria-labelledby="h-sil" onclose={() => (session.pendingDelete = false)}>
 	<form onsubmit={confirmDelete} novalidate>

@@ -238,3 +238,12 @@ test('raflar: geçerli raf yazılır, geçersiz ad reddedilir, başkası erişem
 	await assertFails(setDoc(doc(bob(), 'users/alice/shelves/r3'), shelf('Tarih')));
 	await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/shelves/r1')));
 });
+
+test('çöpte olmayan kitap yalnız yeni girişle (hesap silme) kalıcı silinir', async () => {
+	await assertSucceeds(setDoc(aliceBook(), validBook()));
+	// Başka cihazda geri alınmış kitap, bayat çöp listesinden silinemez.
+	await assertFails(deleteDoc(aliceBook()));
+	await assertSucceeds(deleteDoc(aliceBook(aliceFresh())));
+	// Hiç olmayan belgeyi silmek zararsızdır.
+	await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/books/yok')));
+});

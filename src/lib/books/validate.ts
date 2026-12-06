@@ -60,14 +60,15 @@ export function validateBookInput(
 	if (data.isbn && !isValidIsbn(data.isbn)) e.isbn = 'ISBN geçerli görünmüyor.';
 	const pagesOk = (n: number | null) => n === null || (Number.isInteger(n) && n >= 1 && n <= LIMITS.pages);
 	if (!pagesOk(data.pageCount)) e.pageCount = 'Sayfa sayısı 1 ile 20.000 arasında olmalı.';
-	const cp = currentPageError(data.currentPage, data.pageCount);
+	// Kaldığın sayfa ve tarih sırası yalnız formda görünürken denetlenir: gizli eski değer kaydı engellemesin.
+	const cp = data.status === 'reading' ? currentPageError(data.currentPage, data.pageCount) : null;
 	if (cp) e.currentPage = cp;
 	if (data.link1000kitap && !data.link1000kitap.startsWith('https://1000kitap.com/'))
 		e.link1000kitap = '1000Kitap bağlantısı https://1000kitap.com/ ile başlamalı.';
 	else if (data.link1000kitap.length > LIMITS.link) e.link1000kitap = 'Bağlantı çok uzun.';
 	if (data.coverUrlExternal && !/^https:\/\//.test(data.coverUrlExternal))
 		e.coverUrlExternal = 'Kapak adresi https:// ile başlamalı.';
-	if (data.startedAt && data.finishedAt && data.finishedAt < data.startedAt)
+	if (data.status === 'read' && data.startedAt && data.finishedAt && data.finishedAt < data.startedAt)
 		e.finishedAt = 'Bitiş tarihi başlangıçtan önce olamaz.';
 	return Object.keys(e).length ? { ok: false, errors: e } : { ok: true, data };
 }

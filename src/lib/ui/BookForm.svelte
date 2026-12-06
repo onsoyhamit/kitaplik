@@ -6,7 +6,7 @@
 	import StatusPicker from './StatusPicker.svelte';
 	import type { BookInput, BookStatus } from '#lib/books/model.ts';
 	import { validateBookInput, type FieldErrors } from '#lib/books/validate.ts';
-	import { dateToField, fieldToDate, parsePages, splitAuthors } from '#lib/books/form.ts';
+	import { dateToField, formToInput, splitAuthors } from '#lib/books/form.ts';
 	import { decodeImage } from '#lib/books/image.ts';
 
 	let {
@@ -91,20 +91,24 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		const res = validateBookInput({
-			title,
-			authors: splitAuthors(authors),
-			publisher,
-			isbn,
-			pageCount: parsePages(pageCount),
-			currentPage: status === 'reading' ? parsePages(currentPage) : (init?.currentPage ?? null),
-			status,
-			startedAt: status === 'unread' ? null : fieldToDate(startedAt),
-			finishedAt: status === 'read' ? fieldToDate(finishedAt) : null,
-			shelfIds,
-			link1000kitap: link,
-			coverUrlExternal: init?.coverUrlExternal ?? ''
-		});
+		const res = validateBookInput(
+			formToInput(
+				{
+					title,
+					authors,
+					publisher,
+					isbn,
+					pageCount,
+					currentPage,
+					status,
+					startedAt,
+					finishedAt,
+					shelfIds,
+					link
+				},
+				init
+			)
+		);
 		if (!res.ok) {
 			errors = res.errors;
 			await tick();

@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { dateToField, diffInput, fieldToDate, parsePages, splitAuthors } from '#lib/books/form.ts';
+import {
+	dateToField,
+	diffInput,
+	fieldToDate,
+	formToInput,
+	parsePages,
+	splitAuthors,
+	type FormFields
+} from '#lib/books/form.ts';
 import type { BookInput } from '#lib/books/model.ts';
 
 const base: BookInput = {
@@ -44,5 +52,68 @@ test('diffInput yalnız değişen alanları verir (diziler ve tarihler değerce)
 	expect(diffInput(base, { ...base, shelfIds: [], pageCount: null })).toEqual({
 		shelfIds: [],
 		pageCount: null
+	});
+});
+
+const fields = (p: Partial<FormFields> = {}): FormFields => ({
+	title: 'Dune',
+	authors: 'Frank Herbert',
+	publisher: '',
+	isbn: '',
+	pageCount: '600',
+	currentPage: '',
+	status: 'unread',
+	startedAt: '',
+	finishedAt: '',
+	shelfIds: ['r1'],
+	link: '',
+	...p
+});
+
+test('formToInput gizli tarihleri ve sayfayı korur (yeniden okunan kitap)', () => {
+	const init: BookInput = {
+		...base,
+		status: 'reading',
+		currentPage: 40,
+		startedAt: new Date(2026, 4, 5, 14, 33),
+		finishedAt: new Date(2026, 2, 1, 9, 10)
+	};
+	const out = formToInput(
+		fields({ status: 'reading', currentPage: '40', startedAt: '2026-05-05', title: 'Dune!' }),
+		init
+	);
+	expect(out.finishedAt).toBe(init.finishedAt);
+	expect(diffInput(init, out)).toEqual({ title: 'Dune!' });
+});
+
+test('formToInput değişmeyen tarihin saatini korur, değişeni gün başı yazar', () => {
+	const init: BookInput = {
+		...base,
+		status: 'read',
+		startedAt: new Date(2026, 4, 5, 14, 33),
+		finishedAt: new Date(2026, 5, 1, 8, 0)
+	};
+	const out = formToInput(
+		fields({ status: 'read', startedAt: '2026-05-05', finishedAt: '2026-06-02' }),
+		init
+	);
+	expect(diffInput(init, out)).toEqual({ finishedAt: new Date(2026, 5, 2) });
+});
+
+test('formToInput okunmadı kitapta gizli tarihleri ve sayfayı silmez', () => {
+	const init: BookInput = { ...base, currentPage: 350, startedAt: new Date(2026, 0, 2, 10) };
+	const out = formToInput(fields({ pageCount: '300' }), init);
+	expect(out.startedAt).toBe(init.startedAt);
+	expect(out.currentPage).toBe(350);
+});
+
+test('formToInput yeni kitapta (init yok) alanları ayrıştırır', () => {
+	const out = formToInput(fields({ status: 'reading', currentPage: '12', startedAt: '2026-01-03' }));
+	expect(out).toMatchObject({
+		authors: ['Frank Herbert'],
+		pageCount: 600,
+		currentPage: 12,
+		startedAt: new Date(2026, 0, 3),
+		finishedAt: null
 	});
 });

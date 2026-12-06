@@ -1,5 +1,5 @@
 // Form alanları ⇄ BookInput dönüşümleri (saf).
-import type { Book, BookInput } from './model.ts';
+import type { Book, BookInput, BookStatus } from './model.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -57,4 +57,46 @@ export function diffInput(before: BookInput, after: BookInput): Partial<BookInpu
 	for (const k of Object.keys(after) as (keyof BookInput)[])
 		if (!same(before[k], after[k])) out[k] = after[k];
 	return out as Partial<BookInput>;
+}
+
+/** Formdaki ham alan değerleri. */
+export interface FormFields {
+	title: string;
+	authors: string;
+	publisher: string;
+	isbn: string;
+	pageCount: string;
+	currentPage: string;
+	status: BookStatus;
+	startedAt: string;
+	finishedAt: string;
+	shelfIds: string[];
+	link: string;
+}
+
+/** Görünen tarih alanı: gün değişmediyse eski değer (saatiyle) korunur, böylece düzenlemede yazılmaz. */
+function keptDate(field: string, before: Date | null | undefined): Date | null {
+	if (before !== undefined && field === dateToField(before)) return before;
+	return fieldToDate(field);
+}
+
+/**
+ * Form alanlarını BookInput'a çevirir. Durum yüzünden gizlenen alanlar (kaldığın sayfa, tarihler)
+ * silinmez, açıldığı andaki değerleriyle kalır.
+ */
+export function formToInput(f: FormFields, init?: BookInput): BookInput {
+	return {
+		title: f.title,
+		authors: splitAuthors(f.authors),
+		publisher: f.publisher,
+		isbn: f.isbn,
+		pageCount: parsePages(f.pageCount),
+		currentPage: f.status === 'reading' ? parsePages(f.currentPage) : (init?.currentPage ?? null),
+		status: f.status,
+		startedAt: f.status === 'unread' ? (init?.startedAt ?? null) : keptDate(f.startedAt, init?.startedAt),
+		finishedAt: f.status === 'read' ? keptDate(f.finishedAt, init?.finishedAt) : (init?.finishedAt ?? null),
+		shelfIds: f.shelfIds,
+		link1000kitap: f.link,
+		coverUrlExternal: init?.coverUrlExternal ?? ''
+	};
 }

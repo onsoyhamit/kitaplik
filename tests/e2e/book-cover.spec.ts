@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
-import { storageMeta } from './books-helpers.ts';
+import { readBookAsAdmin, storageMeta } from './books-helpers.ts';
 
 const PW = 'abc12345';
 
@@ -24,6 +24,19 @@ async function bigJpeg(page: Page): Promise<Buffer> {
 		for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
 		return btoa(s);
 	});
+	return Buffer.from(b64, 'base64');
+}
+
+/** Tek renkli küçük JPEG. */
+async function smallJpeg(page: Page, color: string): Promise<Buffer> {
+	const b64 = await page.evaluate(async (c) => {
+		const cv = new OffscreenCanvas(300, 400);
+		const g = cv.getContext('2d')!;
+		g.fillStyle = c;
+		g.fillRect(0, 0, 300, 400);
+		const bytes = new Uint8Array(await (await cv.convertToBlob({ type: 'image/jpeg' })).arrayBuffer());
+		return btoa(String.fromCharCode(...bytes));
+	}, color);
 	return Buffer.from(b64, 'base64');
 }
 
@@ -63,6 +76,31 @@ test.describe('kapak fotoğrafı', () => {
 		expect(full?.contentType).toBe('image/webp');
 		expect(thumb!.size).toBeLessThanOrEqual(200 * 1024);
 		expect(full!.size).toBeLessThanOrEqual(1536 * 1024);
+	});
+
+	test('kapak değiştirilince yeni görüntü gösterilir (eski adres önbellekte kalmaz)', async ({ page }) => {
+		test.setTimeout(120_000);
+		const email = uniqueEmail('kapak-degis');
+		const uid = await createVerifiedUser(email, PW);
+		await signInViaEmulator(page, email, PW);
+		await page.getByRole('link', { name: 'Ekle' }).first().click();
+		await page.getByLabel('Kitap adı').fill('İki Kapaklı');
+		await page
+			.getByLabel('Kapak fotoğrafı')
+			.setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await smallJpeg(page, '#7a4b3a') });
+		await page.getByRole('button', { name: 'Kaydet' }).click();
+		await expect(page.locator('img.cv')).toBeVisible({ timeout: 30_000 });
+		const id = page.url().split('/').at(-1)!;
+		const first = await page.locator('img.cv').getAttribute('src');
+
+		await page.getByRole('link', { name: 'Düzenle' }).click();
+		await page
+			.getByLabel('Kapak fotoğrafı')
+			.setInputFiles({ name: 'b.jpg', mimeType: 'image/jpeg', buffer: await smallJpeg(page, '#2f5d50') });
+		await page.getByRole('button', { name: 'Kaydet' }).click();
+		await expect.poll(() => page.locator('img.cv').getAttribute('src'), { timeout: 30_000 }).not.toBe(first);
+		const doc = await readBookAsAdmin(uid, id);
+		expect(doc?.coverFullUrl).not.toBe(first);
 	});
 
 	test('çözülemeyen biçimde mesaj; kitap yine kaydedilir', async ({ page }) => {

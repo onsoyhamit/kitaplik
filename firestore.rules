@@ -97,7 +97,10 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time;
         allow update: if isOwner(uid) && isVerified() && validBook(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
-        allow delete: if isOwner(uid) && isVerified();
+        // Kalıcı silme yalnız çöpteki kitaba (bayat çöp listesi geri alınmış kitabı silemesin);
+        // hesap silme yeni girişle her kitabı siler.
+        allow delete: if isOwner(uid) && isVerified()
+          && (resource == null || resource.data.deletedAt != null || recentLogin());
       }
 
       match /shelves/{shelfId} {

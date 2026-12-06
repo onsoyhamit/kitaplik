@@ -40,15 +40,15 @@ test('hata mesajları', () => {
 	expect(errorsOf({ isbn: '9789754700005' }).isbn).toBe('ISBN geçerli görünmüyor.');
 	expect(errorsOf({ pageCount: 0 }).pageCount).toBe('Sayfa sayısı 1 ile 20.000 arasında olmalı.');
 	expect(errorsOf({ pageCount: 20001 }).pageCount).toBe('Sayfa sayısı 1 ile 20.000 arasında olmalı.');
-	expect(errorsOf({ pageCount: 100, currentPage: 101 }).currentPage).toBe(
+	expect(errorsOf({ status: 'reading', pageCount: 100, currentPage: 101 }).currentPage).toBe(
 		'Kaldığın sayfa, sayfa sayısından büyük olamaz.'
 	);
 	expect(errorsOf({ link1000kitap: 'https://example.com/x' }).link1000kitap).toBe(
 		'1000Kitap bağlantısı https://1000kitap.com/ ile başlamalı.'
 	);
-	expect(errorsOf({ startedAt: new Date(2026, 5, 2), finishedAt: new Date(2026, 5, 1) }).finishedAt).toBe(
-		'Bitiş tarihi başlangıçtan önce olamaz.'
-	);
+	expect(
+		errorsOf({ status: 'read', startedAt: new Date(2026, 5, 2), finishedAt: new Date(2026, 5, 1) }).finishedAt
+	).toBe('Bitiş tarihi başlangıçtan önce olamaz.');
 	expect(errorsOf({ authors: Array.from({ length: 11 }, (_, i) => `Yazar ${i}`) }).authors).toBe(
 		'En fazla 10 yazar eklenebilir.'
 	);
@@ -69,4 +69,14 @@ test('başarılı girdi temizlenmiş döner', () => {
 	expect(r.data.authors).toEqual(['Frank Herbert']);
 	expect(r.data.isbn).toBe('9789754700008');
 	expect(r.data.publisher).toBe('Ithaki');
+});
+
+test('formda görünmeyen alanlar kaydı engellemez', () => {
+	// Okundu kitapta eski kaldığın sayfa, düzeltilen sayfa sayısından büyük kalabilir.
+	expect(errorsOf({ status: 'read', pageCount: 300, currentPage: 350 }).currentPage).toBeUndefined();
+	// Yeniden okunan kitapta eski bitiş tarihi yeni başlangıçtan önce kalır.
+	expect(
+		errorsOf({ status: 'reading', startedAt: new Date(2026, 5, 2), finishedAt: new Date(2026, 2, 1) })
+			.finishedAt
+	).toBeUndefined();
 });

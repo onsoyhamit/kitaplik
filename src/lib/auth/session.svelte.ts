@@ -190,6 +190,13 @@ export async function refreshVerification(): Promise<boolean> {
 	return u.emailVerified;
 }
 
+/** Bu cihazda sunucuya henüz gitmemiş değişiklik var mı (çıkış onu silerdi)? En çok ~3 sn bekler. */
+export async function hasUnsentChanges(): Promise<boolean> {
+	if (!dbOpened) return false;
+	const { hasPendingWrites } = await import('../firebase/db.ts');
+	return hasPendingWrites(3000);
+}
+
 export const CACHE_NOT_CLEARED =
 	'Bu cihazdaki kayıtlı kopya silinemedi. Uygulamanın açık diğer pencerelerini kapatıp tekrar giriş yapıp çıkış yap.';
 
