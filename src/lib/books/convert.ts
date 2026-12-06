@@ -3,14 +3,14 @@ import type { Book, BookStatus } from './model.ts';
 
 const STATUSES: readonly BookStatus[] = ['unread', 'reading', 'read'];
 
-function date(v: unknown): Date | null {
+export function date(v: unknown): Date | null {
 	return v && typeof (v as { toDate?: unknown }).toDate === 'function'
 		? (v as { toDate(): Date }).toDate()
 		: null;
 }
-const str = (v: unknown) => (typeof v === 'string' ? v : '');
-const num = (v: unknown) => (typeof v === 'number' ? v : null);
-const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+export const str = (v: unknown) => (typeof v === 'string' ? v : '');
+export const num = (v: unknown) => (typeof v === 'number' ? v : null);
+export const strs = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 export function toBook(id: string, d: Record<string, unknown>): Book {
 	return {

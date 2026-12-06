@@ -22,6 +22,8 @@ import { profileName } from '../data/profile-logic.ts';
 import { stopProfile, watchProfile } from '../data/profile-store.svelte.ts';
 import { stopLibrary, watchLibrary } from '../books/store.svelte.ts';
 import { stopShelves, watchShelves } from '../books/shelves.svelte.ts';
+import { stopNotes, watchNotes } from '../notes/store.svelte.ts';
+import { stopLoans, watchLoans } from '../loans/store.svelte.ts';
 import { clearQuickCopies } from '../books/quick-copy.ts';
 import { forgetProfileReady, markProfileReady } from '../data/profile-ready.ts';
 import { clearSettingsDirty, readStoredSettings, settingsDirty } from '../design/apply-theme.ts';
@@ -72,6 +74,8 @@ function apply(u: User | null): void {
 		stopProfile();
 		stopLibrary();
 		stopShelves();
+		stopNotes();
+		stopLoans();
 		if (typeof localStorage !== 'undefined') clearQuickCopies(localStorage);
 		session.status = 'signedOut';
 		session.pendingDelete = false;
@@ -98,6 +102,8 @@ function apply(u: User | null): void {
 	void watchProfile(u.uid);
 	void watchLibrary(u.uid);
 	void watchShelves(u.uid);
+	void watchNotes(u.uid);
+	void watchLoans(u.uid);
 	completeProfile(u);
 }
 
@@ -211,6 +217,8 @@ export async function signOutAndClear(): Promise<boolean> {
 		stopProfile();
 		stopLibrary();
 		stopShelves();
+		stopNotes();
+		stopLoans();
 		if (typeof localStorage !== 'undefined') clearQuickCopies(localStorage);
 		clearSettingsDirty(); // bir sonraki kullanıcının hesabına bu cihazın seçimi gitmesin
 		await signOut(getAuthClient());
@@ -278,6 +286,8 @@ async function eraseAccount(u: User): Promise<void> {
 	stopProfile();
 	stopLibrary();
 	stopShelves();
+	stopNotes();
+	stopLoans();
 	const { deleteUserTree } = await import('../data/account.ts');
 	await deleteUserTree(u.uid);
 	await deleteUser(u);

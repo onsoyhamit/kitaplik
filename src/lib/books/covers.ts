@@ -2,22 +2,12 @@
 // (WebP kodlayamayan tarayıcıda thumb.jpg / full.jpg).
 import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { getStorageClient } from '../firebase/storage.ts';
-import { decodeImage, resizeImage } from './image.ts';
+import { decodeImage, fitImage as fit } from './image.ts';
 
 export const coverDir = (uid: string, bookId: string) => `users/${uid}/covers/${bookId}`;
 
 const THUMB = { px: 160, q: 0.8, max: 200 * 1024 };
 const FULL = { px: 800, q: 0.82, max: 1536 * 1024 };
-
-/** Sığmazsa kaliteyi düşürerek yeniden dener. */
-async function fit(bmp: ImageBitmap, spec: { px: number; q: number; max: number }): Promise<Blob> {
-	let q = spec.q;
-	for (;;) {
-		const b = await resizeImage(bmp, spec.px, q);
-		if (b.size <= spec.max || q <= 0.4) return b;
-		q -= 0.15;
-	}
-}
 
 /** Fotoğrafı küçültüp yükler ve kitabın kapak alanlarını günceller. */
 export async function uploadCover(uid: string, bookId: string, file: Blob): Promise<void> {

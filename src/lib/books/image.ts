@@ -57,3 +57,16 @@ export async function resizeToWebp(file: Blob, maxPx: number, quality: number): 
 		bmp.close();
 	}
 }
+
+/** Sığmazsa kaliteyi düşürerek yeniden dener. */
+export async function fitImage(
+	bmp: ImageBitmap,
+	spec: { px: number; q: number; max: number }
+): Promise<Blob> {
+	let q = spec.q;
+	for (;;) {
+		const b = await resizeImage(bmp, spec.px, q);
+		if (b.size <= spec.max || q <= 0.4) return b;
+		q -= 0.15;
+	}
+}

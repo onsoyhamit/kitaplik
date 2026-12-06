@@ -31,6 +31,15 @@ service firebase.storage {
       allow create, update: if isOwner(uid) && coverType(name) && coverSize(name);
     }
 
+    // Not fotoğrafları: ~1600 px, ≤ 1,5 MB; rastgele ad, uzantı içerik türüyle uyumlu.
+    match /users/{uid}/notes/{noteId}/{name} {
+      allow delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.size <= 1536 * 1024
+        && ((name.matches('^[A-Za-z0-9_-]{1,40}[.]webp$') && request.resource.contentType == 'image/webp')
+          || (name.matches('^[A-Za-z0-9_-]{1,40}[.]jpg$') && request.resource.contentType == 'image/jpeg'));
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

@@ -43,6 +43,13 @@ export function restoreBook(uid: string, id: string): Promise<void> {
 /** Kitabı kalıcı siler; kapak dosyaları da (silinemezse kitap yine silinir). */
 export async function deleteBookForever(uid: string, b: Book): Promise<void> {
 	await deleteDoc(bookRef(uid, b.id));
+	// Notlar ve fotoğrafları kitapla gider; ödünç geçmişi kalır ("Silinmiş kitap" olarak görünür).
+	try {
+		const { deleteNotesOfBook } = await import('../notes/store.svelte.ts');
+		await deleteNotesOfBook(uid, b.id);
+	} catch (e) {
+		console.warn('Kitabın notları silinemedi.', e);
+	}
 	if (b.coverPath || b.coverThumbUrl || b.coverFullUrl) {
 		try {
 			const { deleteCover } = await import('./covers.ts');

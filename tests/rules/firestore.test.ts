@@ -247,3 +247,74 @@ test('çöpte olmayan kitap yalnız yeni girişle (hesap silme) kalıcı silinir
 	// Hiç olmayan belgeyi silmek zararsızdır.
 	await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/books/yok')));
 });
+
+// ── Aşama 4: notlar, ödünçler, kişiler ──
+const validNote = (p: Record<string, unknown> = {}) => ({
+	bookId: 'b1',
+	text: 'Işık Boğaz’a düşüyordu.',
+	page: 12,
+	photoPaths: [],
+	photoUrls: [],
+	createdAt: serverTimestamp(),
+	updatedAt: serverTimestamp(),
+	...p
+});
+const validLoan = (p: Record<string, unknown> = {}) => ({
+	bookId: 'b1',
+	personId: 'p1',
+	lentAt: new Date(),
+	dueAt: null,
+	returnedAt: null,
+	note: '',
+	createdAt: serverTimestamp(),
+	updatedAt: serverTimestamp(),
+	...p
+});
+const validPerson = (p: Record<string, unknown> = {}) => ({
+	name: 'Ahmet',
+	createdAt: serverTimestamp(),
+	updatedAt: serverTimestamp(),
+	...p
+});
+
+test('notlar: sahip yazar, günceller, siler; başkası ve doğrulanmamış erişemez', async () => {
+	const ref = doc(alice(), 'users/alice/notes/n1');
+	await assertSucceeds(setDoc(ref, validNote()));
+	await assertSucceeds(getDoc(ref));
+	await assertSucceeds(updateDoc(ref, { text: 'Yeni', page: null, updatedAt: serverTimestamp() }));
+	await assertFails(getDoc(doc(bob(), 'users/alice/notes/n1')));
+	await assertFails(setDoc(doc(bob(), 'users/alice/notes/n2'), validNote()));
+	await assertFails(setDoc(doc(aliceUnverified(), 'users/alice/notes/n2'), validNote()));
+	await assertSucceeds(deleteDoc(ref));
+});
+
+test('notlar: şemaya uymayan reddedilir', async () => {
+	const ref = doc(alice(), 'users/alice/notes/n1');
+	await assertFails(setDoc(ref, validNote({ text: 'x'.repeat(5001) })));
+	await assertFails(setDoc(ref, validNote({ page: 0 })));
+	await assertFails(setDoc(ref, validNote({ page: 1.5 })));
+	await assertFails(setDoc(ref, validNote({ bookId: '' })));
+	await assertFails(setDoc(ref, validNote({ photoPaths: ['1', '2', '3', '4', '5', '6', '7'] })));
+	await assertFails(setDoc(ref, validNote({ extra: 1 })));
+	await assertFails(setDoc(ref, validNote({ updatedAt: new Date() })));
+	await assertSucceeds(setDoc(ref, validNote()));
+	await assertFails(updateDoc(ref, { createdAt: new Date(), updatedAt: serverTimestamp() }));
+});
+
+test('ödünç ve kişiler: sahip yazar; şema denetlenir; başkası erişemez', async () => {
+	const loan = doc(alice(), 'users/alice/loans/l1');
+	const person = doc(alice(), 'users/alice/people/p1');
+	await assertSucceeds(setDoc(person, validPerson()));
+	await assertSucceeds(setDoc(loan, validLoan({ dueAt: new Date(Date.now() + 86_400_000) })));
+	await assertSucceeds(updateDoc(loan, { returnedAt: new Date(), updatedAt: serverTimestamp() }));
+	await assertFails(getDoc(doc(bob(), 'users/alice/loans/l1')));
+	await assertFails(getDoc(doc(bob(), 'users/alice/people/p1')));
+	await assertFails(setDoc(doc(bob(), 'users/alice/loans/l2'), validLoan()));
+	await assertFails(setDoc(doc(alice(), 'users/alice/loans/l2'), validLoan({ lentAt: 'dün' })));
+	await assertFails(setDoc(doc(alice(), 'users/alice/loans/l2'), validLoan({ note: 'x'.repeat(501) })));
+	await assertFails(setDoc(doc(alice(), 'users/alice/loans/l2'), validLoan({ personId: '' })));
+	await assertFails(setDoc(doc(alice(), 'users/alice/people/p2'), validPerson({ name: '' })));
+	await assertFails(setDoc(doc(alice(), 'users/alice/people/p2'), validPerson({ name: 'x'.repeat(61) })));
+	await assertSucceeds(deleteDoc(loan));
+	await assertSucceeds(deleteDoc(person));
+});

@@ -105,3 +105,39 @@ export async function uploadAsOwner(path: string): Promise<void> {
 	});
 	if (!res.ok) throw new Error(`Yükleme başarısız: ${res.status} ${await res.text()}`);
 }
+
+/**
+ * users/{uid}/{col} altına verilen belgeleri sahip yetkisiyle yazar (notlar, ödünçler, kişiler).
+ * `id` alanı belge kimliği olur. Date → timestamp, null → null.
+ */
+export async function seedDocs(uid: string, col: string, docs: Record<string, unknown>[]): Promise<string[]> {
+	const ids = docs.map((d, i) => String(d.id ?? `${col.slice(0, 1)}${i}${Math.random().toString(36).slice(2, 8)}`));
+	const writes = docs.map((d, i) => {
+		const rest = Object.fromEntries(Object.entries(d).filter(([k]) => k !== 'id'));
+		return {
+			update: {
+				name: `projects/demo-kitapligim/databases/(default)/documents/users/${uid}/${col}/${ids[i]}`,
+				fields: Object.fromEntries(Object.entries(rest).map(([k, x]) => [k, v(x)]))
+			}
+		};
+	});
+	const res = await fetch(`${FS}:batchWrite`, {
+		method: 'POST',
+		headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+		body: JSON.stringify({ writes })
+	});
+	if (!res.ok) throw new Error(`Tohumlama başarısız: ${res.status} ${await res.text()}`);
+	return ids;
+}
+
+/** users/{uid}/{col} belgelerini sahip yetkisiyle listeler (alanlar sadeleştirilmiş, id dahil). */
+export async function listDocsAsAdmin(uid: string, col: string): Promise<Record<string, unknown>[]> {
+	const res = await fetch(`${FS}/users/${uid}/${col}?pageSize=300`, { headers: { Authorization: 'Bearer owner' } });
+	const { documents = [] } = (await res.json()) as {
+		documents?: { name: string; fields: Record<string, Record<string, unknown>> }[];
+	};
+	return documents.map((d) => ({
+		id: d.name.split('/').pop(),
+		...Object.fromEntries(Object.entries(d.fields ?? {}).map(([k, x]) => [k, Object.values(x)[0]]))
+	}));
+}

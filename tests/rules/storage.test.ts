@@ -64,3 +64,23 @@ test('WebP kodlayamayan tarayıcı için JPEG yedeği: yalnız .jpg adıyla ve a
 	await assertFails(uploadBytes(cover('alice', 'alice', 'thumb.webp'), bytes(KB), jpeg));
 	await assertFails(uploadBytes(cover('alice', 'alice', 'thumb.jpg'), bytes(KB), webp));
 });
+
+const notePhoto = (uid: string, owner: string, name: string, verified = true) =>
+	ref(storageOf(uid, verified), `users/${owner}/notes/n1/${name}`);
+
+test('not fotoğrafları: yalnız sahibi, WebP/JPEG, ≤ 1,5 MB, düzgün ad', async () => {
+	await assertSucceeds(uploadBytes(notePhoto('alice', 'alice', 'abc123.webp'), bytes(900 * KB), webp));
+	await assertSucceeds(getBytes(notePhoto('alice', 'alice', 'abc123.webp')));
+	await assertSucceeds(
+		uploadBytes(notePhoto('alice', 'alice', 'def456.jpg'), bytes(KB), { contentType: 'image/jpeg' })
+	);
+	await assertFails(uploadBytes(notePhoto('alice', 'alice', 'big.webp'), bytes(1600 * KB), webp));
+	await assertFails(
+		uploadBytes(notePhoto('alice', 'alice', 'a.webp'), bytes(KB), { contentType: 'image/png' })
+	);
+	await assertFails(uploadBytes(notePhoto('alice', 'alice', '../x.webp'), bytes(KB), webp));
+	await assertFails(uploadBytes(notePhoto('bob', 'alice', 'x1.webp'), bytes(KB), webp));
+	await assertFails(getBytes(notePhoto('bob', 'alice', 'abc123.webp')));
+	await assertFails(uploadBytes(notePhoto('alice', 'alice', 'x2.webp', false), bytes(KB), webp));
+	await assertSucceeds(deleteObject(notePhoto('alice', 'alice', 'abc123.webp')));
+});

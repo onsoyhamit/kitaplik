@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+import { listDocsAsAdmin, seedDocs, storageMeta, uploadAsOwner } from './books-helpers.ts';
 
 test('kayıtlı tema ve yazı boyutu uygulama kodu yüklenmeden uygulanır (yanıp sönme yok)', async ({
 	page
@@ -77,5 +78,49 @@ test.describe('emülatörle', () => {
 		await page.getByLabel('Şifre', { exact: true }).fill('abc12345');
 		await page.getByRole('button', { name: 'Giriş yap' }).click();
 		await expect(page.getByRole('alert')).toHaveText(/^E-posta veya şifre hatalı./);
+	});
+
+	test('hesap silme notları, not fotoğraflarını, ödünçleri ve kişileri de siler', async ({ page }) => {
+		test.setTimeout(60_000);
+		const email = uniqueEmail('sil-not');
+		const uid = await createVerifiedUser(email, 'abc12345');
+		const now = new Date();
+		const photo = `users/${uid}/notes/n1/foto1.webp`;
+		await uploadAsOwner(photo);
+		await seedDocs(uid, 'notes', [
+			{
+				id: 'n1',
+				bookId: 'b1',
+				text: 'Not',
+				page: null,
+				photoPaths: [photo],
+				photoUrls: [],
+				createdAt: now,
+				updatedAt: now
+			}
+		]);
+		await seedDocs(uid, 'people', [{ id: 'p1', name: 'Ahmet', createdAt: now, updatedAt: now }]);
+		await seedDocs(uid, 'loans', [
+			{
+				id: 'l1',
+				bookId: 'b1',
+				personId: 'p1',
+				lentAt: now,
+				dueAt: null,
+				returnedAt: null,
+				note: '',
+				createdAt: now,
+				updatedAt: now
+			}
+		]);
+		await signInViaEmulator(page, email, 'abc12345');
+		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await page.getByRole('button', { name: 'Hesabımı ve tüm verilerimi sil' }).click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByLabel('Onay için şifren', { exact: true }).fill('abc12345');
+		await dialog.getByRole('button', { name: 'Kalıcı olarak sil' }).click();
+		await expect(page).toHaveURL(/\/giris$/, { timeout: 20_000 });
+		for (const col of ['notes', 'loans', 'people']) expect(await listDocsAsAdmin(uid, col), col).toEqual([]);
+		expect(await storageMeta(photo)).toBeNull();
 	});
 });
