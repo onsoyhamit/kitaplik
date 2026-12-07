@@ -33,7 +33,7 @@ test.describe('katalogdan ekleme', () => {
 		await expect(page).toHaveURL(/\/kitap\/[\w-]+$/);
 		await expect(page.getByRole('heading', { level: 1, name: 'Kuyucaklı Yusuf' })).toBeVisible();
 		await expect(
-			page.locator('img[src^="https://books.google.com/books/content?id=9780804429573"]')
+			page.locator('img[src^="https://books.google.com/books/content?id=9780804429573"]').last()
 		).toBeVisible();
 		const id = page.url().split('/').pop()!;
 		// Kayıt sunucuya arkada gider: belge gelene kadar beklenir.

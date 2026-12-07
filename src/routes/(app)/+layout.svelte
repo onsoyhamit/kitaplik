@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { preloadCode } from '$app/navigation';
 	import AppShell from '#lib/ui/AppShell.svelte';
 	import BookList from '#lib/ui/BookList.svelte';
 	let { children } = $props();
@@ -13,6 +14,26 @@
 		const on = () => (wide = query.matches);
 		query.addEventListener('change', on);
 		return () => query.removeEventListener('change', on);
+	});
+	// Ana sayfaların kodu boşta önceden iner: service worker önbelleği dolmadan bağlantı koparsa da
+	// sekmeler arasında gezilebilsin (yoksa inmemiş sayfa "500" gösterir).
+	$effect(() => {
+		const routes = [
+			'/(app)',
+			'/(app)/kitap/[id]',
+			'/(app)/kitap/[id]/not',
+			'/(app)/kitap/[id]/odunc',
+			'/(app)/kitap/[id]/duzenle',
+			'/(app)/ekle',
+			'/(app)/notlar',
+			'/(app)/odunc',
+			'/(app)/profil',
+			'/(app)/raflar',
+			'/(app)/cop'
+		] as const;
+		const run = () => routes.forEach((r) => void preloadCode(r).catch(() => {}));
+		const id = window.setTimeout(run, 800);
+		return () => window.clearTimeout(id);
 	});
 	const home = $derived(page.route.id === '/(app)');
 	const split = $derived(wide && (home || (page.route.id ?? '').startsWith('/(app)/kitap/[id]')));

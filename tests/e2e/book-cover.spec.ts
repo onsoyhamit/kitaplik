@@ -66,9 +66,14 @@ test.describe('kapak fotoğrafı', () => {
 		await page.getByRole('button', { name: 'Kaydet' }).click();
 		await expect(page.getByRole('heading', { level: 1, name: 'Kapaklı Kitap' })).toBeVisible();
 		const id = page.url().split('/').at(-1)!;
-		await expect(page.locator('img.cv')).toBeVisible({ timeout: 30_000 });
-		await expect(page.locator('img.cv')).toHaveJSProperty('complete', true);
-		expect(await page.locator('img.cv').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+		await expect(page.locator('img.cv').last()).toBeVisible({ timeout: 30_000 });
+		await expect(page.locator('img.cv').last()).toHaveJSProperty('complete', true);
+		expect(
+			await page
+				.locator('img.cv')
+				.last()
+				.evaluate((i: HTMLImageElement) => i.naturalWidth)
+		).toBeGreaterThan(0);
 
 		const thumb = await storageMeta(`users/${uid}/covers/${id}/thumb.webp`);
 		const full = await storageMeta(`users/${uid}/covers/${id}/full.webp`);
@@ -89,16 +94,18 @@ test.describe('kapak fotoğrafı', () => {
 			.getByLabel('Kapak fotoğrafı')
 			.setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await smallJpeg(page, '#7a4b3a') });
 		await page.getByRole('button', { name: 'Kaydet' }).click();
-		await expect(page.locator('img.cv')).toBeVisible({ timeout: 30_000 });
+		await expect(page.locator('img.cv').last()).toBeVisible({ timeout: 30_000 });
 		const id = page.url().split('/').at(-1)!;
-		const first = await page.locator('img.cv').getAttribute('src');
+		const first = await page.locator('img.cv').last().getAttribute('src');
 
 		await page.getByRole('link', { name: 'Düzenle' }).click();
 		await page
 			.getByLabel('Kapak fotoğrafı')
 			.setInputFiles({ name: 'b.jpg', mimeType: 'image/jpeg', buffer: await smallJpeg(page, '#2f5d50') });
 		await page.getByRole('button', { name: 'Kaydet' }).click();
-		await expect.poll(() => page.locator('img.cv').getAttribute('src'), { timeout: 30_000 }).not.toBe(first);
+		await expect
+			.poll(() => page.locator('img.cv').last().getAttribute('src'), { timeout: 30_000 })
+			.not.toBe(first);
 		// Ekrandaki görüntü yazma sunucuya varmadan değişebilir; belgeyi varana dek yokla.
 		await expect
 			.poll(async () => (await readBookAsAdmin(uid, id))?.coverFullUrl, { timeout: 30_000 })
