@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CatalogSearch from '#lib/ui/CatalogSearch.svelte';
-	import ScannerView from '#lib/ui/ScannerView.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
@@ -96,7 +95,11 @@
 </section>
 
 {#if scanning}
-	<ScannerView onisbn={scanned} onclose={closeScanner} />
+	{#await import('#lib/ui/ScannerView.svelte') then { default: ScannerView }}
+		<ScannerView onisbn={scanned} onclose={closeScanner} />
+	{:catch}
+		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+	{/await}
 {/if}
 
 <section bind:this={formBox} class="manual" aria-labelledby="form-h">

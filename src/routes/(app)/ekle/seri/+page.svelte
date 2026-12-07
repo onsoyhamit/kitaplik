@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import ScannerView from '#lib/ui/ScannerView.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
@@ -128,7 +127,11 @@
 </div>
 <p class="muted">Barkodları sırayla kameraya tut; bulunan kitaplar hemen eklenir.</p>
 
-<ScannerView inline onisbn={(isbn) => void handle(isbn)} />
+{#await import('#lib/ui/ScannerView.svelte') then { default: ScannerView }}
+	<ScannerView inline onisbn={(isbn) => void handle(isbn)} />
+{:catch}
+	<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+{/await}
 
 <form class="manual" onsubmit={addManual} novalidate>
 	<TextField

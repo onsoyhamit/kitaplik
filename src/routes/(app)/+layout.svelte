@@ -35,6 +35,7 @@
 		] as const;
 		// Sayfaların sonradan yüklenen parçaları da iner: bağlantı koparsa eksik kalmasın.
 		const parts = [
+			() => import('#lib/ui/ScannerView.svelte'),
 			() => import('#lib/ui/BookForm.svelte'),
 			() => import('#lib/ui/NoteForm.svelte'),
 			() => import('#lib/ui/LoanCard.svelte'),

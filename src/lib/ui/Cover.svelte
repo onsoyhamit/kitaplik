@@ -10,6 +10,7 @@
 
 <script lang="ts">
 	import type { Book } from '#lib/books/model.ts';
+	import { coverLabel } from './cover-label.ts';
 
 	let {
 		book,
@@ -24,13 +25,20 @@
 			book.coverUrlExternal
 	);
 	let failed = $state('');
-	const word = $derived(book.title.trim().split(/\s+/)[0] ?? '');
+	const label = $derived(coverLabel(book.title, size));
 </script>
 
 {#if src && failed !== src}
 	<img class="cv {size}" {src} alt="" loading="lazy" decoding="async" onerror={() => (failed = src)} />
 {:else}
-	<span class="cv ph {size}" style:background={placeholderColor(book.title)} aria-hidden="true">{word}</span>
+	<span
+		class="cv ph {size}"
+		style:background={placeholderColor(book.title)}
+		style:font-size="{label.px}px"
+		aria-hidden="true"
+	>
+		{label.text}
+	</span>
 {/if}
 
 <style>
@@ -54,14 +62,15 @@
 		overflow: hidden;
 		display: flex;
 		align-items: flex-end;
-		padding: 5px;
+		padding: 5px 2px 5px 6px;
 		color: #fff;
-		font: 600 var(--fs-12) / 1.1 var(--font-head);
-		word-break: break-word;
+		font-family: var(--font-head);
+		font-weight: 600;
+		line-height: 1.1;
+		white-space: nowrap;
 	}
 	.ph.full {
-		padding: 9px;
-		font-size: var(--fs-16);
+		padding: 9px 6px 9px 10px;
 	}
 	.ph::before {
 		content: '';
