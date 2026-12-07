@@ -40,7 +40,8 @@
 	let finishedAt = $state(dateToField(init?.finishedAt ?? null));
 	let shelfIds = $state<string[]>(init?.shelfIds ?? []);
 	let link = $state(init?.link1000kitap ?? '');
-	let addedAt = $state(dateToField(init?.addedAt ?? added ?? new Date()));
+	const addedInit = (() => added)();
+	let addedAt = $state(dateToField(init?.addedAt ?? addedInit ?? new Date()));
 	let errors = $state<FieldErrors>({});
 	let coverFile = $state<File | null>(null);
 	let coverPreview = $state('');

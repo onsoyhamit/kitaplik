@@ -13,6 +13,14 @@
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
 	import ConfirmDialog from '#lib/ui/ConfirmDialog.svelte';
 	import BackupCard from '#lib/ui/BackupCard.svelte';
+	import Accordion from '#lib/ui/Accordion.svelte';
+	import FillTools from '#lib/ui/FillTools.svelte';
+	import LegalText from '#lib/ui/LegalText.svelte';
+	import PasswordChange from '#lib/ui/PasswordChange.svelte';
+	import Icon from '#lib/ui/Icon.svelte';
+	import { typewriter } from '#lib/ui/motion.ts';
+	import { APP_VERSION, CONTACT_EMAIL } from '#lib/legal.ts';
+	import { loans } from '#lib/loans/store.svelte.ts';
 
 	let unsentDialog = $state<ConfirmDialog>();
 	let checkingOut = $state(false);
@@ -142,102 +150,145 @@
 <svelte:head><title>Profil · Kitaplığım</title></svelte:head>
 
 <div class="stg">
-	<h1 style="--k:0">Profil</h1>
-
-	<section class="card" style="--k:1" aria-labelledby="h-hesap">
-		<h2 id="h-hesap">Hesap</h2>
-		<p class="meta">
-			{session.user?.email}
-			<span class="tag">{method === 'google' ? 'Google ile' : 'E-posta ile'}</span>
+	<header class="mast" style="--k:0">
+		<h1>Ayarlar &amp; Profil</h1>
+		<p aria-label="Kitaplığın, zevkine göre şekillensin">
+			<span aria-hidden="true" use:typewriter={'Kitaplığın, zevkine göre şekillensin'}></span>
 		</p>
-		<form onsubmit={saveName} novalidate class="name">
-			<TextField
-				label="Adın"
-				name="name"
-				autocomplete="given-name"
-				maxlength={40}
-				bind:value={name}
-				error={nameError}
-				oninput={() => {
-					nameTouched = true;
-					nameNote = null;
-				}}
-			/>
-			<Button type="submit">Adı kaydet</Button>
-			{#if nameNote}<p class="ok" role="status">{nameNote}</p>{/if}
-		</form>
+	</header>
+
+	<section style="--k:1" aria-labelledby="h-odunc">
+		<h2 class="eb" id="h-odunc">Ödünç takibi</h2>
+		<a class="row" href={resolve('/(app)/odunc')}>
+			<Icon name="swap" />Ödünç geçmişi ({loans.list.length})<span class="ch">
+				<Icon name="chevron" size={18} />
+			</span>
+		</a>
+		<a class="row" href={resolve('/(app)/notlar')}>
+			<Icon name="note" />Notlarım<span class="ch"><Icon name="chevron" size={18} /></span>
+		</a>
 	</section>
 
-	<section class="card" style="--k:2" aria-labelledby="h-gorunum">
-		<h2 id="h-gorunum">Görünüm</h2>
-		<fieldset>
-			<legend>Tema</legend>
-			<div class="seg">
-				{#each THEME_OPTIONS as o (o.value)}
-					<label>
-						<input
-							type="radio"
-							name="theme"
-							value={o.value}
-							checked={settings.theme === o.value}
-							onchange={() => change({ theme: o.value })}
-						/>
-						<span>{o.label}</span>
-					</label>
-				{/each}
-			</div>
-		</fieldset>
-		<fieldset>
-			<legend>Vurgu rengi</legend>
-			<div class="seg">
-				{#each ACCENT_OPTIONS as o (o.value)}
-					<label>
-						<input
-							type="radio"
-							name="accent"
-							value={o.value}
-							checked={(settings.accent ?? 'teal') === o.value}
-							onchange={() => change({ accent: o.value })}
-						/>
-						<span><i class="sw" data-accent={o.value} aria-hidden="true"></i>{o.label}</span>
-					</label>
-				{/each}
-			</div>
-		</fieldset>
-		<fieldset>
-			<legend>Yazı boyutu</legend>
-			<div class="seg">
-				{#each SCALE_OPTIONS as o (o.value)}
-					<label>
-						<input
-							type="radio"
-							name="scale"
-							value={o.value}
-							checked={settings.fontScale === o.value}
-							onchange={() => change({ fontScale: o.value })}
-						/>
-						<span>{o.label}</span>
-					</label>
-				{/each}
-			</div>
-		</fieldset>
-		{#if settingsError}<p class="err" role="alert">{settingsError}</p>{/if}
+	<section style="--k:2" aria-labelledby="h-ist">
+		<h2 class="eb" id="h-ist">İstatistikler</h2>
+		<a class="row" href={resolve('/(app)/istatistik')}>
+			<Icon name="chart" />Okuma istatistiklerini gör<span class="ch"><Icon name="chevron" size={18} /></span>
+		</a>
 	</section>
 
-	<section class="card" style="--k:3" aria-labelledby="h-kitaplik">
-		<h2 id="h-kitaplik">Kitaplık</h2>
-		<a class="link" href={resolve('/(app)/raflar')}>Raflar</a>
-		<a class="link" href={resolve('/(app)/cop')}>Çöp kutusu · {trashCount}</a>
-	</section>
+	<div class="accs" style="--k:3">
+		<Accordion icon="database" title="Veriler" sub="Yedek, eksik bilgiler, raflar ve çöp kutusu">
+			<BackupCard {uid} k={0} />
+			<FillTools {uid} />
+			<a class="row" href={resolve('/(app)/raflar')}><Icon name="shelf" />Raflar</a>
+			<a class="row" href={resolve('/(app)/cop')}><Icon name="trash" />Çöp kutusu · {trashCount}</a>
+		</Accordion>
 
-	<BackupCard {uid} k={4} />
+		<Accordion icon="palette" title="Uygulama görünümü" sub="Tema, vurgu rengi, yazı boyutu">
+			<fieldset>
+				<legend>Tema</legend>
+				<div class="seg">
+					{#each THEME_OPTIONS as o (o.value)}
+						<label>
+							<input
+								type="radio"
+								name="theme"
+								value={o.value}
+								checked={settings.theme === o.value}
+								onchange={() => change({ theme: o.value })}
+							/>
+							<span>{o.label}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Vurgu rengi</legend>
+				<div class="seg">
+					{#each ACCENT_OPTIONS as o (o.value)}
+						<label>
+							<input
+								type="radio"
+								name="accent"
+								value={o.value}
+								checked={(settings.accent ?? 'teal') === o.value}
+								onchange={() => change({ accent: o.value })}
+							/>
+							<span><i class="sw" data-accent={o.value} aria-hidden="true"></i>{o.label}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Yazı boyutu</legend>
+				<div class="seg">
+					{#each SCALE_OPTIONS as o (o.value)}
+						<label>
+							<input
+								type="radio"
+								name="scale"
+								value={o.value}
+								checked={settings.fontScale === o.value}
+								onchange={() => change({ fontScale: o.value })}
+							/>
+							<span>{o.label}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+			{#if settingsError}<p class="err" role="alert">{settingsError}</p>{/if}
+		</Accordion>
 
-	<section class="card" style="--k:5" aria-labelledby="h-oturum">
-		<h2 id="h-oturum">Oturum</h2>
-		<Button busy={checkingOut} onclick={signOutSafely}>Çıkış yap</Button>
-		<p class="hint">Çıkışta bu cihazdaki kayıtlı kopya da silinir.</p>
-		<button type="button" class="danger" onclick={openDelete}>Hesabımı ve tüm verilerimi sil</button>
-	</section>
+		<Accordion
+			icon="user"
+			title="Hesabım ve güvenlik"
+			sub={[profile.data?.displayName, session.user?.email].filter(Boolean).join(' · ')}
+		>
+			<p class="meta">
+				{session.user?.email}
+				<span class="tag">{method === 'google' ? 'Google ile' : 'E-posta ile'}</span>
+			</p>
+			<form onsubmit={saveName} novalidate class="name">
+				<TextField
+					label="Adın"
+					name="name"
+					autocomplete="given-name"
+					maxlength={40}
+					bind:value={name}
+					error={nameError}
+					oninput={() => {
+						nameTouched = true;
+						nameNote = null;
+					}}
+				/>
+				<Button type="submit">Adı kaydet</Button>
+				{#if nameNote}<p class="ok" role="status">{nameNote}</p>{/if}
+			</form>
+			{#if method === 'password'}<PasswordChange />{/if}
+			<Button busy={checkingOut} onclick={signOutSafely}>Çıkış yap</Button>
+			<p class="hint">Çıkışta bu cihazdaki kayıtlı kopya da silinir.</p>
+			<button type="button" class="danger" onclick={openDelete}>Hesabımı ve tüm verilerimi sil</button>
+		</Accordion>
+
+		<Accordion icon="info" title="Hakkımızda ve iletişim" sub="Sürüm {APP_VERSION} · Geri bildirim">
+			<p class="hint">
+				Kitaplığım; okuduğunuz kitapları, ödünç verdiklerinizi ve notlarınızı tek yerde tutan kişisel bir
+				kitaplık uygulamasıdır.
+			</p>
+			<a class="row" href="mailto:{CONTACT_EMAIL}?subject=Kitapl%C4%B1%C4%9F%C4%B1m%20geri%20bildirim">
+				<Icon name="note" />Geri bildirim gönder
+			</a>
+			<a class="row" href="mailto:{CONTACT_EMAIL}"><Icon name="mail" />{CONTACT_EMAIL}</a>
+		</Accordion>
+
+		<Accordion
+			icon="lock"
+			title="Gizlilik, kullanım ve izinler"
+			sub="Gizlilik politikası · şartlar · izinler"
+		>
+			<LegalText />
+		</Accordion>
+	</div>
 </div>
 
 <ConfirmDialog
@@ -275,25 +326,44 @@
 </dialog>
 
 <style>
-	h1 {
-		font-size: var(--fs-28);
-		margin: 6px 0 16px;
+	.mast {
+		text-align: center;
+		margin: 10px 0 18px;
 	}
-	.link {
+	.mast h1 {
+		font-size: var(--fs-28);
+		color: var(--accent);
+	}
+	.mast p {
+		margin: 4px 0 0;
+		min-height: 1.5em;
+		font-style: italic;
+		font-size: var(--fs-14);
+		color: var(--muted);
+	}
+	.eb {
+		font: 600 var(--fs-14) var(--font-body);
+		color: var(--muted);
+		margin: 18px 0 6px;
+	}
+	.row {
 		display: flex;
 		align-items: center;
-		min-height: var(--tap);
-		color: var(--accent);
-		font-weight: 600;
+		gap: 12px;
+		min-height: 52px;
+		border-bottom: 1px solid var(--border);
+		color: var(--text);
+		text-decoration: none;
+		overflow-wrap: anywhere;
 	}
-	.card {
-		border: 1px solid var(--border);
-		border-radius: var(--r-lg);
-		background: var(--surface);
-		padding: 16px;
-		margin-bottom: 14px;
+	.ch {
+		margin-left: auto;
+		color: var(--muted);
 	}
-	.card h2,
+	.accs {
+		margin-top: 22px;
+		border-top: 1px solid var(--border);
+	}
 	dialog h2 {
 		font-size: var(--fs-18);
 		margin-bottom: 10px;
@@ -313,9 +383,6 @@
 		border-radius: 99px;
 		background: var(--bg);
 		color: var(--text);
-	}
-	.card :global(.box) {
-		background: var(--bg);
 	}
 	fieldset {
 		border: 0;

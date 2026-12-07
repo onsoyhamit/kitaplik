@@ -5,7 +5,15 @@ export default defineConfig({
 	fullyParallel: false,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? 'github' : 'list',
-	use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
+	use: {
+		baseURL: 'http://localhost:4173',
+		trace: 'retain-on-failure',
+		// Tanıtım sayfaları görülmüş sayılır; onboarding.spec.ts bunu sıfırlar.
+		storageState: {
+			cookies: [],
+			origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'ob', value: '1' }] }]
+		}
+	},
 	webServer: {
 		command: 'npm run build && npm run preview -- --port 4173 --strictPort',
 		port: 4173,

@@ -5,6 +5,7 @@
 	import TextField from '#lib/ui/TextField.svelte';
 	import PasswordField from '#lib/ui/PasswordField.svelte';
 	import GoogleMark from '#lib/ui/GoogleMark.svelte';
+	import LegalText from '#lib/ui/LegalText.svelte';
 	import { registerWithEmail, signInWithGoogle } from '#lib/auth/session.svelte.ts';
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
 	import { validatePassword } from '#lib/auth/password.ts';
@@ -12,6 +13,8 @@
 	let name = $state('');
 	let email = $state('');
 	let password = $state('');
+	let password2 = $state('');
+	let accepted = $state(false);
 	let tried = $state(false);
 	let busy = $state<'google' | 'email' | null>(null);
 	let error = $state<string | null>(null);
@@ -30,6 +33,11 @@
 	);
 	const passwordError = $derived(tried ? validatePassword(password) : null);
 
+	const password2Error = $derived(tried && password2 !== password ? 'Şifreler aynı değil.' : null);
+	const acceptError = $derived(
+		tried && !accepted ? 'Devam etmek için gizlilik politikasını ve kullanım şartlarını kabul et.' : null
+	);
+
 	async function run(kind: 'google' | 'email', fn: () => Promise<void>) {
 		busy = kind;
 		error = null;
@@ -45,7 +53,7 @@
 	function submit(e: SubmitEvent) {
 		e.preventDefault();
 		tried = true;
-		if (nameError || emailError || passwordError) return;
+		if (nameError || emailError || passwordError || password2Error || acceptError) return;
 		void run('email', () => registerWithEmail(name, email, password));
 	}
 </script>
@@ -84,9 +92,57 @@
 			error={emailError}
 		/>
 		<PasswordField bind:value={password} autocomplete="new-password" error={passwordError} />
+		<PasswordField
+			label="Şifre tekrar"
+			name="password2"
+			bind:value={password2}
+			autocomplete="new-password"
+			error={password2Error}
+		/>
+		<label class="accept">
+			<input
+				type="checkbox"
+				bind:checked={accepted}
+				aria-describedby={acceptError ? 'kabul-hata' : undefined}
+			/>
+			<span>Gizlilik politikasını ve kullanım şartlarını kabul ediyorum.</span>
+		</label>
+		{#if acceptError}<p class="alert" id="kabul-hata" role="alert">{acceptError}</p>{/if}
 		<Button type="submit" variant="primary" busy={busy === 'email'} disabled={!!busy}>Kayıt ol</Button>
 	</form>
 	<div class="links">
 		<p>Zaten hesabın var mı? <a href={resolve('/giris')}>Giriş yap</a></p>
+		<p>Google ile devam edersen de bu metinleri kabul etmiş olursun.</p>
 	</div>
+	<details>
+		<summary>Gizlilik politikası, kullanım şartları ve izinler</summary>
+		<LegalText />
+	</details>
 </AuthCard>
+
+<style>
+	.accept {
+		display: flex;
+		gap: 10px;
+		align-items: center;
+		min-height: var(--tap);
+		margin: 4px 0 10px;
+		font-size: var(--fs-14);
+		cursor: pointer;
+	}
+	.accept input {
+		width: 22px;
+		height: 22px;
+		flex: none;
+		accent-color: var(--accent);
+	}
+	summary {
+		min-height: var(--tap);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: var(--fs-14);
+		color: var(--accent);
+		cursor: pointer;
+	}
+</style>

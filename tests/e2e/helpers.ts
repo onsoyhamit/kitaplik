@@ -54,12 +54,14 @@ export async function createVerifiedUser(email: string, password: string, displa
 	return localId;
 }
 
-/** Arayüzden e-posta/şifreyle girip Kitaplar sayfasının açılmasını bekler. */
+/** Arayüzden e-posta/şifreyle girip kitap listesini (Kütüphane'm sekmesi) açar. */
 export async function signInViaEmulator(page: Page, email: string, password: string): Promise<void> {
 	await page.goto('/giris');
 	await page.getByLabel('E-posta').fill(email);
 	await page.getByLabel('Şifre', { exact: true }).fill(password);
 	await page.getByRole('button', { name: 'Giriş yap' }).click();
 	await expect(page).toHaveURL(/\/$/);
-	await expect(page.getByRole('heading', { name: 'Kitaplığım' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: /Kütüphanesi$/ })).toBeVisible();
+	await page.getByRole('link', { name: "Kütüphane'm", exact: true }).click();
+	await expect(page).toHaveURL(/\/kutuphane$/);
 }

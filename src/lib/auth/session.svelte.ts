@@ -9,6 +9,7 @@ import {
 	reauthenticateWithCredential,
 	reauthenticateWithPopup,
 	reauthenticateWithRedirect,
+	updatePassword,
 	sendEmailVerification,
 	sendPasswordResetEmail,
 	signInWithEmailAndPassword,
@@ -296,6 +297,15 @@ export async function signOutAndClear(): Promise<boolean> {
 	} finally {
 		signingOut = false;
 	}
+}
+
+/** E-posta hesabının şifresini değiştirir; önce mevcut şifreyle yeniden doğrular. */
+export async function changePassword(current: string, next: string): Promise<void> {
+	const u = getAuthClient().currentUser;
+	if (!u) return;
+	if (!current) throw Object.assign(new Error('Şifre gerekli'), { code: 'auth/missing-password' });
+	await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', current));
+	await updatePassword(u, next);
 }
 
 export type SignInMethod = 'password' | 'google';
