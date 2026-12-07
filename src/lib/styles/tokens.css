@@ -141,6 +141,23 @@
 	--nav-bg: var(--surface);
 	color-scheme: dark;
 }
+/* Vurgu renkleri (themes.ts ACCENTS) */
+[data-theme='light'][data-accent='amber'] {
+	--accent: #8a4a0f;
+	--on-accent: #ffffff;
+}
+[data-theme='dark'][data-accent='amber'] {
+	--accent: #f0b866;
+	--on-accent: #0f1a2b;
+}
+[data-theme='light'][data-accent='forest'] {
+	--accent: #2e6b45;
+	--on-accent: #ffffff;
+}
+[data-theme='dark'][data-accent='forest'] {
+	--accent: #8ed3a5;
+	--on-accent: #0f1a2b;
+}
 
 /* Hareket (1.x ile aynı his) */
 @keyframes in {

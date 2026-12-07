@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { THEMES, contrastRatio, type ThemeColors } from '#lib/design/themes.ts';
+import { ACCENTS, THEMES, contrastRatio, type ThemeColors } from '#lib/design/themes.ts';
 
 const CSS_VAR: Record<keyof ThemeColors, string> = {
 	bg: '--bg',
@@ -63,4 +63,28 @@ test('plan değerleri: açık ve Mürekkep temaları', () => {
 test('tokens.css 12px altında yazı boyutu tanımlamaz', () => {
 	const sizes = [...css.matchAll(/--fs-(\d+):/g)].map((m) => +m[1]);
 	expect(sizes).toEqual([12, 14, 16, 18, 22, 28, 36]);
+});
+
+describe('vurgu renkleri', () => {
+	test('deniz (teal) temaların kendi vurgusudur', () => {
+		for (const name of ['light', 'dark'] as const) {
+			expect(ACCENTS.teal[name].accent).toBe(THEMES[name].accent);
+			expect(ACCENTS.teal[name].onAccent).toBe(THEMES[name].onAccent);
+		}
+	});
+	for (const [accent, byTheme] of Object.entries(ACCENTS))
+		for (const [name, c] of Object.entries(byTheme)) {
+			const t = THEMES[name as keyof typeof THEMES];
+			test(`${accent} × ${name} AA geçer ve tokens.css ile aynı`, () => {
+				for (const bg of [t.bg, t.surface]) expect(contrastRatio(c.accent, bg)).toBeGreaterThanOrEqual(4.5);
+				expect(contrastRatio(c.onAccent, c.accent)).toBeGreaterThanOrEqual(4.5);
+				if (accent === 'teal') return;
+				const head = `[data-theme='${name}'][data-accent='${accent}'] {`;
+				const at = css.indexOf(head);
+				expect(at, `${accent}/${name} bloğu`).toBeGreaterThan(-1);
+				const block = css.slice(at, css.indexOf('}', at)).toLowerCase();
+				expect(block).toContain(`--accent: ${c.accent.toLowerCase()};`);
+				expect(block).toContain(`--on-accent: ${c.onAccent.toLowerCase()};`);
+			});
+		}
 });

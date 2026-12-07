@@ -12,6 +12,7 @@
 	} from '#lib/auth/session.svelte.ts';
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
 	import ConfirmDialog from '#lib/ui/ConfirmDialog.svelte';
+	import BackupCard from '#lib/ui/BackupCard.svelte';
 
 	let unsentDialog = $state<ConfirmDialog>();
 	let checkingOut = $state(false);
@@ -29,7 +30,7 @@
 	// Firestore yazıcısı tembel yüklenir: /profil doğrudan açılınca ilk yük büyümesin.
 	const writer = () => import('#lib/data/settings.ts');
 	import { applySettings, markSettingsDirty, readStoredSettings } from '#lib/design/apply-theme.ts';
-	import type { FontScale, Settings, Theme } from '#lib/data/profile-logic.ts';
+	import type { Accent, FontScale, Settings, Theme } from '#lib/data/profile-logic.ts';
 	import { resolve } from '$app/paths';
 	import { library } from '#lib/books/store.svelte.ts';
 
@@ -39,6 +40,11 @@
 		{ value: 'system', label: 'Sistem' },
 		{ value: 'light', label: 'Açık' },
 		{ value: 'dark', label: 'Koyu' }
+	];
+	const ACCENT_OPTIONS: { value: Accent; label: string }[] = [
+		{ value: 'teal', label: 'Deniz' },
+		{ value: 'amber', label: 'Kehribar' },
+		{ value: 'forest', label: 'Orman' }
 	];
 	const SCALE_OPTIONS: { value: FontScale; label: string }[] = [
 		{ value: 0.9, label: '%90' },
@@ -182,6 +188,23 @@
 			</div>
 		</fieldset>
 		<fieldset>
+			<legend>Vurgu rengi</legend>
+			<div class="seg">
+				{#each ACCENT_OPTIONS as o (o.value)}
+					<label>
+						<input
+							type="radio"
+							name="accent"
+							value={o.value}
+							checked={(settings.accent ?? 'teal') === o.value}
+							onchange={() => change({ accent: o.value })}
+						/>
+						<span><i class="sw" data-accent={o.value} aria-hidden="true"></i>{o.label}</span>
+					</label>
+				{/each}
+			</div>
+		</fieldset>
+		<fieldset>
 			<legend>Yazı boyutu</legend>
 			<div class="seg">
 				{#each SCALE_OPTIONS as o (o.value)}
@@ -207,7 +230,9 @@
 		<a class="link" href={resolve('/(app)/cop')}>Çöp kutusu · {trashCount}</a>
 	</section>
 
-	<section class="card" style="--k:4" aria-labelledby="h-oturum">
+	<BackupCard {uid} k={4} />
+
+	<section class="card" style="--k:5" aria-labelledby="h-oturum">
 		<h2 id="h-oturum">Oturum</h2>
 		<Button busy={checkingOut} onclick={signOutSafely}>Çıkış yap</Button>
 		<p class="hint">Çıkışta bu cihazdaki kayıtlı kopya da silinir.</p>
@@ -326,12 +351,38 @@
 		cursor: pointer;
 	}
 	.seg span {
-		display: grid;
-		place-content: center;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
 		min-height: 44px;
 		font-size: var(--fs-14);
 		font-weight: 500;
 		color: var(--muted);
+	}
+	.sw {
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		box-shadow: 0 0 0 1px var(--bg);
+	}
+	.sw[data-accent='teal'] {
+		background: #2f6d78;
+	}
+	.sw[data-accent='amber'] {
+		background: #8a4a0f;
+	}
+	.sw[data-accent='forest'] {
+		background: #2e6b45;
+	}
+	:global([data-theme='dark']) .sw[data-accent='teal'] {
+		background: #8fd0e0;
+	}
+	:global([data-theme='dark']) .sw[data-accent='amber'] {
+		background: #f0b866;
+	}
+	:global([data-theme='dark']) .sw[data-accent='forest'] {
+		background: #8ed3a5;
 	}
 	.seg input:checked + span {
 		background: var(--accent);

@@ -84,6 +84,23 @@ test('kullanıcı listesi alınamaz', async () => {
 	await assertFails(getDocs(collection(alice(), 'users')));
 });
 
+test('vurgu rengi isteğe bağlı; yalnız tanımlı renkler kabul edilir', async () => {
+	const db = alice();
+	await assertSucceeds(
+		setDoc(doc(db, 'users/alice'), { ...valid(), settings: { theme: 'dark', fontScale: 1, accent: 'amber' } })
+	);
+	await assertSucceeds(
+		updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1, accent: 'forest' } })
+	);
+	await assertSucceeds(updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1 } }));
+	await assertFails(
+		updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1, accent: 'pembe' } })
+	);
+	await assertFails(
+		updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1, accent: 'teal', x: 1 } })
+	);
+});
+
 test('şemaya uymayan profil reddedilir', async () => {
 	const db = alice();
 	await assertFails(setDoc(doc(db, 'users/alice'), { ...valid(), isAdmin: true }));

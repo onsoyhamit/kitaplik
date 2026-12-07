@@ -36,3 +36,16 @@ test('bozuk ya da eksik kayıt varsayılana döner', () => {
 	localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: 'neon', fontScale: 9 }));
 	expect(readStoredSettings()).toEqual({ theme: 'system', fontScale: 1 });
 });
+
+test('vurgu rengi sayfaya ve belleğe uygulanır; varsayılan deniz', () => {
+	applySettings({ theme: 'light', fontScale: 1, accent: 'amber' }, false);
+	expect(document.documentElement.dataset.accent).toBe('amber');
+	expect(readStoredSettings()).toEqual({ theme: 'light', fontScale: 1, accent: 'amber' });
+	applySettings({ theme: 'light', fontScale: 1 }, false);
+	expect(document.documentElement.dataset.accent).toBe('teal');
+});
+
+test('geçersiz vurgu kaydı yok sayılır, tema ve boyut korunur', () => {
+	localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: 'dark', fontScale: 1, accent: 'pembe' }));
+	expect(readStoredSettings()).toEqual({ theme: 'dark', fontScale: 1 });
+});

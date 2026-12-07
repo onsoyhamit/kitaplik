@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ACCENTS } from '../../src/lib/design/themes.ts';
 import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
 import { listDocsAsAdmin, seedDocs, storageMeta, uploadAsOwner } from './books-helpers.ts';
 
@@ -18,6 +19,22 @@ test('kayıtlı tema ve yazı boyutu uygulama kodu yüklenmeden uygulanır (yan�
 	expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(15, 26, 43)');
 });
 
+test('kayıtlı vurgu rengi uygulama kodu yüklenmeden uygulanır', async ({ page }) => {
+	await page.goto('/giris');
+	await page.evaluate(() =>
+		localStorage.setItem(
+			'kitapligim.settings',
+			JSON.stringify({ theme: 'light', fontScale: 1, accent: 'forest' })
+		)
+	);
+	await page.route('**/_app/**/*.js', (r) => r.abort());
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await expect(page.locator('html')).toHaveAttribute('data-accent', 'forest');
+	expect(
+		await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())
+	).toBe(ACCENTS.forest.light.accent.toLowerCase());
+});
+
 test.describe('emülatörle', () => {
 	requireEmulator();
 
@@ -28,9 +45,12 @@ test.describe('emülatörle', () => {
 		await page.getByRole('link', { name: 'Profil' }).first().click();
 		await page.getByRole('radio', { name: 'Koyu', exact: true }).check();
 		await page.getByRole('radio', { name: '%130', exact: true }).check();
+		await page.getByRole('radio', { name: 'Kehribar', exact: true }).check();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await expect(page.locator('html')).toHaveAttribute('data-accent', 'amber');
 		await page.reload();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+		await expect(page.locator('html')).toHaveAttribute('data-accent', 'amber');
 		expect(await page.evaluate(() => getComputedStyle(document.body).fontSize)).toBe('20.8px');
 	});
 

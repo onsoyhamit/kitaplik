@@ -14,10 +14,11 @@ service cloud.firestore {
 
     function validSettings(s) {
       return s is map
-        && s.keys().hasOnly(['theme', 'fontScale'])
+        && s.keys().hasOnly(['theme', 'fontScale', 'accent'])
         && s.keys().hasAll(['theme', 'fontScale'])
         && s.theme in ['system', 'light', 'dark']
-        && s.fontScale in [0.9, 1, 1.15, 1.3];
+        && s.fontScale in [0.9, 1, 1.15, 1.3]
+        && (!('accent' in s) || s.accent in ['teal', 'amber', 'forest']);
     }
 
     function validProfile(d, uid) {

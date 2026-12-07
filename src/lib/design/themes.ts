@@ -56,6 +56,25 @@ export const THEMES: Record<ThemeName, ThemeColors> = {
 	}
 };
 
+export type AccentName = 'teal' | 'amber' | 'forest';
+export type AccentColors = { accent: string; onAccent: string };
+
+/** Vurgu renkleri; deniz (teal) temaların kendi vurgusudur. tokens.css'teki `[data-accent]` blokları bunlarla aynı. */
+export const ACCENTS: Record<AccentName, Record<ThemeName, AccentColors>> = {
+	teal: {
+		light: { accent: THEMES.light.accent, onAccent: THEMES.light.onAccent },
+		dark: { accent: THEMES.dark.accent, onAccent: THEMES.dark.onAccent }
+	},
+	amber: {
+		light: { accent: '#8A4A0F', onAccent: '#FFFFFF' },
+		dark: { accent: '#F0B866', onAccent: '#0F1A2B' }
+	},
+	forest: {
+		light: { accent: '#2E6B45', onAccent: '#FFFFFF' },
+		dark: { accent: '#8ED3A5', onAccent: '#0F1A2B' }
+	}
+};
+
 function luminance(hex: string): number {
 	const h = hex.replace('#', '');
 	const [r, g, b] = [0, 2, 4].map((i) => {

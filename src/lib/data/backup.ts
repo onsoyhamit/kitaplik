@@ -324,7 +324,7 @@ function csvDate(v: string): Date | null {
 
 /** Kitap listesi CSV'sini okur (`,` `;` ya da sekme ayırıcı; Türkçe ya da İngilizce başlıklar). */
 export function parseBooksCsv(text: string): { books: BookInput[]; skipped: number } {
-	const body = text.replace(/^﻿/, '');
+	const body = text.replace(/^\uFEFF/, '');
 	const first = body.split(/\r?\n/, 1)[0] ?? '';
 	const sep = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0];
 	const [head = [], ...rows] = splitCsv(body, sep);

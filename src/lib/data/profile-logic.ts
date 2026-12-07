@@ -1,8 +1,11 @@
 export type Theme = 'system' | 'light' | 'dark';
 export type FontScale = 0.9 | 1 | 1.15 | 1.3;
+export type Accent = 'teal' | 'amber' | 'forest';
 export interface Settings {
 	theme: Theme;
 	fontScale: FontScale;
+	/** Yoksa deniz (teal). 1.x ve eski 2.0 ayarlarında bulunmaz. */
+	accent?: Accent;
 }
 
 export const DEFAULT_SETTINGS: Settings = { theme: 'system', fontScale: 1 };
