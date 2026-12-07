@@ -11,7 +11,8 @@ import {
 test.describe('emülatörsüz', () => {
 	test('giriş yapmadan / açılınca /giris', async ({ page }) => {
 		await page.goto('/');
-		await expect(page).toHaveURL(/\/giris$/);
+		// Koşunun ilk sayfası: soğuk önbellek ve emülatör ısınması birkaç saniye sürebilir.
+		await expect(page).toHaveURL(/\/giris$/, { timeout: 15_000 });
 		await expect(page.getByRole('button', { name: 'Google ile devam et' })).toBeVisible();
 	});
 

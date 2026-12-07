@@ -75,6 +75,10 @@ test.describe('notlar', () => {
 		await expect(page).toHaveURL(new RegExp(`/kitap/${id}$`));
 		const list = page.getByRole('list', { name: 'Notlar' });
 		await expect(list.locator('img')).toHaveCount(1, { timeout: 30_000 });
+		// Ekrandaki fotoğraf yerel yazmadan gelir; sunucuya varmasını bekle.
+		await expect
+			.poll(async () => (await listDocsAsAdmin(uid, 'notes'))[0]?.photoPaths ?? null, { timeout: 30_000 })
+			.toHaveProperty('values');
 		const [note] = await listDocsAsAdmin(uid, 'notes');
 		const paths = (note.photoPaths as { values: { stringValue: string }[] }).values.map((x) => x.stringValue);
 		expect(paths).toHaveLength(1);
