@@ -8,8 +8,13 @@ export type { Loan, Person } from './logic.ts';
 class Loans {
 	list = $state.raw<Loan[]>([]);
 	people = $state.raw<Person[]>([]);
+	/** İki dinleyicinin de ilk görüntüsü geldi (kişiler gelmeden "aynı kişi" eşlemesi yapılamaz). */
 	loaded = $state(false);
 }
+
+let loansIn = false;
+let peopleIn = false;
+const markLoaded = () => (loans.loaded = loansIn && peopleIn);
 export const loans = new Loans();
 
 let unsubs: Unsubscribe[] = [];
@@ -29,7 +34,8 @@ export async function watchLoans(uid: string): Promise<void> {
 			collection(db, 'users', uid, 'loans'),
 			(snap) => {
 				loans.list = snap.docs.map((d) => toLoan(d.id, d.data({ serverTimestamps: 'estimate' })));
-				loans.loaded = true;
+				loansIn = true;
+				markLoaded();
 			},
 			(e) => console.warn('Ödünçler dinlenemedi.', e)
 		),
@@ -37,6 +43,8 @@ export async function watchLoans(uid: string): Promise<void> {
 			collection(db, 'users', uid, 'people'),
 			(snap) => {
 				loans.people = snap.docs.map((d) => toPerson(d.id, d.data({ serverTimestamps: 'estimate' })));
+				peopleIn = true;
+				markLoaded();
 			},
 			(e) => console.warn('Kişiler dinlenemedi.', e)
 		)
@@ -49,6 +57,7 @@ export function stopLoans(): void {
 	watching = undefined;
 	loans.list = [];
 	loans.people = [];
+	loansIn = peopleIn = false;
 	loans.loaded = false;
 }
 

@@ -68,13 +68,25 @@ export async function createNote(uid: string, id: string, input: NoteInput): Pro
 	});
 }
 
-export async function updateNote(
+/**
+ * Notun yazısını ve sayfasını değiştirir; kaldırılan fotoğrafları listeden çıkarır. Listeyi baştan yazmaz:
+ * form açıkken arka planda eklenen fotoğraf korunur.
+ */
+export async function editNote(
 	uid: string,
 	id: string,
-	patch: Partial<Pick<Note, 'text' | 'page' | 'photoPaths' | 'photoUrls'>>
+	patch: Pick<Note, 'text' | 'page'>,
+	removed: { paths: string[]; urls: string[] } = { paths: [], urls: [] }
 ): Promise<void> {
-	const [{ doc, serverTimestamp, updateDoc }, { getDb }] = await fs();
-	await updateDoc(doc(getDb(), 'users', uid, 'notes', id), { ...patch, updatedAt: serverTimestamp() });
+	const [{ arrayRemove, doc, serverTimestamp, updateDoc }, { getDb }] = await fs();
+	await updateDoc(doc(getDb(), 'users', uid, 'notes', id), {
+		text: patch.text,
+		page: patch.page,
+		...(removed.paths.length
+			? { photoPaths: arrayRemove(...removed.paths), photoUrls: arrayRemove(...removed.urls) }
+			: {}),
+		updatedAt: serverTimestamp()
+	});
 }
 
 /** Yüklenen fotoğrafı nota ekler. */

@@ -86,14 +86,14 @@
 <ConfirmDialog
 	bind:this={one}
 	title="“{target?.title ?? ''}” kalıcı olarak silinsin mi?"
-	body="Kitap ve kapağı silinir. Bu işlem geri alınamaz."
+	body="Kitap, kapağı, notları ve not fotoğrafları silinir; ödünç geçmişi kalır. Bu işlem geri alınamaz."
 	confirmLabel="Kalıcı sil"
 	onconfirm={deleteOne}
 />
 <ConfirmDialog
 	bind:this={all}
 	title="Çöp boşaltılsın mı?"
-	body="Çöpteki {trash.length} kitap kapaklarıyla birlikte silinir. Bu işlem geri alınamaz."
+	body="Çöpteki {trash.length} kitap kapakları, notları ve not fotoğraflarıyla birlikte silinir. Bu işlem geri alınamaz."
 	confirmLabel="Çöpü boşalt"
 	onconfirm={emptyTrash}
 />

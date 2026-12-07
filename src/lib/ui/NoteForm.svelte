@@ -35,6 +35,10 @@
 	let photoError = $state('');
 	let busy = $state(false);
 	let online = $state(typeof navigator === 'undefined' ? true : navigator.onLine);
+	let offlineError = $state('');
+	$effect(() => {
+		if (online || !files.length) offlineError = '';
+	});
 	const room = $derived(NOTE_LIMITS.photos - keep.length - files.length);
 
 	async function pick(e: Event) {
@@ -79,9 +83,14 @@
 			document.getElementById(errors.text ? 'n-text' : 'n-page')?.focus();
 			return;
 		}
+		if (!online && files.length) {
+			offlineError =
+				'İnternet yok: seçtiğin fotoğraflar yüklenemez. Fotoğrafları kaldır ya da bağlantıyı bekle.';
+			return;
+		}
 		busy = true;
 		try {
-			await onsubmit({ text: text.trim(), page, keep, files: online ? files.map((f) => f.file) : [] });
+			await onsubmit({ text: text.trim(), page, keep, files: files.map((f) => f.file) });
 		} finally {
 			busy = false;
 		}
@@ -154,6 +163,7 @@
 		{/if}
 	</div>
 
+	{#if offlineError}<p class="err" role="alert">{offlineError}</p>{/if}
 	<div class="row">
 		<Button type="submit" variant="primary" {busy}>Kaydet</Button>
 		{#if ondelete}<button type="button" class="danger" onclick={ondelete}>Notu sil</button>{/if}

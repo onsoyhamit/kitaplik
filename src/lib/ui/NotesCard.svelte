@@ -30,7 +30,11 @@
 					{#if n.photoUrls.length}
 						<div class="ph">
 							{#each n.photoUrls as url, i (url)}
-								<img src={url} alt="Not fotoğrafı {i + 1}" loading="lazy" />
+								<!-- Fotoğraf yeni sekmede tam boyutuyla açılır (sayfa okunabilsin). -->
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+								<a href={url} target="_blank" rel="noopener" aria-label="Not fotoğrafı {i + 1}, büyük aç">
+									<img src={url} alt="" loading="lazy" />
+								</a>
 							{/each}
 						</div>
 					{/if}

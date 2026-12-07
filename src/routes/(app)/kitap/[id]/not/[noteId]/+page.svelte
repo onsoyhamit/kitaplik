@@ -34,14 +34,10 @@
 		const store = await import('#lib/notes/store.svelte.ts');
 		const kept = new Set(d.keep.map((k) => k.path));
 		const removed = initial.photoPaths.filter((p) => !kept.has(p));
+		const keptUrls = new Set(d.keep.map((k) => k.url));
+		const removedUrls = initial.photoUrls.filter((u) => !keptUrls.has(u));
 		store
-			.updateNote(uid, noteId, {
-				text: d.text,
-				page: d.page,
-				...(removed.length
-					? { photoPaths: d.keep.map((k) => k.path), photoUrls: d.keep.map((k) => k.url) }
-					: {})
-			})
+			.editNote(uid, noteId, { text: d.text, page: d.page }, { paths: removed, urls: removedUrls })
 			.then(async () => {
 				if (!removed.length) return;
 				const { deleteNotePhotos } = await import('#lib/notes/photos.ts');
@@ -54,7 +50,8 @@
 
 	async function remove() {
 		const uid = session.user?.uid;
-		const n = initial;
+		// Güncel hâl: form açıkken arka planda eklenen fotoğraflar da silinsin.
+		const n = notes.list.find((x) => x.id === noteId) ?? initial;
 		if (!uid || !n) return;
 		const store = await import('#lib/notes/store.svelte.ts');
 		store.deleteNote(uid, n).catch(failed);

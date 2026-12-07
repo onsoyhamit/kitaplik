@@ -162,4 +162,22 @@ test.describe('notlar', () => {
 		await context.setOffline(false);
 		await expect.poll(async () => (await listDocsAsAdmin(uid, 'notes')).length, { timeout: 20_000 }).toBe(1);
 	});
+	test('seçilen fotoğraf varken bağlantı koparsa kaydetme durur ve söylenir', async ({ page, context }) => {
+		test.setTimeout(60_000);
+		const email = uniqueEmail('not-kopuk');
+		const uid = await createVerifiedUser(email, PW);
+		const [id] = await seedBooks(uid, [{ title: 'Dune' }]);
+		await signInViaEmulator(page, email, PW);
+		await page.goto(`/kitap/${id}/not`);
+		await page
+			.getByLabel('Fotoğraf ekle')
+			.setInputFiles({ name: 'sayfa.jpg', mimeType: 'image/jpeg', buffer: await smallJpeg(page) });
+		await expect(page.getByRole('img', { name: 'Eklenecek fotoğraf 1' })).toBeVisible();
+		await context.setOffline(true);
+		await page.getByRole('button', { name: 'Kaydet' }).click();
+		await expect(page.getByRole('alert')).toContainText('fotoğraflar yüklenemez');
+		await expect(page).toHaveURL(new RegExp(`/kitap/${id}/not$`));
+		await context.setOffline(false);
+		expect(await listDocsAsAdmin(uid, 'notes')).toHaveLength(0);
+	});
 });

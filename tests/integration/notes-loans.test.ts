@@ -5,7 +5,7 @@ import { deleteAccount, initSession, session, signInWithEmail } from '#lib/auth/
 import { library } from '#lib/books/store.svelte.ts';
 import { createBook, deleteBookForever, newBookId } from '#lib/books/write.ts';
 import type { BookInput } from '#lib/books/model.ts';
-import { createNote, newNoteId, notes } from '#lib/notes/store.svelte.ts';
+import { addNotePhoto, createNote, editNote, newNoteId, notes } from '#lib/notes/store.svelte.ts';
 import { lendBook, loans, returnLoan } from '#lib/loans/store.svelte.ts';
 import {
 	clearAuth,
@@ -68,6 +68,25 @@ test('giriş yapınca notlar ve ödünçler dinlenir', { timeout: 30_000 }, asyn
 	await waitFor(() => notes.list.some((n) => n.text === 'Işık'));
 	expect(notes.list.find((n) => n.text === 'Işık')!.page).toBe(12);
 });
+
+test(
+	'not düzenlenirken kaldırılan fotoğraf çıkar, o arada eklenen fotoğraf korunur',
+	{ timeout: 30_000 },
+	async () => {
+		const id = await newNoteId(uid);
+		const p = (x: string) => `users/${uid}/notes/${id}/${x}.webp`;
+		await createNote(uid, id, { bookId: 'b1', text: 'Foto', page: null });
+		await addNotePhoto(uid, id, p('a'), 'https://x/a');
+		await addNotePhoto(uid, id, p('b'), 'https://x/b');
+		// Form açıldığında yalnız a ve b vardı; bu arada c yüklendi.
+		await addNotePhoto(uid, id, p('c'), 'https://x/c');
+		await editNote(uid, id, { text: 'Foto 2', page: 5 }, { paths: [p('a')], urls: ['https://x/a'] });
+		const d = await serverHas(`users/${uid}/notes/${id}`, (v) => v?.text === 'Foto 2');
+		expect(d!.photoPaths).toEqual([p('b'), p('c')]);
+		expect(d!.photoUrls).toEqual(['https://x/b', 'https://x/c']);
+		expect(d!.page).toBe(5);
+	}
+);
 
 test(
 	'lendBook yeni kişi açar, farklı yazımla var olanı kullanır; returnLoan iade eder',
