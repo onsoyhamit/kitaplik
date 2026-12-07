@@ -1,5 +1,6 @@
 // Katalogdan kitap bilgisi: önce Google Books, yoksa Open Library. Saf modül; fetch dışarıdan verilebilir.
 import type { BookInput } from '#lib/books/model.ts';
+import { LIMITS } from '#lib/books/validate.ts';
 import { cleanIsbn, isValidIsbn, toIsbn13 } from './isbn.ts';
 
 export interface CatalogHit {
@@ -168,12 +169,14 @@ export async function searchCatalog(query: string, f: typeof fetch = fetch): Pro
 
 /** Katalog sonucunu forma başlangıç değeri yapar. */
 export function hitToInput(hit: CatalogHit): BookInput {
+	// Katalog verisi kural sınırlarına kırpılır: bozuk sayfa sayısı ya da uzun yazar listesi kaydı engellemesin.
+	const pc = hit.pageCount;
 	return {
-		title: hit.title,
-		authors: [...hit.authors],
-		publisher: hit.publisher,
+		title: hit.title.trim().slice(0, LIMITS.title),
+		authors: hit.authors.slice(0, LIMITS.authors).map((a) => a.trim().slice(0, LIMITS.author)),
+		publisher: hit.publisher.trim().slice(0, LIMITS.publisher),
 		isbn: hit.isbn,
-		pageCount: hit.pageCount,
+		pageCount: pc !== null && pc >= 1 && pc <= LIMITS.pages ? pc : null,
 		currentPage: null,
 		status: 'unread',
 		startedAt: null,

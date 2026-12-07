@@ -110,8 +110,9 @@ export async function startScanner(
 		video.playsInline = true;
 		await video.play();
 		const detect = (await nativeDetector()) ?? (await zxingDetector());
-		let last = '';
-		let lastAt = 0;
+		// Her ISBN için son görülme anı: kadrajda iki kitap varken de her biri bir kez bildirilir;
+		// kod 3 sn görünmeyip yeniden gelirse tekrar bildirilir.
+		const lastSeen = new Map<string, number>();
 		const tick = async () => {
 			if (stopped) return;
 			try {
@@ -119,12 +120,9 @@ export async function startScanner(
 					const isbn = isbnFromBarcode(code);
 					if (!isbn) continue;
 					const now = Date.now();
-					if (isbn === last && now - lastAt < REPEAT_MS) {
-						lastAt = now;
-						continue;
-					}
-					last = isbn;
-					lastAt = now;
+					const prev = lastSeen.get(isbn);
+					lastSeen.set(isbn, now);
+					if (prev !== undefined && now - prev < REPEAT_MS) continue;
 					if (!stopped) onIsbn(isbn);
 				}
 			} catch (e) {

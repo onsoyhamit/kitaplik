@@ -62,4 +62,23 @@ test.describe('barkod okutucu kamera', () => {
 		await page.getByRole('button', { name: 'Kapat' }).click();
 		await expect(page.getByLabel('ISBN, başlık veya yazar')).toBeFocused();
 	});
+
+	test('tam ekran okutucu modaldır: odak Kapat düğmesinde, Tab sayfaya kaçmaz, Escape kapatır', async ({
+		page
+	}) => {
+		test.setTimeout(60_000);
+		const email = uniqueEmail('barkod-modal');
+		await createVerifiedUser(email, PW);
+		await signInViaEmulator(page, email, PW);
+		await page.getByRole('link', { name: 'Ekle' }).first().click();
+		await page.getByRole('button', { name: 'Barkod okut' }).click();
+		const dialog = page.getByRole('dialog', { name: 'Barkod okut' });
+		await expect(dialog).toHaveAttribute('aria-modal', 'true');
+		await expect(dialog.getByRole('button', { name: 'Kapat' })).toBeFocused();
+		await page.keyboard.press('Tab');
+		await expect(dialog.getByRole('button', { name: 'Kapat' })).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(dialog).toBeHidden();
+		await expect(page.getByLabel('ISBN, başlık veya yazar')).toBeFocused();
+	});
 });

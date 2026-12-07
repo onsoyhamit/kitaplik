@@ -213,3 +213,22 @@ test('hitToInput okunmadı durumunda boş forma çevirir', () => {
 		coverUrlExternal: 'https://covers.openlibrary.org/b/id/1-M.jpg'
 	});
 });
+
+test('hitToInput katalog verisini kural sınırlarına kırpar (bozuk sayfa, 10+ yazar, uzun başlık)', async () => {
+	const { validateBookInput } = await import('#lib/books/validate.ts');
+	const input = hitToInput({
+		title: 'x'.repeat(300),
+		authors: Array.from({ length: 14 }, (_, i) => `Yazar ${i} ${'y'.repeat(150)}`),
+		publisher: 'p'.repeat(250),
+		isbn: '9780306406157',
+		pageCount: 25000,
+		coverUrl: '',
+		source: 'google'
+	});
+	expect(input.title).toHaveLength(200);
+	expect(input.authors).toHaveLength(10);
+	expect(input.authors.every((a) => a.length <= 100)).toBe(true);
+	expect(input.publisher).toHaveLength(200);
+	expect(input.pageCount).toBeNull();
+	expect(validateBookInput(input).ok).toBe(true);
+});

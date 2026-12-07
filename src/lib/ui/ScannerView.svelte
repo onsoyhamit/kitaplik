@@ -21,6 +21,22 @@
 	};
 
 	let video = $state<HTMLVideoElement>();
+	let closeBtn = $state<HTMLButtonElement>();
+
+	// Tam ekran kipinde gerçek bir modal: odak Kapat'ta başlar, sayfada kalmaz, Escape kapatır.
+	$effect(() => {
+		if (!inline) closeBtn?.focus();
+	});
+	function onkey(e: KeyboardEvent) {
+		if (inline || !onclose) return;
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			onclose();
+		} else if (e.key === 'Tab') {
+			e.preventDefault();
+			closeBtn?.focus();
+		}
+	}
 	let error = $state('');
 	let ready = $state(false);
 
@@ -52,7 +68,15 @@
 	});
 </script>
 
-<div class="sc" class:inline role={inline ? undefined : 'dialog'} aria-label="Barkod okut">
+<svelte:window onkeydown={onkey} />
+
+<div
+	class="sc"
+	class:inline
+	role={inline ? undefined : 'dialog'}
+	aria-modal={inline ? undefined : 'true'}
+	aria-label="Barkod okut"
+>
 	<div class="view">
 		<video bind:this={video} muted playsinline></video>
 		{#if !error}
@@ -62,7 +86,9 @@
 	</div>
 	{#if error}<p class="err" role="alert">{error}</p>{/if}
 	{#if onclose}
-		<button type="button" class="close" onclick={onclose}><Icon name="close" /> Kapat</button>
+		<button type="button" class="close" bind:this={closeBtn} onclick={onclose}>
+			<Icon name="close" /> Kapat
+		</button>
 	{/if}
 </div>
 

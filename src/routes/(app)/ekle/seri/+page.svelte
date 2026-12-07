@@ -9,9 +9,10 @@
 	import { library } from '#lib/books/store.svelte.ts';
 	import { isValidIsbn, toIsbn13 } from '#lib/catalog/isbn.ts';
 	import { hitToInput, lookupIsbn } from '#lib/catalog/lookup.ts';
+	import { validateBookInput } from '#lib/books/validate.ts';
 	import { onMount } from 'svelte';
 
-	type RowState = 'looking' | 'added' | 'exists' | 'missing' | 'offline' | 'undone';
+	type RowState = 'looking' | 'added' | 'exists' | 'missing' | 'offline' | 'undone' | 'failed';
 	interface Row {
 		key: number;
 		isbn: string;
@@ -27,7 +28,8 @@
 		exists: 'Zaten kitaplığında',
 		missing: 'Katalogda yok',
 		offline: 'Bağlantı yok',
-		undone: 'Geri alındı'
+		undone: 'Geri alındı',
+		failed: 'Kaydedilemedi'
 	};
 
 	let rows = $state<Row[]>([]);
@@ -72,11 +74,20 @@
 				update(key, { state: 'missing' });
 				return;
 			}
+			const checked = validateBookInput(hitToInput(hit));
+			if (!checked.ok) {
+				// Katalog verisi kaydedilemeyecek durumda: elle eklemeye bırakılır.
+				update(key, { state: 'missing', title: hit.title });
+				return;
+			}
 			const w = await import('#lib/books/write.ts');
 			const id = w.newBookId(uid);
 			// Sunucu onayı beklenmez: çevrimdışı olsa da kayıt kuyruğa girer.
-			w.createBook(uid, id, hitToInput(hit)).catch((e) => {
+			w.createBook(uid, id, checked.data).catch((e) => {
 				console.warn('Kitap kaydedilemedi.', e);
+				// Sunucu reddettiyse satır "Eklendi" kalmasın; yeniden okutulunca tekrar denenir.
+				update(key, { state: 'failed' });
+				seen.delete(isbn);
 				showToast({ message: `${hit.title} kaydedilemedi. Bağlantını kontrol et.` });
 			});
 			update(key, { state: 'added', title: hit.title, authors: hit.authors.join(', '), bookId: id });
@@ -148,7 +159,7 @@
 				</button>
 			{:else if r.state === 'exists'}
 				<a class="act" href={resolve('/(app)/kitap/[id]', { id: r.bookId })}>Kitaba git</a>
-			{:else if r.state === 'missing' || r.state === 'offline'}
+			{:else if r.state === 'missing' || r.state === 'offline' || r.state === 'failed'}
 				<a class="act" href="{resolve('/(app)/ekle')}?isbn={r.isbn}">Elle ekle</a>
 			{/if}
 		</li>
