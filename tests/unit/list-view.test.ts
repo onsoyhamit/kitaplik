@@ -8,8 +8,14 @@ const mem = () => {
 
 test('yazılan görünüm geri okunur', () => {
 	const s = mem();
-	writeListView(s, { query: 'kurk', status: 'reading', shelfId: 'r1', sort: 'title' });
-	expect(readListView(s)).toEqual({ query: 'kurk', status: 'reading', shelfId: 'r1', sort: 'title' });
+	writeListView(s, { query: 'kurk', status: 'reading', shelfId: 'r1', sort: 'title', dir: -1 });
+	expect(readListView(s)).toEqual({
+		query: 'kurk',
+		status: 'reading',
+		shelfId: 'r1',
+		sort: 'title',
+		dir: -1
+	});
 });
 
 test('bozuk ya da yabancı değerler varsayılana döner', () => {

@@ -59,7 +59,8 @@ service cloud.firestore {
     function validBook(d) {
       return d.keys().hasOnly(['title', 'authors', 'publisher', 'isbn', 'pageCount', 'currentPage',
           'status', 'startedAt', 'finishedAt', 'shelfIds', 'link1000kitap', 'coverPath',
-          'coverThumbUrl', 'coverFullUrl', 'coverUrlExternal', 'createdAt', 'updatedAt', 'deletedAt'])
+          'coverThumbUrl', 'coverFullUrl', 'coverUrlExternal', 'createdAt', 'updatedAt', 'deletedAt',
+          'addedAt'])
         && d.keys().hasAll(['title', 'authors', 'status', 'shelfIds', 'createdAt', 'updatedAt', 'deletedAt'])
         && d.title is string && d.title.size() >= 1 && d.title.size() <= 200
         && d.authors is list && d.authors.size() <= 10
@@ -69,7 +70,7 @@ service cloud.firestore {
         && optStr(d, 'coverPath', 300) && optStr(d, 'coverThumbUrl', 1000)
         && optStr(d, 'coverFullUrl', 1000) && optStr(d, 'coverUrlExternal', 1000)
         && optPages(d, 'pageCount') && optPages(d, 'currentPage')
-        && optDate(d, 'startedAt') && optDate(d, 'finishedAt') && optDate(d, 'deletedAt')
+        && optDate(d, 'startedAt') && optDate(d, 'finishedAt') && optDate(d, 'deletedAt') && optDate(d, 'addedAt')
         && d.createdAt is timestamp
         && d.updatedAt == request.time;
     }
@@ -101,12 +102,13 @@ service cloud.firestore {
 
     // Ödünç (src/lib/loans/logic.ts Loan, id hariç).
     function validLoan(d) {
-      return d.keys().hasOnly(['bookId', 'personId', 'lentAt', 'dueAt', 'returnedAt', 'note', 'createdAt', 'updatedAt'])
+      return d.keys().hasOnly(['bookId', 'personId', 'lentAt', 'dueAt', 'returnedAt', 'note', 'direction', 'createdAt', 'updatedAt'])
         && d.keys().hasAll(['bookId', 'personId', 'lentAt', 'createdAt', 'updatedAt'])
         && okId(d, 'bookId') && okId(d, 'personId')
         && d.lentAt is timestamp
         && optDate(d, 'dueAt') && optDate(d, 'returnedAt')
         && optStr(d, 'note', 500)
+        && d.get('direction', 'out') in ['out', 'in']
         && d.createdAt is timestamp
         && d.updatedAt == request.time;
     }

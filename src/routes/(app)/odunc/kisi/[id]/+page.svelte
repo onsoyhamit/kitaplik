@@ -14,7 +14,8 @@
 	const person = $derived(loans.people.find((p) => p.id === id));
 	const titles = $derived(new Map(library.books.map((b) => [b.id, b.title])));
 	const all = $derived(loansOfPerson(loans.list, id));
-	const holding = $derived(all.filter((l) => !l.returnedAt));
+	const holding = $derived(all.filter((l) => !l.returnedAt && l.direction === 'out'));
+	const mine = $derived(all.filter((l) => !l.returnedAt && l.direction === 'in'));
 	const past = $derived(all.filter((l) => l.returnedAt));
 </script>
 
@@ -38,6 +39,16 @@
 			<p class="muted">Şu an elinde kitabın yok.</p>
 		{/if}
 	</section>
+	{#if mine.length}
+		<section aria-labelledby="mine-h">
+			<h2 id="mine-h">Ondan aldıkların</h2>
+			<ul aria-label="Ondan aldıkların">
+				{#each mine as l (l.id)}
+					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} {uid} {now} />
+				{/each}
+			</ul>
+		</section>
+	{/if}
 	{#if past.length}
 		<section aria-labelledby="past-h">
 			<h2 id="past-h">Geçmiş</h2>

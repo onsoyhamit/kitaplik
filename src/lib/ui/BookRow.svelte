@@ -5,7 +5,7 @@
 	import Cover from './Cover.svelte';
 	import StatusDot from './StatusDot.svelte';
 
-	let { book, i = 0, lentTo }: { book: Book; i?: number; lentTo?: string } = $props();
+	let { book, i = 0, loanNote }: { book: Book; i?: number; loanNote?: string } = $props();
 	const href = $derived(resolve('/(app)/kitap/[id]', { id: book.id }));
 </script>
 
@@ -21,7 +21,7 @@
 			<p class="s">
 				<StatusDot status={book.status} />{#if book.status === 'reading' && book.currentPage}&nbsp;· s. {book.currentPage}{/if}
 			</p>
-			{#if lentTo}<p class="ln">Ödünçte · {lentTo}</p>{/if}
+			{#if loanNote}<p class="ln">{loanNote}</p>{/if}
 		</div>
 	</a>
 </li>

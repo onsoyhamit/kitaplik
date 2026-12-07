@@ -34,7 +34,8 @@ const book: Book = {
 	coverUrlExternal: '',
 	createdAt: new Date('2026-10-01T10:00:00Z'),
 	updatedAt: null,
-	deletedAt: null
+	deletedAt: null,
+	addedAt: null
 };
 
 test('kaydedilen kopya tarihleriyle geri okunur; başka kullanıcıya görünmez', () => {

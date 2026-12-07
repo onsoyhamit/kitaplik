@@ -21,6 +21,7 @@ const loan = (p: Partial<Loan> = {}): Loan => ({
 	dueAt: null,
 	returnedAt: null,
 	note: '',
+	direction: 'out',
 	createdAt: null,
 	updatedAt: null,
 	...p

@@ -54,11 +54,11 @@
 
 {#if initial}
 	<h1>Kitabı düzenle</h1>
-	<BookForm {initial} shelves={shelves.list} onsubmit={save} />
+	<BookForm {initial} added={book?.createdAt} shelves={shelves.list} onsubmit={save} />
 {:else if library.loaded}
 	<section class="nf">
 		<h1>Bu kitap bulunamadı</h1>
-		<a href={resolve('/(app)')}>Kitaplara dön</a>
+		<a href={resolve('/(app)/kutuphane')}>Kitaplara dön</a>
 	</section>
 {/if}
 

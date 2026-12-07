@@ -7,10 +7,7 @@
 </script>
 
 <header class="mast">
-	<div class="hmast">
-		<p class="eb" aria-label={title} use:typewriter={title}></p>
-		<h1 class="ttl">Kitaplığım</h1>
-	</div>
+	<h1 class="ttl" aria-label={title}><span aria-hidden="true" use:typewriter={title}></span></h1>
 	<p class="tot">Toplam <b use:countUp={count}>{count}</b> kitap</p>
 </header>
 
@@ -19,24 +16,12 @@
 		text-align: center;
 		margin: 10px 0 16px;
 	}
-	.hmast {
-		display: flex;
-		align-items: baseline;
-		justify-content: center;
-		gap: 8px;
-		flex-wrap: wrap;
-	}
-	.eb {
-		margin: 0;
-		font-size: var(--fs-14);
-		font-style: italic;
-		color: var(--muted);
-		min-height: 1.3em;
-	}
 	.ttl {
 		font-size: var(--fs-28);
-		line-height: 1.12;
+		line-height: 1.2;
+		min-height: 1.2em;
 		color: var(--accent);
+		overflow-wrap: anywhere;
 	}
 	.tot {
 		margin: 4px 0 0;
@@ -48,13 +33,5 @@
 		color: var(--text);
 		font-style: normal;
 		font-variant-numeric: tabular-nums;
-	}
-	@media (min-width: 1024px) {
-		.mast {
-			text-align: left;
-		}
-		.hmast {
-			justify-content: flex-start;
-		}
 	}
 </style>

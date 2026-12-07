@@ -42,6 +42,7 @@ const input = (p: Partial<BookInput> = {}): BookInput => ({
 	shelfIds: [],
 	link1000kitap: '',
 	coverUrlExternal: '',
+	addedAt: null,
 	...p
 });
 

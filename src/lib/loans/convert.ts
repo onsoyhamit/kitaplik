@@ -12,6 +12,7 @@ export function toLoan(id: string, d: Record<string, unknown>): Loan {
 		dueAt: date(d.dueAt),
 		returnedAt: date(d.returnedAt),
 		note: str(d.note),
+		direction: d.direction === 'in' ? 'in' : 'out',
 		createdAt,
 		updatedAt: date(d.updatedAt)
 	};

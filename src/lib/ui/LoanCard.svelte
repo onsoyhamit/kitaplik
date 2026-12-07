@@ -30,27 +30,35 @@
 	<h2 id="loan-h" class="lbl">Ödünç</h2>
 	{#if active}
 		{@const days = daysSince(active.lentAt, now)}
+		{@const borrowed = active.direction === 'in'}
 		<p class="who">
-			Ödünçte: {names.get(active.personId) ?? '…'}
-			<span class="muted">· {days === 0 ? 'bugün verildi' : `${days} gündür`}</span>
+			{borrowed ? 'Ödünç aldın' : 'Ödünçte'}: {names.get(active.personId) ?? '…'}
+			<span class="muted">
+				· {days === 0 ? (borrowed ? 'bugün aldın' : 'bugün verildi') : `${days} gündür`}
+			</span>
 			{#if isOverdue(active, now)}<span class="late">Gecikti</span>{/if}
 		</p>
 		{#if active.dueAt}<p class="muted">İade: {formatDay(active.dueAt, new Date(0))}</p>{/if}
 		{#if active.note}<p class="muted">{active.note}</p>{/if}
-		<button type="button" class="back" onclick={giveBack}>Geri geldi</button>
+		<button type="button" class="back" onclick={giveBack}>{borrowed ? 'Geri verdim' : 'Geri geldi'}</button>
 	{:else}
-		<a class="add" href={resolve('/(app)/kitap/[id]/odunc', { id: bookId })}>
-			<Icon name="user" size={18} />Ödünç ver
-		</a>
+		<div class="adds">
+			<a class="add" href={resolve('/(app)/kitap/[id]/odunc', { id: bookId })}>
+				<Icon name="user" size={18} />Ödünç ver
+			</a>
+			<a class="add" href="{resolve('/(app)/kitap/[id]/odunc', { id: bookId })}?tur=al">
+				<Icon name="swap" size={18} />Ödünç al
+			</a>
+		</div>
 	{/if}
 	{#if past.length}
 		<ul class="hist" aria-label="Ödünç geçmişi">
 			{#each past as l (l.id)}
 				<li>
-					{names.get(l.personId) ?? 'Bilinmeyen kişi'} · {formatDay(l.lentAt, now)} – {formatDay(
-						l.returnedAt!,
+					{names.get(l.personId) ?? 'Bilinmeyen kişi'}{l.direction === 'in' ? ' (aldın)' : ''} · {formatDay(
+						l.lentAt,
 						now
-					)}
+					)} – {formatDay(l.returnedAt!, now)}
 				</li>
 			{/each}
 		</ul>
@@ -109,6 +117,11 @@
 	}
 	.add {
 		color: var(--accent);
+	}
+	.adds {
+		display: flex;
+		justify-content: center;
+		gap: 24px;
 	}
 	.hist {
 		list-style: none;

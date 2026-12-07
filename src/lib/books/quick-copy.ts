@@ -4,7 +4,7 @@
 import type { Book } from './model.ts';
 
 const PREFIX = 'kitapligim.books.';
-const DATES = ['startedAt', 'finishedAt', 'createdAt', 'updatedAt', 'deletedAt'] as const;
+const DATES = ['startedAt', 'finishedAt', 'createdAt', 'updatedAt', 'deletedAt', 'addedAt'] as const;
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
 

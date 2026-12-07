@@ -183,6 +183,7 @@ export function hitToInput(hit: CatalogHit): BookInput {
 		finishedAt: null,
 		shelfIds: [],
 		link1000kitap: '',
-		coverUrlExternal: hit.coverUrl
+		coverUrlExternal: hit.coverUrl,
+		addedAt: null
 	};
 }

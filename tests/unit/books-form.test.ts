@@ -22,7 +22,8 @@ const base: BookInput = {
 	finishedAt: null,
 	shelfIds: ['r1'],
 	link1000kitap: '',
-	coverUrlExternal: ''
+	coverUrlExternal: '',
+	addedAt: null
 };
 
 test('tarih alanı yerel gün olarak dönüşür', () => {
@@ -67,6 +68,7 @@ const fields = (p: Partial<FormFields> = {}): FormFields => ({
 	finishedAt: '',
 	shelfIds: ['r1'],
 	link: '',
+	addedAt: '',
 	...p
 });
 

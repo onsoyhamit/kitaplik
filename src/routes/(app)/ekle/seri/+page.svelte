@@ -124,7 +124,7 @@
 
 <div class="top">
 	<h1>Arka arkaya okut</h1>
-	<a class="done" href={resolve('/(app)')}>Bitti</a>
+	<a class="done" href={resolve('/(app)/kutuphane')}>Bitti</a>
 </div>
 <p class="muted">Barkodları sırayla kameraya tut; bulunan kitaplar hemen eklenir.</p>
 

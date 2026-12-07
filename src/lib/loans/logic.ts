@@ -15,6 +15,8 @@ export interface Loan {
 	dueAt: Date | null;
 	returnedAt: Date | null;
 	note: string;
+	/** 'out': kitabımı verdim · 'in': başkasından aldım. Eski kayıtlarda yoktur ('out'). */
+	direction: 'out' | 'in';
 	createdAt: Date | null;
 	updatedAt: Date | null;
 }
@@ -66,9 +68,9 @@ export function loansOfBook(loans: Loan[], bookId: string): Loan[] {
 	return loans.filter((l) => l.bookId === bookId).sort(newestFirst);
 }
 
-export function personNameError(name: string): string | null {
+export function personNameError(name: string, direction: Loan['direction'] = 'out'): string | null {
 	const t = name.trim();
-	if (!t) return 'Kime verdiğini yaz.';
+	if (!t) return direction === 'in' ? 'Kimden aldığını yaz.' : 'Kime verdiğini yaz.';
 	if (t.length > LOAN_LIMITS.name) return 'Ad en fazla 60 karakter olabilir.';
 	return null;
 }

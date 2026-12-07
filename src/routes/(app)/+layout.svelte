@@ -20,6 +20,8 @@
 	$effect(() => {
 		const routes = [
 			'/(app)',
+			'/(app)/kutuphane',
+			'/(app)/istatistik',
 			'/(app)/kitap/[id]',
 			'/(app)/kitap/[id]/not',
 			'/(app)/kitap/[id]/odunc',
@@ -35,13 +37,13 @@
 		const id = window.setTimeout(run, 800);
 		return () => window.clearTimeout(id);
 	});
-	const home = $derived(page.route.id === '/(app)');
-	const split = $derived(wide && (home || (page.route.id ?? '').startsWith('/(app)/kitap/[id]')));
+	const list = $derived(page.route.id === '/(app)/kutuphane');
+	const split = $derived(wide && (list || (page.route.id ?? '').startsWith('/(app)/kitap/[id]')));
 	// Yan yana görünümde gezinince odak ayrıntıya geçer; yoksa sayfa başına döner ve klavyeyle ayrıntıya varmak
 	// için bütün liste Tab'la geçilir.
 	let detail = $state<HTMLElement>();
 	afterNavigate((nav) => {
-		if (split && !home && nav.type !== 'enter') detail?.focus({ preventScroll: true });
+		if (split && !list && nav.type !== 'enter') detail?.focus({ preventScroll: true });
 	});
 </script>
 
@@ -52,7 +54,7 @@
 				<BookList />
 			</aside>
 			<section class="detail" bind:this={detail} tabindex="-1" aria-label="Kitap ayrıntısı">
-				{#if home}
+				{#if list}
 					<div class="pick">
 						<p>Bir kitap seç</p>
 						<p class="muted">Ayrıntısı burada açılır.</p>

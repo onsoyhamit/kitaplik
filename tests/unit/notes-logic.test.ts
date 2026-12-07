@@ -32,6 +32,7 @@ const book = (p: Partial<Book>): Book => ({
 	coverThumbUrl: '',
 	coverFullUrl: '',
 	coverUrlExternal: '',
+	addedAt: null,
 	createdAt: null,
 	updatedAt: null,
 	deletedAt: null,

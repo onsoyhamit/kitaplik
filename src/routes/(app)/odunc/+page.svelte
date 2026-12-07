@@ -18,6 +18,8 @@
 					Number(isOverdue(b, now)) - Number(isOverdue(a, now)) || a.lentAt.getTime() - b.lentAt.getTime()
 			)
 	);
+	const lentOut = $derived(active.filter((l) => l.direction === 'out'));
+	const borrowed = $derived(active.filter((l) => l.direction === 'in'));
 	const history = $derived(
 		loans.list
 			.filter((l) => l.returnedAt)
@@ -26,7 +28,11 @@
 	);
 	const people = $derived(
 		loans.people
-			.map((p) => ({ ...p, holding: active.filter((l) => l.personId === p.id).length }))
+			.map((p) => ({
+				...p,
+				holding: lentOut.filter((l) => l.personId === p.id).length,
+				mine: borrowed.filter((l) => l.personId === p.id).length
+			}))
 			.sort((a, b) => b.holding - a.holding || a.name.localeCompare(b.name, 'tr'))
 	);
 </script>
@@ -36,13 +42,15 @@
 <h1>Ödünç</h1>
 
 {#if loans.loaded && loans.list.length === 0}
-	<p class="none">Henüz kimseye kitap vermedin. Bir kitabın sayfasından "Ödünç ver" ile başlayabilirsin.</p>
+	<p class="none">
+		Henüz ödünç kaydın yok. Bir kitabın sayfasından "Ödünç ver" ya da "Ödünç al" ile başlayabilirsin.
+	</p>
 {:else}
 	<section aria-labelledby="act-h">
 		<h2 id="act-h">Ödünçteki kitaplar</h2>
-		{#if active.length}
+		{#if lentOut.length}
 			<ul aria-label="Ödünçteki kitaplar">
-				{#each active as l (l.id)}
+				{#each lentOut as l (l.id)}
 					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} person={names.get(l.personId)} {uid} {now} />
 				{/each}
 			</ul>
@@ -50,6 +58,17 @@
 			<p class="muted">Şu an ödünçte kitap yok.</p>
 		{/if}
 	</section>
+
+	{#if borrowed.length}
+		<section aria-labelledby="bor-h">
+			<h2 id="bor-h">Ödünç aldıkların</h2>
+			<ul aria-label="Ödünç aldıkların">
+				{#each borrowed as l (l.id)}
+					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} person={names.get(l.personId)} {uid} {now} />
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	{#if people.length}
 		<section aria-labelledby="ppl-h">
@@ -59,7 +78,13 @@
 					<li>
 						<a href={resolve('/(app)/odunc/kisi/[id]', { id: p.id })}>
 							<span>{p.name}</span>
-							<span class="muted">{p.holding ? `${p.holding} kitap elinde` : 'Elinde kitap yok'}</span>
+							<span class="muted">
+								{p.holding
+									? `${p.holding} kitap elinde`
+									: p.mine
+										? `${p.mine} kitabı sende`
+										: 'Elinde kitap yok'}
+							</span>
 						</a>
 					</li>
 				{/each}

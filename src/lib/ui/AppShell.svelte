@@ -1,18 +1,31 @@
 <script lang="ts" module>
 	import { resolve } from '$app/paths';
 	import type { IconName } from './Icon.svelte';
-	export const TABS: { path: string; href: string; label: string; icon: IconName; add?: boolean }[] = [
-		{ path: '/', href: resolve('/(app)'), label: 'Kitaplar', icon: 'books' },
-		{ path: '/odunc', href: resolve('/(app)/odunc'), label: 'Ödünç', icon: 'swap' },
-		{ path: '/ekle', href: resolve('/(app)/ekle'), label: 'Ekle', icon: 'plus', add: true },
-		{ path: '/notlar', href: resolve('/(app)/notlar'), label: 'Notlar', icon: 'note' },
+	type Item = { path: string; href: string; label: string; icon: IconName };
+	/** 1.x'teki üç sekme. */
+	export const TABS: Item[] = [
+		{ path: '/', href: resolve('/(app)'), label: 'Vitrin', icon: 'grid' },
+		{ path: '/kutuphane', href: resolve('/(app)/kutuphane'), label: "Kütüphane'm", icon: 'books' },
 		{ path: '/profil', href: resolve('/(app)/profil'), label: 'Profil', icon: 'user' }
+	];
+	/** Masaüstü yan menüsünde yer var: telefonda Profil'den açılan sayfalar da görünür. */
+	const SIDE: Item[] = [
+		TABS[0],
+		TABS[1],
+		{ path: '/odunc', href: resolve('/(app)/odunc'), label: 'Ödünç', icon: 'swap' },
+		{ path: '/notlar', href: resolve('/(app)/notlar'), label: 'Notlar', icon: 'note' },
+		{ path: '/raflar', href: resolve('/(app)/raflar'), label: 'Raflar', icon: 'shelf' },
+		TABS[2]
 	];
 </script>
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { swipeTarget, TAB_PATHS } from './swipe.ts';
+	import { lastTab } from './last-tab.svelte.ts';
+	import { reducedMotion } from './motion.ts';
 	import Icon from './Icon.svelte';
 	import Toast from './Toast.svelte';
 
@@ -20,34 +33,79 @@
 
 	const active = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
+
+	const tabIndex = $derived((TAB_PATHS as readonly string[]).indexOf(page.url.pathname));
+	let main = $state<HTMLElement>();
+	/** Sekmeden sekmeye geçişte sayfa gidilen yönden kayarak gelir. */
+	afterNavigate((nav) => {
+		const paths = TAB_PATHS as readonly string[];
+		const to = paths.indexOf(nav.to?.url.pathname ?? '');
+		const from = paths.indexOf(nav.from?.url.pathname ?? '');
+		if (to === 0 || to === 1) lastTab.path = to === 0 ? '/' : '/kutuphane';
+		if (to < 0 || from < 0 || to === from || reducedMotion()) return;
+		main?.animate?.(
+			[
+				{ transform: `translateX(${to > from ? 40 : -40}px)`, opacity: 0.2 },
+				{ transform: 'none', opacity: 1 }
+			],
+			{ duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+		);
+	});
+
+	let start: { x: number; y: number } | null = null;
+	function touchStart(e: TouchEvent) {
+		const el = e.target as HTMLElement;
+		// Yana kayan alanlar (raf sırtları, süzgeçler) ve yazı alanları kendi hareketini kullanır.
+		start =
+			e.touches.length === 1 && !el.closest('input, textarea, select, dialog, [data-noswipe]')
+				? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+				: null;
+	}
+	function touchEnd(e: TouchEvent) {
+		if (!start) return;
+		const t = e.changedTouches[0];
+		const to = swipeTarget(page.url.pathname, t.clientX - start.x, t.clientY - start.y);
+		start = null;
+		if (to)
+			void goto(resolve(to === '/' ? '/(app)' : to === '/kutuphane' ? '/(app)/kutuphane' : '/(app)/profil'));
+	}
 </script>
 
 <div class="shell">
 	<nav class="side" aria-label="Ana menü">
 		<p class="brand">Kitaplığım</p>
-		{#each TABS as t (t.path)}
-			{#if !t.add}
-				<a class="nav" href={t.href} aria-current={active(t.path) ? 'page' : undefined}>
-					<Icon name={t.icon} />{t.label}
-				</a>
-			{/if}
+		{#each SIDE as t (t.path)}
+			<a class="nav" href={t.href} aria-current={active(t.path) ? 'page' : undefined}>
+				<Icon name={t.icon} />{t.label}
+			</a>
 		{/each}
-		<a class="nav" href={resolve('/(app)/raflar')} aria-current={active('/raflar') ? 'page' : undefined}>
-			<Icon name="shelf" />Raflar
-		</a>
 		<a class="addb" href={resolve('/(app)/ekle')} aria-current={active('/ekle') ? 'page' : undefined}>
 			<Icon name="plus" /> Kitap ekle
 		</a>
 	</nav>
 
-	<main class="content" class:wide>{@render children()}</main>
+	<main
+		class="content"
+		class:wide
+		bind:this={main}
+		ontouchstart={touchStart}
+		ontouchend={touchEnd}
+		ontouchcancel={() => (start = null)}
+	>
+		{@render children()}
+	</main>
+	{#if tabIndex === 0 || tabIndex === 1}
+		<a class="fab" href={resolve('/(app)/ekle')} aria-label="Kitap ekle"><Icon name="plus" size={26} /></a>
+	{/if}
 	<Toast />
 
 	<nav class="tabs" aria-label="Sekmeler">
+		<span class="ind" class:none={tabIndex < 0} style:transform="translateX({Math.max(tabIndex, 0) * 100}%)"
+		></span>
 		{#each TABS as t (t.path)}
-			<a class="tab" class:add={t.add} href={t.href} aria-current={active(t.path) ? 'page' : undefined}>
+			<a class="tab" href={t.href} aria-current={active(t.path) ? 'page' : undefined}>
 				<span class="ic"><Icon name={t.icon} /></span>
-				<span class="lb">{t.label}</span>
+				<span>{t.label}</span>
 			</a>
 		{/each}
 	</nav>
@@ -67,7 +125,7 @@
 		inset: auto 0 0 0;
 		z-index: 10;
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(3, 1fr);
 		align-items: center;
 		height: calc(72px + env(safe-area-inset-bottom));
 		padding-bottom: calc(6px + env(safe-area-inset-bottom));
@@ -89,21 +147,41 @@
 	.tab[aria-current='page'] {
 		color: var(--accent);
 	}
-	.tab.add .ic {
-		width: 48px;
-		height: 48px;
+	.ind {
+		position: absolute;
+		top: -1px;
+		left: 0;
+		width: calc(100% / 3);
+		height: 2px;
+		background: var(--accent);
+		transition: transform 0.45s var(--e);
+	}
+	.ind.none {
+		opacity: 0;
+	}
+	.tab .ic {
+		transition: transform 0.3s var(--e);
+	}
+	.tab[aria-current='page'] .ic {
+		transform: translateY(-2px);
+	}
+	.fab {
+		position: fixed;
+		right: max(20px, calc(50% - 300px));
+		bottom: calc(88px + env(safe-area-inset-bottom));
+		z-index: 9;
+		width: 52px;
+		height: 52px;
+		display: grid;
+		place-content: center;
 		border-radius: var(--r-lg);
 		background: var(--accent);
 		color: var(--on-accent);
-		display: grid;
-		place-content: center;
+		box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
+		transition: transform 0.2s var(--e);
 	}
-	.tab.add .lb {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
+	.fab:active {
+		transform: scale(0.94);
 	}
 
 	@media (min-width: 1024px) {
@@ -112,7 +190,8 @@
 			grid-template-columns: 232px 1fr;
 			min-height: 100dvh;
 		}
-		.tabs {
+		.tabs,
+		.fab {
 			display: none;
 		}
 		.side {

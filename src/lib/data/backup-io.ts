@@ -88,6 +88,7 @@ export async function restoreBackup(uid: string, data: BackupData): Promise<numb
 				coverThumbUrl: b.coverThumbUrl,
 				coverFullUrl: b.coverFullUrl,
 				coverUrlExternal: b.coverUrlExternal,
+				addedAt: b.addedAt,
 				deletedAt: b.deletedAt
 			},
 			b.createdAt
@@ -110,7 +111,8 @@ export async function restoreBackup(uid: string, data: BackupData): Promise<numb
 				lentAt: l.lentAt,
 				dueAt: l.dueAt,
 				returnedAt: l.returnedAt,
-				note: l.note
+				note: l.note,
+				direction: l.direction
 			},
 			l.createdAt
 		);

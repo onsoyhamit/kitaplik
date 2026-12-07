@@ -12,7 +12,10 @@
 	import { bookById, library } from '#lib/books/store.svelte.ts';
 	import { currentPageError } from '#lib/books/validate.ts';
 	import { formatDay } from '#lib/books/dates.ts';
-	import { coverUploads } from '#lib/books/cover-uploads.svelte.ts';
+	import { coverUploads, startCoverUpload } from '#lib/books/cover-uploads.svelte.ts';
+	import { addedDate, STATUS_LABEL } from '#lib/books/model.ts';
+	import { is1000kitap, search1000Url } from '#lib/catalog/link1000.ts';
+	import { lastTab } from '#lib/ui/last-tab.svelte.ts';
 	import { shelves } from '#lib/books/shelves.svelte.ts';
 	import type { BookStatus } from '#lib/books/model.ts';
 
@@ -62,13 +65,76 @@
 			.catch(failed);
 	}
 
+	const backRoute = $derived(lastTab.path === '/' ? ('/(app)' as const) : ('/(app)/kutuphane' as const));
+	const hasCover = $derived(!!(book && (book.coverThumbUrl || book.coverPath || book.coverUrlExternal)));
+
+	async function pasteLink() {
+		if (!book) return;
+		const bid = book.id;
+		let text = '';
+		try {
+			text = (await navigator.clipboard.readText()).trim();
+		} catch {
+			showToast({ message: 'Panoya erişim izni gerekli.' });
+			return;
+		}
+		if (!is1000kitap(text)) {
+			showToast({ message: 'Panoda 1000kitap adresi yok.' });
+			return;
+		}
+		writes()
+			.then((w) => w.updateBook(uid, bid, { link1000kitap: text }))
+			.catch(failed);
+		showToast({ message: 'Bağlantı kaydedildi.' });
+	}
+
+	let searchingCover = $state(false);
+	async function findCover() {
+		if (!book) return;
+		const b = book;
+		searchingCover = true;
+		try {
+			const [{ lookupIsbn, searchCatalog }, { matchHit }] = await Promise.all([
+				import('#lib/catalog/lookup.ts'),
+				import('#lib/catalog/fill.ts')
+			]);
+			let url = b.isbn ? ((await lookupIsbn(b.isbn))?.coverUrl ?? '') : '';
+			if (!url) {
+				const hits = await searchCatalog([b.title, b.authors[0]].filter(Boolean).join(' '));
+				url =
+					matchHit(
+						b,
+						hits.filter((h) => h.coverUrl)
+					)?.coverUrl ?? '';
+			}
+			if (url) {
+				writes()
+					.then((w) => w.updateBook(uid, b.id, { coverUrlExternal: url }))
+					.catch(failed);
+				showToast({ message: 'Kapak bulundu.' });
+			} else showToast({ message: 'Bu kitap için kapak bulunamadı.' });
+		} catch (e) {
+			console.warn('Kapak aranamadı.', e);
+			showToast({ message: 'Kataloğa ulaşılamadı. Bağlantını kontrol et.' });
+		} finally {
+			searchingCover = false;
+		}
+	}
+
+	function pickCover(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (file && book) startCoverUpload(uid, book.id, file);
+		input.value = '';
+	}
+
 	async function toTrash() {
 		if (!book) return;
 		const bid = book.id;
 		writes()
 			.then((w) => w.trashBook(uid, bid))
 			.catch(failed);
-		await goto(resolve('/(app)'));
+		await goto(resolve(backRoute));
 		showToast({
 			message: 'Kitap çöpe atıldı',
 			action: {
@@ -84,33 +150,33 @@
 
 <svelte:head><title>{book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
 
-<div class="dh">
-	<a class="ib" href={resolve('/(app)')} aria-label="Geri"><Icon name="back" /></a>
-	{#if book}
-		<a class="ib" href={resolve('/(app)/kitap/[id]/duzenle', { id: book.id })} aria-label="Düzenle">
-			<Icon name="edit" />
-		</a>
-	{/if}
-</div>
-
 {#if book}
 	<article class="det">
-		<div class="hero">
-			<span class="cvw">
-				<Cover {book} size="full" />
-				{#if coverUploads.ids.includes(book.id)}<span class="up" role="status">Kapak yükleniyor…</span>{/if}
-			</span>
-			<div>
-				<h1>{book.title}</h1>
-				{#if book.authors.length}<p class="muted">{book.authors.join(', ')}</p>{/if}
-				<p class="meta">
-					{[book.publisher, book.pageCount ? `${book.pageCount} s.` : ''].filter(Boolean).join(' · ')}
-					{#if book.isbn}<br />ISBN {book.isbn}{/if}
-				</p>
+		<!-- 1.x yerleşimi: solda geri, ortada durum renginde çerçeveli kapak, sağda düzenle ve durum düğmeleri. -->
+		<div class="bub {book.status}">
+			<a class="ib" href={resolve(backRoute)} aria-label="Geri"><Icon name="back" /></a>
+			<div class="bwrap">
+				<span class="cvw">
+					<span class="cframe"><Cover {book} size="full" /></span>
+					{#if coverUploads.ids.includes(book.id)}<span class="up" role="status">Kapak yükleniyor…</span>{/if}
+				</span>
+				<span class="stl">{STATUS_LABEL[book.status]}</span>
+			</div>
+			<div class="toolcol">
+				<a class="ib" href={resolve('/(app)/kitap/[id]/duzenle', { id: book.id })} aria-label="Düzenle">
+					<Icon name="edit" />
+				</a>
+				<StatusPicker value={book.status} onchange={changeStatus} vertical />
 			</div>
 		</div>
 
-		<StatusPicker value={book.status} onchange={changeStatus} />
+		<h1>{book.title}</h1>
+		{#if book.authors.length}<p class="muted">{book.authors.join(', ')}</p>{/if}
+		<p class="meta">
+			{[book.publisher, book.pageCount ? `${book.pageCount} s.` : ''].filter(Boolean).join(' · ')}
+			{#if book.isbn}<br />ISBN {book.isbn}{/if}
+			{#if addedDate(book)}<br />Eklenme: {formatDay(addedDate(book)!, new Date(0))}{/if}
+		</p>
 
 		{#if book.status === 'reading'}
 			<div class="field">
@@ -145,21 +211,45 @@
 			</ul>
 		{/if}
 
-		{#if book.link1000kitap}
-			<p>
-				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- dış site -->
-				<a class="ext" href={book.link1000kitap} target="_blank" rel="noopener noreferrer">
-					1000Kitap'ta aç <Icon name="external" size={16} />
-				</a>
-			</p>
-		{/if}
-
 		<LoanCard bookId={book.id} {uid} />
 		<NotesCard bookId={book.id} />
 
-		<button type="button" class="danger" onclick={toTrash}><Icon name="trash" size={20} />Çöpe at</button>
+		{#if !book.link1000kitap}
+			<div class="hint">
+				<p>1000kitap sayfasında doğru kitabı açıp adresini kopyaladıysan bağlantıyı kaydedebilirsin.</p>
+				<button type="button" class="act" onclick={pasteLink}>Panodan ekle</button>
+			</div>
+		{/if}
+
+		<section class="ops" aria-labelledby="ops-h">
+			<h2 id="ops-h">Kitap işlemleri</h2>
+			<div class="row2">
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- dış site -->
+				<a
+					class="act"
+					href={book.link1000kitap || search1000Url(book)}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{book.link1000kitap ? "1000Kitap'ta aç" : "1000Kitap'ta ara"}
+					<Icon name="external" size={16} />
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				{#if !hasCover}
+					<button type="button" class="act" onclick={findCover} disabled={searchingCover}>
+						{searchingCover ? 'Aranıyor…' : 'Kapak ara'}
+					</button>
+				{/if}
+				<label class="act">
+					{hasCover ? 'Kapağı değiştir' : 'Kapak yükle'}
+					<input type="file" accept="image/*" class="sr-only" onchange={pickCover} />
+				</label>
+			</div>
+			<button type="button" class="danger" onclick={toTrash}><Icon name="trash" size={20} />Çöpe at</button>
+		</section>
 	</article>
 {:else if library.loaded}
+	<a class="ib" href={resolve(backRoute)} aria-label="Geri"><Icon name="back" /></a>
 	<section class="nf">
 		<h1>Bu kitap bulunamadı</h1>
 		<p class="muted">Silinmiş ya da adresi yanlış olabilir.</p>
@@ -170,12 +260,6 @@
 {/if}
 
 <style>
-	.dh {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 10px;
-	}
 	.ib {
 		width: var(--tap);
 		height: var(--tap);
@@ -184,12 +268,53 @@
 		place-content: center;
 		color: var(--text);
 	}
-	.hero {
-		display: flex;
-		gap: 16px;
-		align-items: flex-end;
+	.det {
+		text-align: center;
+	}
+	.bub {
+		--bc: var(--st-no);
+		display: grid;
+		grid-template-columns: var(--tap) minmax(0, 1fr) 54px;
+		align-items: start;
+		gap: 10px;
+		padding: 10px;
 		margin-bottom: 16px;
+		border: 2px solid var(--bc);
+		border-radius: 18px;
+		background: linear-gradient(160deg, color-mix(in srgb, var(--bc) 22%, transparent), transparent 70%);
+		transition: border-color 0.45s var(--e);
 		perspective: 800px;
+	}
+	.bub.reading {
+		--bc: var(--st-wip);
+	}
+	.bub.read {
+		--bc: var(--st-ok);
+	}
+	.bwrap {
+		align-self: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+	}
+	.cframe {
+		display: block;
+		padding: 5px;
+		border: 2px solid var(--bc);
+		border-radius: 12px;
+		box-shadow: 0 0 16px color-mix(in srgb, var(--bc) 45%, transparent);
+	}
+	.stl {
+		font-weight: 600;
+	}
+	.toolcol {
+		justify-self: end;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 24px;
 	}
 	.cvw {
 		position: relative;
@@ -216,12 +341,13 @@
 		margin: 0;
 	}
 	.meta {
-		margin: 6px 0 0;
+		margin: 6px 0 12px;
 		font-size: var(--fs-12);
 		color: var(--muted);
 	}
 	.field {
 		display: flex;
+		justify-content: center;
 		align-items: center;
 		gap: 10px;
 		margin-bottom: 8px;
@@ -246,6 +372,7 @@
 	}
 	.dates {
 		display: flex;
+		justify-content: center;
 		gap: 16px;
 		flex-wrap: wrap;
 		font-size: var(--fs-14);
@@ -253,6 +380,7 @@
 	}
 	.shelves {
 		display: flex;
+		justify-content: center;
 		flex-wrap: wrap;
 		gap: 6px;
 		list-style: none;
@@ -265,13 +393,42 @@
 		border: 1px solid var(--border);
 		font-size: var(--fs-14);
 	}
-	.ext {
+	.hint {
+		margin: 14px 0;
+		padding: 14px;
+		border: 1px dashed var(--border);
+		border-radius: var(--r-sm);
+		font-size: var(--fs-14);
+		color: var(--muted);
+	}
+	.ops h2 {
+		font: 600 var(--fs-14) var(--font-body);
+		color: var(--muted);
+		margin: 18px 0 8px;
+	}
+	.row2 {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		gap: 8px;
+		margin-bottom: 10px;
+	}
+	.act {
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
+		justify-content: center;
+		gap: 6px;
 		min-height: var(--tap);
-		color: var(--accent);
-		font-weight: 600;
+		padding: 0 14px;
+		border: 1px solid var(--border);
+		border-radius: var(--r-sm);
+		background: var(--surface);
+		color: var(--text);
+		font: 600 var(--fs-14) var(--font-body);
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.act:focus-within {
+		outline: 2px solid var(--accent);
 	}
 	.danger {
 		display: inline-flex;

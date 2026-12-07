@@ -32,17 +32,24 @@
 			<span>Silinmiş kitap</span>
 		{/if}
 		<p class="m">
-			{#if person}{person} ·
+			{#if loan.direction === 'in' && loan.returnedAt}Aldın ·
+			{/if}{#if person}{person} ·
 			{/if}{#if loan.returnedAt}{formatDay(loan.lentAt, now)} – {formatDay(
 					loan.returnedAt,
 					now
-				)}{:else}{days === 0 ? 'bugün verildi' : `${days} gündür`}{#if loan.dueAt}
+				)}{:else}{days === 0
+					? loan.direction === 'in'
+						? 'bugün aldın'
+						: 'bugün verildi'
+					: `${days} gündür`}{#if loan.dueAt}
 					· İade: {formatDay(loan.dueAt, now)}{/if}{/if}
 			{#if isOverdue(loan, now)}<span class="late">Gecikti</span>{/if}
 		</p>
 	</div>
 	{#if !loan.returnedAt}
-		<button type="button" class="back" onclick={giveBack}>Geri geldi</button>
+		<button type="button" class="back" onclick={giveBack}>
+			{loan.direction === 'in' ? 'Geri verdim' : 'Geri geldi'}
+		</button>
 	{/if}
 </li>
 

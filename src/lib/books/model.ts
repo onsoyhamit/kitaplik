@@ -21,6 +21,8 @@ export interface Book {
 	coverThumbUrl: string;
 	coverFullUrl: string;
 	coverUrlExternal: string;
+	/** Kullanıcının elle verdiği eklenme günü; boşsa createdAt geçerli. */
+	addedAt: Date | null;
 	/** Sunucu henüz onaylamadıysa null. */
 	createdAt: Date | null;
 	updatedAt: Date | null;
@@ -96,11 +98,14 @@ export function filterBooks(books: Book[], f: BookFilter): Book[] {
 
 const collator = new Intl.Collator('tr', { sensitivity: 'base' });
 
-export function sortBooks(books: Book[], key: SortKey): Book[] {
+export const addedDate = (b: Pick<Book, 'addedAt' | 'createdAt'>): Date | null => b.addedAt ?? b.createdAt;
+
+/** dir 1: olağan sıra (yeni eklenen üstte, A→Z); -1: tersi. */
+export function sortBooks(books: Book[], key: SortKey, dir: 1 | -1 = 1): Book[] {
 	const out = [...books];
 	if (key === 'added') {
 		// Henüz sunucuya gitmemiş (createdAt null) yeni kitaplar en üstte.
-		const t = (b: Book) => b.createdAt?.getTime() ?? Infinity;
+		const t = (b: Book) => addedDate(b)?.getTime() ?? Infinity;
 		out.sort((a, b) => t(b) - t(a));
 	} else if (key === 'title') {
 		out.sort((a, b) => collator.compare(a.title, b.title));
@@ -112,7 +117,7 @@ export function sortBooks(books: Book[], key: SortKey): Book[] {
 			return collator.compare(x, y) || collator.compare(a.title, b.title);
 		});
 	}
-	return out;
+	return dir === 1 ? out : out.reverse();
 }
 
 export function statusCounts(books: Book[]): Record<BookStatus | 'all', number> {

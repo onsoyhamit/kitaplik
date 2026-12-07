@@ -12,12 +12,15 @@
 	let {
 		initial,
 		shelves = [],
+		added,
 		submitLabel = 'Kaydet',
 		duplicateOf,
 		onsubmit
 	}: {
 		initial?: BookInput;
 		shelves?: { id: string; name: string }[];
+		/** Var olan kitapta gösterilecek eklenme günü (elle verilmemişse kayıt tarihi). */
+		added?: Date | null;
 		submitLabel?: string;
 		/** Aynı ISBN'li kitap kitaplıkta varsa onu döner (uyarı gösterilir, kayıt engellenmez). */
 		duplicateOf?: (isbn: string) => { id: string; title: string } | null;
@@ -37,6 +40,7 @@
 	let finishedAt = $state(dateToField(init?.finishedAt ?? null));
 	let shelfIds = $state<string[]>(init?.shelfIds ?? []);
 	let link = $state(init?.link1000kitap ?? '');
+	let addedAt = $state(dateToField(init?.addedAt ?? added ?? new Date()));
 	let errors = $state<FieldErrors>({});
 	let coverFile = $state<File | null>(null);
 	let coverPreview = $state('');
@@ -104,7 +108,10 @@
 					startedAt,
 					finishedAt,
 					shelfIds,
-					link
+					link,
+					// Dokunulmadıysa boş: kayıt tarihi geçerli kalır.
+					addedAt:
+						addedAt === dateToField(init?.addedAt ?? added ?? new Date()) && !init?.addedAt ? '' : addedAt
 				},
 				init
 			)
@@ -212,6 +219,11 @@
 			</div>
 		</fieldset>
 	{/if}
+
+	<div class="fld">
+		<label for="f-addedAt">Eklenme tarihi</label>
+		<input id="f-addedAt" type="date" bind:value={addedAt} max={today()} />
+	</div>
 
 	<TextField
 		id="f-link1000kitap"

@@ -5,10 +5,11 @@ import type { BookFilter, SortKey } from './model.ts';
 export interface ListView extends Omit<BookFilter, 'status'> {
 	status: BookFilter['status'] | 'lent';
 	sort: SortKey;
+	dir: 1 | -1;
 }
 
 const KEY = 'kitapligim.listView';
-export const DEFAULT_VIEW: ListView = { query: '', status: 'all', shelfId: null, sort: 'added' };
+export const DEFAULT_VIEW: ListView = { query: '', status: 'all', shelfId: null, sort: 'added', dir: 1 };
 
 export function readListView(store: Pick<Storage, 'getItem'> | undefined): ListView {
 	try {
@@ -20,7 +21,8 @@ export function readListView(store: Pick<Storage, 'getItem'> | undefined): ListV
 				? (v.status as ListView['status'])
 				: 'all',
 			shelfId: typeof v.shelfId === 'string' ? v.shelfId : null,
-			sort: ['added', 'title', 'author'].includes(v.sort as string) ? (v.sort as SortKey) : 'added'
+			sort: ['added', 'title', 'author'].includes(v.sort as string) ? (v.sort as SortKey) : 'added',
+			dir: v.dir === -1 ? -1 : 1
 		};
 	} catch {
 		return { ...DEFAULT_VIEW };

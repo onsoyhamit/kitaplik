@@ -33,6 +33,9 @@
 	const active = $derived(activeLoanFor(loans.list, id));
 	const activeName = $derived(active ? (loans.people.find((p) => p.id === active.personId)?.name ?? '') : '');
 
+	let direction = $state<'out' | 'in'>(page.url.searchParams.get('tur') === 'al' ? 'in' : 'out');
+	const borrowing = $derived(direction === 'in');
+	const heading = $derived(borrowing ? 'Ödünç al' : 'Ödünç ver');
 	let name = $state('');
 	let lentAt = $state(dateToField(new Date()));
 	let dueAt = $state('');
@@ -59,12 +62,18 @@
 		const lent = fieldToDate(lentAt);
 		const due = fieldToDate(dueAt);
 		const next: typeof errors = {};
-		const ne = personNameError(name);
+		const ne = personNameError(name, direction);
 		if (ne) next.name = ne;
-		if (!lent) next.lentAt = 'Verdiğin günü seç.';
-		else if (lent.getTime() > Date.now()) next.lentAt = 'Verdiğin gün ileri bir tarih olamaz.';
+		if (!lent) next.lentAt = borrowing ? 'Aldığın günü seç.' : 'Verdiğin günü seç.';
+		else if (lent.getTime() > Date.now())
+			next.lentAt = borrowing
+				? 'Aldığın gün ileri bir tarih olamaz.'
+				: 'Verdiğin gün ileri bir tarih olamaz.';
 		if (dueAt.trim() && !due) next.dueAt = 'Tarih geçerli görünmüyor.';
-		else if (due && lent && due < lent) next.dueAt = 'İade tarihi verdiğin günden önce olamaz.';
+		else if (due && lent && due < lent)
+			next.dueAt = borrowing
+				? 'İade tarihi aldığın günden önce olamaz.'
+				: 'İade tarihi verdiğin günden önce olamaz.';
 		if (note.length > LOAN_LIMITS.note) next.note = 'Not en fazla 500 karakter olabilir.';
 		errors = next;
 		const first = Object.keys(next)[0];
@@ -79,7 +88,7 @@
 		try {
 			const store = await import('#lib/loans/store.svelte.ts');
 			// Beklenmez: çevrimdışıyken yazma kuyruğa girer, ödünç yerelde hemen görünür.
-			store.lendBook(uid, { bookId: id, name, lentAt: lent!, dueAt: due, note }).catch((err) => {
+			store.lendBook(uid, { bookId: id, name, lentAt: lent!, dueAt: due, note, direction }).catch((err) => {
 				console.warn('Ödünç kaydedilemedi.', err);
 				showToast({ message: 'Ödünç kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
 			});
@@ -102,24 +111,30 @@
 	}
 </script>
 
-<svelte:head><title>Ödünç ver · {book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
+<svelte:head><title>{heading} · {book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
 
 <div class="dh">
 	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label="Vazgeç"><Icon name="back" /></a>
 </div>
 
 {#if book}
-	<h1>Ödünç ver</h1>
+	<h1>{heading}</h1>
 	<p class="bk">{book.title}</p>
 	{#if active}
-		<p class="busy">Bu kitap şu an ödünçte: {activeName}</p>
-		<p class="muted">Yeniden vermeden önce geri geldiğini işaretle.</p>
-		<Button onclick={giveBack}>Geri geldi</Button>
+		<p class="busy">
+			Bu kitap şu an ödünçte: {activeName}{active.direction === 'in' ? ' (aldın)' : ''}
+		</p>
+		<p class="muted">Yeni kayıttan önce bu ödüncü kapat.</p>
+		<Button onclick={giveBack}>{active.direction === 'in' ? 'Geri verdim' : 'Geri geldi'}</Button>
 	{:else if loans.loaded}
 		<form novalidate onsubmit={save}>
+			<div class="dir" role="group" aria-label="Ödünç türü">
+				<button type="button" aria-pressed={!borrowing} onclick={() => (direction = 'out')}>Veriyorum</button>
+				<button type="button" aria-pressed={borrowing} onclick={() => (direction = 'in')}>Alıyorum</button>
+			</div>
 			<TextField
 				id="l-name"
-				label="Kime"
+				label={borrowing ? 'Kimden' : 'Kime'}
 				bind:value={name}
 				error={errors.name}
 				autocomplete="off"
@@ -134,7 +149,7 @@
 			{/if}
 			<div class="two">
 				<div class="fld">
-					<label for="l-lent">Verdiğin gün</label>
+					<label for="l-lent">{borrowing ? 'Aldığın gün' : 'Verdiğin gün'}</label>
 					<input
 						id="l-lent"
 						type="date"
@@ -165,7 +180,7 @@
 {:else if library.loaded}
 	<section class="nf">
 		<h1>Bu kitap bulunamadı</h1>
-		<a href={resolve('/(app)')}>Kitaplara dön</a>
+		<a href={resolve('/(app)/kutuphane')}>Kitaplara dön</a>
 	</section>
 {/if}
 
@@ -193,6 +208,24 @@
 	.busy {
 		font-weight: 600;
 		margin: 0 0 4px;
+	}
+	.dir {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		margin-bottom: 14px;
+	}
+	.dir button {
+		min-height: var(--tap);
+		border: 1px solid var(--border);
+		background: none;
+		color: var(--muted);
+		font: 600 var(--fs-14) var(--font-body);
+		cursor: pointer;
+	}
+	.dir button[aria-pressed='true'] {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
 	}
 	.sug {
 		display: flex;

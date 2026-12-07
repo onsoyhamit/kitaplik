@@ -67,6 +67,7 @@ export interface LendInput {
 	lentAt: Date;
 	dueAt: Date | null;
 	note: string;
+	direction?: Loan['direction'];
 }
 
 /**
@@ -95,6 +96,7 @@ export async function lendBook(
 		dueAt: input.dueAt,
 		returnedAt: null,
 		note: input.note.trim(),
+		direction: input.direction ?? 'out',
 		createdAt: serverTimestamp(),
 		updatedAt: serverTimestamp()
 	});

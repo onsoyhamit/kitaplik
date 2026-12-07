@@ -18,7 +18,17 @@
 		shelf: 'M4 4v16M20 4v16M4 9h16M4 15h16',
 		restore: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4',
 		scan: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M13 9v6M16 9v6',
-		close: 'M6 6l12 12M18 6L6 18'
+		close: 'M6 6l12 12M18 6L6 18',
+		grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+		chart: 'M4 20h16M7 20v-6M12 20V6M17 20v-9',
+		chevron: 'M9 6l6 6-6 6',
+		down: 'M6 9l6 6 6-6',
+		database:
+			'M12 4c4 0 7 1 7 3s-3 3-7 3-7-1-7-3 3-3 7-3zM5 7v10c0 2 3 3 7 3s7-1 7-3V7M5 12c0 2 3 3 7 3s7-1 7-3',
+		info: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v6M12 7.5v.5',
+		lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
+		palette:
+			'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2-.6-1.3.2-2.5 1.7-2.5H18a3 3 0 0 0 3-3c0-6-4-10.5-9-10.5zM7.5 11.5h.1M11 7.5h.1M16 9h.1'
 	} as const;
 	export type IconName = keyof typeof PATHS;
 </script>

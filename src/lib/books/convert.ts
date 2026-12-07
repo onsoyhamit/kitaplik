@@ -31,6 +31,7 @@ export function toBook(id: string, d: Record<string, unknown>): Book {
 		coverThumbUrl: str(d.coverThumbUrl),
 		coverFullUrl: str(d.coverFullUrl),
 		coverUrlExternal: str(d.coverUrlExternal),
+		addedAt: date(d.addedAt),
 		createdAt: date(d.createdAt),
 		updatedAt: date(d.updatedAt),
 		deletedAt: date(d.deletedAt)

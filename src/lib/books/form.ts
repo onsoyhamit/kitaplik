@@ -40,7 +40,8 @@ export function toInput(b: Book): BookInput {
 		finishedAt: b.finishedAt,
 		shelfIds: [...b.shelfIds],
 		link1000kitap: b.link1000kitap,
-		coverUrlExternal: b.coverUrlExternal
+		coverUrlExternal: b.coverUrlExternal,
+		addedAt: b.addedAt
 	};
 }
 
@@ -72,6 +73,8 @@ export interface FormFields {
 	finishedAt: string;
 	shelfIds: string[];
 	link: string;
+	/** "YYYY-MM-DD"; boşsa kayıt tarihi geçerli. */
+	addedAt: string;
 }
 
 /** Görünen tarih alanı: gün değişmediyse eski değer (saatiyle) korunur, böylece düzenlemede yazılmaz. */
@@ -97,6 +100,7 @@ export function formToInput(f: FormFields, init?: BookInput): BookInput {
 		finishedAt: f.status === 'read' ? keptDate(f.finishedAt, init?.finishedAt) : (init?.finishedAt ?? null),
 		shelfIds: f.shelfIds,
 		link1000kitap: f.link,
-		coverUrlExternal: init?.coverUrlExternal ?? ''
+		coverUrlExternal: init?.coverUrlExternal ?? '',
+		addedAt: keptDate(f.addedAt, init?.addedAt)
 	};
 }

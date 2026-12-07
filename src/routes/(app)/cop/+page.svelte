@@ -55,7 +55,7 @@
 <svelte:head><title>Çöp kutusu · Kitaplığım</title></svelte:head>
 
 <div class="dh">
-	<a class="ib" href={resolve('/(app)')} aria-label="Geri"><Icon name="back" /></a>
+	<a class="ib" href={resolve('/(app)/profil')} aria-label="Geri"><Icon name="back" /></a>
 </div>
 <h1>Çöp kutusu</h1>
 <p class="muted">Çöpe atılan kitaplar 30 gün sonra kendiliğinden silinir.</p>

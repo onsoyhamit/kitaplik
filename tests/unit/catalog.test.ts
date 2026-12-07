@@ -210,7 +210,8 @@ test('hitToInput okunmadı durumunda boş forma çevirir', () => {
 		finishedAt: null,
 		shelfIds: [],
 		link1000kitap: '',
-		coverUrlExternal: 'https://covers.openlibrary.org/b/id/1-M.jpg'
+		coverUrlExternal: 'https://covers.openlibrary.org/b/id/1-M.jpg',
+		addedAt: null
 	});
 });
 

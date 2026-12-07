@@ -1,7 +1,11 @@
 <script lang="ts">
 	import { STATUS_LABEL, type BookStatus } from '#lib/books/model.ts';
 
-	let { value, onchange }: { value: BookStatus; onchange: (s: BookStatus) => void } = $props();
+	let {
+		value,
+		onchange,
+		vertical = false
+	}: { value: BookStatus; onchange: (s: BookStatus) => void; vertical?: boolean } = $props();
 
 	const ITEMS: { s: BookStatus; d: string }[] = [
 		{ s: 'unread', d: 'M7 7l10 10M17 7L7 17' },
@@ -13,7 +17,7 @@
 	];
 </script>
 
-<div class="sts" role="group" aria-label="Okuma durumu">
+<div class="sts" class:vertical role="group" aria-label="Okuma durumu">
 	{#each ITEMS as it (it.s)}
 		<button
 			type="button"
@@ -27,7 +31,7 @@
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d={it.d} /></svg>
 		</button>
 	{/each}
-	<span class="stl {value}" aria-hidden="true">{STATUS_LABEL[value]}</span>
+	{#if !vertical}<span class="stl {value}" aria-hidden="true">{STATUS_LABEL[value]}</span>{/if}
 </div>
 
 <style>
@@ -36,6 +40,14 @@
 		align-items: center;
 		gap: 6px;
 		margin: 0 0 16px;
+	}
+	.vertical {
+		flex-direction: column;
+		margin: 0;
+		padding: 4px;
+		border: 1px solid var(--border);
+		border-radius: 28px;
+		background: var(--bg);
 	}
 	.sb {
 		width: 44px;

@@ -52,6 +52,7 @@ export function makeBackup(data: BackupData, now = new Date()) {
 			coverFullUrl: b.coverFullUrl,
 			coverUrlExternal: b.coverUrlExternal,
 			createdAt: iso(b.createdAt),
+			addedAt: iso(b.addedAt),
 			deletedAt: iso(b.deletedAt)
 		})),
 		shelves: data.shelves.map((s) => ({
@@ -77,6 +78,7 @@ export function makeBackup(data: BackupData, now = new Date()) {
 			dueAt: iso(l.dueAt),
 			returnedAt: iso(l.returnedAt),
 			note: l.note,
+			direction: l.direction,
 			createdAt: iso(l.createdAt)
 		})),
 		people: data.people.map((p) => ({ id: p.id, name: p.name, createdAt: iso(p.createdAt) }))
@@ -148,6 +150,7 @@ function toBook(r: Raw, uid: string): Book | null {
 		coverThumbUrl: https(r.coverThumbUrl, 1000),
 		coverFullUrl: https(r.coverFullUrl, 1000),
 		coverUrlExternal: https(r.coverUrlExternal, 1000),
+		addedAt: date(r.addedAt),
 		createdAt: date(r.createdAt),
 		updatedAt: null,
 		deletedAt: date(r.deletedAt)
@@ -197,6 +200,7 @@ function toLoan(r: Raw): Loan | null {
 		dueAt: date(r.dueAt),
 		returnedAt: date(r.returnedAt),
 		note: str(r.note, 500),
+		direction: r.direction === 'in' ? 'in' : 'out',
 		createdAt: date(r.createdAt),
 		updatedAt: null
 	};
@@ -390,7 +394,8 @@ export function parseBooksCsv(text: string): { books: BookInput[]; skipped: numb
 			finishedAt: csvDate(get('finished')),
 			shelfIds: [],
 			link1000kitap: get('link').trim().slice(0, 500),
-			coverUrlExternal: ''
+			coverUrlExternal: '',
+			addedAt: null
 		});
 	}
 	return { books, skipped };

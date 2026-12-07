@@ -51,7 +51,7 @@
 {:else if library.loaded}
 	<section class="nf">
 		<h1>Bu kitap bulunamadı</h1>
-		<a href={resolve('/(app)')}>Kitaplara dön</a>
+		<a href={resolve('/(app)/kutuphane')}>Kitaplara dön</a>
 	</section>
 {/if}
 

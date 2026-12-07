@@ -32,6 +32,7 @@ function book(p: Partial<Book> = {}): Book {
 		coverThumbUrl: '',
 		coverFullUrl: '',
 		coverUrlExternal: '',
+		addedAt: null,
 		createdAt: new Date(2026, 0, 1),
 		updatedAt: null,
 		deletedAt: null,

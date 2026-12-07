@@ -21,6 +21,7 @@ const book = (p: Partial<Book> = {}): Book => ({
 	coverThumbUrl: '',
 	coverFullUrl: '',
 	coverUrlExternal: 'https://example.com/k.jpg',
+	addedAt: null,
 	createdAt: d('2026-01-01T10:00:00Z'),
 	updatedAt: d('2026-01-09T10:00:00Z'),
 	deletedAt: null,
@@ -54,6 +55,7 @@ const data = (): BackupData => ({
 			dueAt: null,
 			returnedAt: d('2026-02-10T00:00:00'),
 			note: '',
+			direction: 'out',
 			createdAt: d('2026-02-01T00:00:00Z'),
 			updatedAt: null
 		}

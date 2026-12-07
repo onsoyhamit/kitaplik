@@ -24,7 +24,8 @@
 	const all = $derived(
 		sortBooks(
 			library.books.filter((b) => !b.deletedAt),
-			view.sort
+			view.sort,
+			view.dir
 		)
 	);
 	// Silinmiş bir raf seçili kaldıysa süzme bırakılır.
@@ -32,11 +33,16 @@
 		if (shelves.loaded && view.shelfId && !shelves.list.some((s) => s.id === view.shelfId))
 			view.shelfId = null;
 	});
-	/** Ödünçteki kitaplar: kitap kimliği → kişinin adı. */
+	/** Ödünçteki kitaplar (verilen ve alınan): kitap kimliği → satırda yazacak not. */
 	const lent = $derived.by(() => {
 		const names = new Map(loans.people.map((p) => [p.id, p.name]));
 		return new Map(
-			loans.list.filter((l) => !l.returnedAt).map((l) => [l.bookId, names.get(l.personId) ?? ''])
+			loans.list
+				.filter((l) => !l.returnedAt)
+				.map((l) => [
+					l.bookId,
+					`${l.direction === 'in' ? 'Ödünç alındı' : 'Ödünçte'} · ${names.get(l.personId) ?? ''}`
+				])
 		);
 	});
 	const lentCount = $derived(all.filter((b) => lent.has(b.id)).length);
@@ -66,10 +72,20 @@
 			: [])
 	]);
 	const SORTS: { value: SortKey; label: string }[] = [
-		{ value: 'added', label: 'Son eklenen' },
-		{ value: 'title', label: 'Ada göre' },
-		{ value: 'author', label: 'Yazara göre' }
+		{ value: 'added', label: 'Eklenme' },
+		{ value: 'title', label: 'Başlık' },
+		{ value: 'author', label: 'Yazar' }
 	];
+	/** Seçili düğmeye yeniden basınca yön döner (1.x). */
+	function sortBy(key: SortKey) {
+		if (view.sort === key) view.dir = view.dir === 1 ? -1 : 1;
+		else {
+			view.sort = key;
+			view.dir = 1;
+		}
+	}
+	/** Olağan sıra: eklenmede yeniden eskiye (aşağı ok), adlarda A'dan Z'ye (yukarı ok). */
+	const arrow = $derived((view.sort === 'added') === (view.dir === 1) ? '↓' : '↑');
 </script>
 
 <div class="stg">
@@ -94,7 +110,7 @@
 				bind:value={view.query}
 			/>
 		</label>
-		<div style="--k:2">
+		<div style="--k:2" data-noswipe>
 			<Chips label="Okuma durumu" items={chips} value={view.status} onchange={(v) => (view.status = v)} />
 		</div>
 		<div class="bar" style="--k:3">
@@ -109,23 +125,23 @@
 					</select>
 				</label>
 			{/if}
-			<label class="sort">
-				<Icon name="sort" size={18} />
-				<span class="sr">Sırala</span>
-				<select aria-label="Sırala" bind:value={view.sort}>
-					{#each SORTS as s (s.value)}<option value={s.value}>{s.label}</option>{/each}
-				</select>
-			</label>
+		</div>
+		<div class="srt" style="--k:4" role="group" aria-label="Sırala">
+			{#each SORTS as s (s.value)}
+				<button type="button" aria-pressed={view.sort === s.value} onclick={() => sortBy(s.value)}>
+					{s.label}{#if view.sort === s.value}<span aria-hidden="true"> {arrow}</span>{/if}
+				</button>
+			{/each}
 		</div>
 		{#if library.loaded && results.length === 0}
 			<p class="none">Aramana uyan kitap yok.</p>
 		{/if}
 		<ul class="list" aria-label="Kitaplar" hidden={filtering}>
-			{#each rendered as b, i (b.id)}<BookRow book={b} {i} lentTo={lent.get(b.id)} />{/each}
+			{#each rendered as b, i (b.id)}<BookRow book={b} {i} loanNote={lent.get(b.id)} />{/each}
 		</ul>
 		{#if filtering}
 			<ul class="list" aria-label="Kitaplar">
-				{#each results as b (b.id)}<BookRow book={b} i={99} lentTo={lent.get(b.id)} />{/each}
+				{#each results as b (b.id)}<BookRow book={b} i={99} loanNote={lent.get(b.id)} />{/each}
 			</ul>
 		{/if}
 	{/if}
@@ -171,6 +187,26 @@
 	}
 	.muted {
 		color: var(--muted);
+	}
+	.srt {
+		display: flex;
+		justify-content: center;
+		margin-bottom: 6px;
+	}
+	.srt button {
+		min-height: var(--tap);
+		padding: 0 16px;
+		border: 1px solid var(--border);
+		margin-right: -1px;
+		background: none;
+		color: var(--muted);
+		font: 500 var(--fs-14) var(--font-body);
+		cursor: pointer;
+	}
+	.srt button[aria-pressed='true'] {
+		background: var(--surface);
+		color: var(--text);
+		font-weight: 600;
 	}
 	.sort {
 		display: flex;
