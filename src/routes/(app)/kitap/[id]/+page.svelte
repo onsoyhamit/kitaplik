@@ -211,9 +211,13 @@
 
 		{#await import('#lib/ui/LoanCard.svelte') then { default: LoanCard }}
 			<LoanCard bookId={book.id} {uid} />
+		{:catch}
+			<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 		{/await}
 		{#await import('#lib/ui/NotesCard.svelte') then { default: NotesCard }}
 			<NotesCard bookId={book.id} />
+		{:catch}
+			<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 		{/await}
 
 		{#if !book.link1000kitap}

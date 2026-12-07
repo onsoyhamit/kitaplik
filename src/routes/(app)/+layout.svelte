@@ -33,7 +33,23 @@
 			'/(app)/raflar',
 			'/(app)/cop'
 		] as const;
-		const run = () => routes.forEach((r) => void preloadCode(r).catch(() => {}));
+		// Sayfaların sonradan yüklenen parçaları da iner: bağlantı koparsa eksik kalmasın.
+		const parts = [
+			() => import('#lib/ui/BookForm.svelte'),
+			() => import('#lib/ui/NoteForm.svelte'),
+			() => import('#lib/ui/LoanCard.svelte'),
+			() => import('#lib/ui/NotesCard.svelte'),
+			() => import('#lib/ui/StatsView.svelte'),
+			() => import('#lib/ui/ShelfDialog.svelte'),
+			() => import('#lib/ui/BackupCard.svelte'),
+			() => import('#lib/ui/FillTools.svelte'),
+			() => import('#lib/ui/PasswordChange.svelte'),
+			() => import('#lib/ui/LegalText.svelte')
+		];
+		const run = () => {
+			routes.forEach((r) => void preloadCode(r).catch(() => {}));
+			parts.forEach((load) => void load().catch(() => {}));
+		};
 		const id = window.setTimeout(run, 800);
 		return () => window.clearTimeout(id);
 	});

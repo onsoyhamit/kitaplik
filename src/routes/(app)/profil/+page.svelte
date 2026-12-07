@@ -177,9 +177,13 @@
 		<Accordion icon="database" title="Veriler" sub="Yedek, eksik bilgiler, raflar ve çöp kutusu">
 			{#await import('#lib/ui/BackupCard.svelte') then { default: BackupCard }}
 				<BackupCard {uid} k={0} />
+			{:catch}
+				<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 			{/await}
 			{#await import('#lib/ui/FillTools.svelte') then { default: FillTools }}
 				<FillTools {uid} />
+			{:catch}
+				<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 			{/await}
 			<a class="row" href={resolve('/(app)/raflar')}><Icon name="shelf" />Raflar</a>
 			<a class="row" href={resolve('/(app)/cop')}><Icon name="trash" />Çöp kutusu · {trashCount}</a>
@@ -268,6 +272,8 @@
 			{#if method === 'password'}
 				{#await import('#lib/ui/PasswordChange.svelte') then { default: PasswordChange }}
 					<PasswordChange />
+				{:catch}
+					<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 				{/await}
 			{/if}
 			<Button busy={checkingOut} onclick={signOutSafely}>Çıkış yap</Button>
@@ -293,6 +299,8 @@
 		>
 			{#await import('#lib/ui/LegalText.svelte') then { default: LegalText }}
 				<LegalText />
+			{:catch}
+				<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 			{/await}
 		</Accordion>
 	</div>

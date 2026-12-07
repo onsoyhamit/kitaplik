@@ -63,6 +63,8 @@
 {#if intro}
 	{#await import('#lib/ui/Onboarding.svelte') then { default: Onboarding }}
 		<Onboarding ondone={closeIntro} />
+	{:catch}
+		<Button onclick={closeIntro}>Giriş ekranına geç</Button>
 	{/await}
 {:else}
 	<AuthCard title="Kitaplığım" lead="Kitapların, notların ve kime ne verdiğin — tek yerde.">

@@ -55,6 +55,8 @@
 	<h1>Kitabı düzenle</h1>
 	{#await import('#lib/ui/BookForm.svelte') then { default: BookForm }}
 		<BookForm {initial} added={book?.createdAt} shelves={shelves.list} onsubmit={save} />
+	{:catch}
+		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 	{/await}
 {:else if library.loaded}
 	<section class="nf">

@@ -117,6 +117,8 @@
 		<summary>Gizlilik politikası, kullanım şartları ve izinler</summary>
 		{#await import('#lib/ui/LegalText.svelte') then { default: LegalText }}
 			<LegalText />
+		{:catch}
+			<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 		{/await}
 	</details>
 </AuthCard>

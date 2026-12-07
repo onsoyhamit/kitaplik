@@ -13,6 +13,8 @@
 
 {#await import('#lib/ui/StatsView.svelte') then { default: StatsView }}
 	<StatsView />
+{:catch}
+	<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 {/await}
 
 <style>

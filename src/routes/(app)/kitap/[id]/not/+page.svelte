@@ -49,6 +49,8 @@
 	<p class="bk">{book.title}</p>
 	{#await import('#lib/ui/NoteForm.svelte') then { default: NoteForm }}
 		<NoteForm pageCount={book.pageCount} onsubmit={save} />
+	{:catch}
+		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 	{/await}
 {:else if library.loaded}
 	<section class="nf">

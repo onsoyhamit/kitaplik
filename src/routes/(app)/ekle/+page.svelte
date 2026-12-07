@@ -107,6 +107,8 @@
 	{#key formKey}
 		{#await import('#lib/ui/BookForm.svelte') then { default: BookForm }}
 			<BookForm {initial} shelves={shelves.list} {duplicateOf} onsubmit={save} />
+		{:catch}
+			<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 		{/await}
 	{/key}
 </section>

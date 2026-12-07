@@ -75,6 +75,8 @@
 			onsubmit={save}
 			ondelete={() => confirm?.open()}
 		/>
+	{:catch}
+		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
 	{/await}
 	<ConfirmDialog
 		bind:this={confirm}
