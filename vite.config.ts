@@ -4,10 +4,12 @@ import { defineConfig } from 'vitest/config';
 
 type CspDirectives = NonNullable<NonNullable<Parameters<typeof sveltekit>[0]>['csp']>['directives'];
 
-/** İçerik güvenlik politikası. Emülatör derlemesinde yalnız localhost emülatör adresleri eklenir. */
+/** İçerik güvenlik politikası. Emülatör derlemesinde emülatör kapıları eklenir (telefondan ağ adresiyle de). */
 function cspDirectives(emulated: boolean): CspDirectives {
 	const emu = emulated
-		? (['http://localhost:9099', 'http://localhost:8080', 'http://localhost:9199'] as const)
+		? (['http://*:9099', 'http://*:8080', 'http://*:9199'] as string[] as NonNullable<
+				NonNullable<CspDirectives>['connect-src']
+			>)
 		: [];
 	return {
 		'default-src': ['self'],
