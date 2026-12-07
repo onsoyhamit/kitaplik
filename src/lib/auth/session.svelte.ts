@@ -1,5 +1,6 @@
 import {
 	EmailAuthProvider,
+	browserPopupRedirectResolver as resolver,
 	GoogleAuthProvider,
 	createUserWithEmailAndPassword,
 	deleteUser,
@@ -27,7 +28,7 @@ import { stopLoans, watchLoans } from '../loans/store.svelte.ts';
 import { clearQuickCopies } from '../books/quick-copy.ts';
 import { forgetProfileReady, markProfileReady } from '../data/profile-ready.ts';
 import { clearSettingsDirty, readStoredSettings, settingsDirty } from '../design/apply-theme.ts';
-import { detectGoogleMethod } from './google.ts';
+import { detectGoogleMethod, markRedirectPending, takeRedirectPending } from './google.ts';
 import { authErrorMessage, errorCode } from './errors.ts';
 import { markPendingDelete, takePendingDelete } from './pending-delete.ts';
 import { retryUntil } from './retry.ts';
@@ -35,6 +36,26 @@ import { retryUntil } from './retry.ts';
 export { pickGoogleMethod } from './google.ts';
 
 export type SessionStatus = 'loading' | 'signedOut' | 'unverified' | 'signedIn';
+
+const HINT_KEY = 'kitapligim.session';
+
+/** Bu cihazda en son açık bir oturum var mıydı? (Giriş sayfasını beklemeden çizmek için ipucu.) */
+export function hadSession(): boolean {
+	try {
+		return localStorage.getItem(HINT_KEY) === '1';
+	} catch {
+		return true; // bilinmiyorsa eskisi gibi beklenir
+	}
+}
+
+function setSessionHint(on: boolean): void {
+	try {
+		if (on) localStorage.setItem(HINT_KEY, '1');
+		else localStorage.removeItem(HINT_KEY);
+	} catch {
+		// depolama yok
+	}
+}
 
 export const session = $state<{
 	status: SessionStatus;
@@ -70,6 +91,7 @@ function releaseLocalDb(): Promise<void> {
 
 function apply(u: User | null): void {
 	session.user = u;
+	setSessionHint(!!u);
 	if (!u) {
 		stopProfile();
 		stopLibrary();
@@ -140,8 +162,9 @@ export function initSession(): void {
 	started = true;
 	const auth = getAuthClient();
 	onAuthStateChanged(auth, apply);
-	// iOS ana ekran uygulamasında Google yönlendirmesinden dönüş.
-	getRedirectResult(auth)
+	// iOS ana ekran uygulamasında Google yönlendirmesinden dönüş (yalnız yönlendirme başlatıldıysa sorulur).
+	if (typeof sessionStorage === 'undefined' || !takeRedirectPending(sessionStorage, Date.now())) return;
+	getRedirectResult(auth, resolver)
 		.then((r) => {
 			if (r?.operationType === 'reauthenticate' && takePendingDelete(sessionStorage, r.user.uid, Date.now()))
 				session.pendingDelete = true;
@@ -155,18 +178,26 @@ function googleProvider(): GoogleAuthProvider {
 	return p;
 }
 
+/** Giriş sayfası Auth açılmadan çizilmiş olabilir: giriş denemesi oturum dinleyicisini hemen kurar. */
+function authNow() {
+	initSession();
+	return getAuthClient();
+}
+
 export async function signInWithGoogle(): Promise<void> {
-	const auth = getAuthClient();
-	if (detectGoogleMethod() === 'redirect') await signInWithRedirect(auth, googleProvider());
-	else await signInWithPopup(auth, googleProvider());
+	const auth = authNow();
+	if (detectGoogleMethod() === 'redirect') {
+		markRedirectPending(sessionStorage, Date.now());
+		await signInWithRedirect(auth, googleProvider(), resolver);
+	} else await signInWithPopup(auth, googleProvider(), resolver);
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<void> {
-	await signInWithEmailAndPassword(getAuthClient(), email.trim(), password);
+	await signInWithEmailAndPassword(authNow(), email.trim(), password);
 }
 
 export async function registerWithEmail(name: string, email: string, password: string): Promise<void> {
-	const { user } = await createUserWithEmailAndPassword(getAuthClient(), email.trim(), password);
+	const { user } = await createUserWithEmailAndPassword(authNow(), email.trim(), password);
 	await updateProfile(user, { displayName: name.trim() });
 	try {
 		await sendEmailVerification(user);
@@ -267,10 +298,11 @@ export async function deleteAccount(password?: string): Promise<void> {
 	} else if (detectGoogleMethod() === 'redirect') {
 		// Sayfa Google'a gider; dönüşte initSession silme onayını yeniden sorar.
 		markPendingDelete(sessionStorage, u.uid, Date.now());
-		await reauthenticateWithRedirect(u, googleProvider());
+		markRedirectPending(sessionStorage, Date.now());
+		await reauthenticateWithRedirect(u, googleProvider(), resolver);
 		return;
 	} else {
-		await reauthenticateWithPopup(u, googleProvider());
+		await reauthenticateWithPopup(u, googleProvider(), resolver);
 	}
 	await eraseAccount(u);
 }

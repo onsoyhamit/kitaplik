@@ -5,8 +5,8 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { initSession, session } from '#lib/auth/session.svelte.ts';
-	import { guardRoute } from '#lib/auth/guard.ts';
+	import { hadSession, initSession, session } from '#lib/auth/session.svelte.ts';
+	import { guardRoute, guestFirst } from '#lib/auth/guard.ts';
 	import { startAppCheck } from '#lib/firebase/app.ts';
 	import { applySettings, readStoredSettings } from '#lib/design/apply-theme.ts';
 	import Skeleton from '#lib/ui/Skeleton.svelte';
@@ -20,17 +20,25 @@
 		const mq = matchMedia('(prefers-color-scheme: dark)');
 		const onScheme = () => applySettings(readStoredSettings());
 		mq.addEventListener('change', onScheme);
-		try {
-			initSession();
-			startAppCheck();
-		} catch (e) {
-			configError = e instanceof Error ? e.message : String(e);
-			console.error(e);
-		}
+		const start = () => {
+			try {
+				initSession();
+				startAppCheck();
+			} catch (e) {
+				configError = e instanceof Error ? e.message : String(e);
+				console.error(e);
+			}
+		};
+		// Oturum izi olmayan cihazda giriş sayfası önce çizilir ve tepki verir; Firebase Auth'un açılışı
+		// (ana iş parçacığında uzun bir iş) tarayıcı boşa çıkınca yapılır.
+		if (guestFirst('loading', page.url.pathname, hadSession()) && 'requestIdleCallback' in window)
+			requestIdleCallback(start, { timeout: 2000 });
+		else start();
 		return () => mq.removeEventListener('change', onScheme);
 	});
 
 	const target = $derived(guardRoute(session.status, page.url.pathname));
+	const early = $derived(guestFirst(session.status, page.url.pathname, hadSession()));
 
 	$effect(() => {
 		if (target)
@@ -46,7 +54,7 @@
 		<h1>Uygulama başlatılamadı</h1>
 		<p>Sunucu ayarları eksik. Lütfen daha sonra tekrar dene.</p>
 	</main>
-{:else if session.status === 'loading' || target}
+{:else if (session.status === 'loading' && !early) || target}
 	<Skeleton />
 {:else}
 	{@render children()}

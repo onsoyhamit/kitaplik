@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { guardRoute } from '#lib/auth/guard.ts';
+import { guardRoute, guestFirst } from '#lib/auth/guard.ts';
 
 test('yüklenirken yönlendirme yok', () => {
 	expect(guardRoute('loading', '/')).toBeNull();
@@ -32,4 +32,16 @@ test('giriş yapmış kullanıcı uygulamaya gider', () => {
 test('sondaki eğik çizgi fark etmez', () => {
 	expect(guardRoute('signedIn', '/giris/')).toBe('/');
 	expect(guardRoute('signedOut', '/kayit/')).toBeNull();
+});
+
+test('bu cihazda oturum izi yoksa giriş sayfaları oturum beklenmeden çizilir', () => {
+	expect(guestFirst('loading', '/giris', false)).toBe(true);
+	expect(guestFirst('loading', '/kayit/', false)).toBe(true);
+});
+
+test('oturum izi varsa ya da sayfa giriş sayfası değilse beklenir', () => {
+	expect(guestFirst('loading', '/giris', true)).toBe(false);
+	expect(guestFirst('loading', '/', false)).toBe(false);
+	expect(guestFirst('loading', '/dogrula', false)).toBe(false);
+	expect(guestFirst('signedOut', '/giris', false)).toBe(false);
 });

@@ -80,6 +80,9 @@ select {
 	animation: in 0.55s var(--e) both;
 	animation-delay: calc(var(--k, 0) * 60ms);
 }
+.stg.rise > * {
+	animation-name: rise;
+}
 
 @media (prefers-reduced-motion: reduce) {
 	*,

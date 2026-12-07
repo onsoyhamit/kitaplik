@@ -18,3 +18,5 @@ AGENTS.md
 .env.*
 !.env.example
 *.log
+docs/perf/lh-*.json
+docs/perf/lh-error.log

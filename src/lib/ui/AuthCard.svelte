@@ -5,7 +5,8 @@
 	let { title, lead, children }: { title: string; lead?: string; children: Snippet } = $props();
 </script>
 
-<main class="auth stg">
+<!-- İlk açılan sayfa: yazılar saydamlıktan gelmez, ilk çizimde okunur; yalnız hafifçe yükselir. -->
+<main class="auth stg rise">
 	<span class="logo" style="--k:0"><Icon name="books" size={40} /></span>
 	<h1 style="--k:1">{title}</h1>
 	{#if lead}<p class="lead" style="--k:2">{lead}</p>{/if}

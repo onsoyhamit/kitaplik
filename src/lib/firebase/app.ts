@@ -1,5 +1,11 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator, type Auth } from 'firebase/auth';
+import {
+	browserLocalPersistence,
+	connectAuthEmulator,
+	indexedDBLocalPersistence,
+	initializeAuth,
+	type Auth
+} from 'firebase/auth';
 import { readFirebaseConfig, useEmulators } from './config.ts';
 import { resolveAuthDomain } from './auth-domain.ts';
 
@@ -32,7 +38,9 @@ export function getApp(): FirebaseApp {
 
 export function getAuthClient(): Auth {
 	if (!auth) {
-		auth = getAuth(getApp());
+		// getAuth yerine: açılır pencere/yönlendirme çözücüsü (Google'ın iframe betiği) her açılışta inmesin;
+		// yalnız Google ile girişte çağrılara verilir (session.svelte.ts).
+		auth = initializeAuth(getApp(), { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
 		auth.languageCode = 'tr';
 		if (emulated) connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
 	}

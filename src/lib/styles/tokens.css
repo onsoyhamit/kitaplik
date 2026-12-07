@@ -170,6 +170,14 @@
 		transform: none;
 	}
 }
+@keyframes rise {
+	from {
+		transform: translateY(10px);
+	}
+	to {
+		transform: none;
+	}
+}
 @keyframes rowIn {
 	from {
 		opacity: 0;
