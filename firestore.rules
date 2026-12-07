@@ -118,6 +118,7 @@ service cloud.firestore {
         && d.updatedAt == request.time;
     }
 
+    // Oluşturma zamanı sunucu zamanı ya da geçmiş bir an (yedekten geri yüklemede özgün tarih korunur).
     match /users/{uid} {
       allow get: if isOwner(uid) && isVerified();
       allow list: if false;
@@ -131,7 +132,7 @@ service cloud.firestore {
       match /books/{bookId} {
         allow read: if isOwner(uid) && isVerified();
         allow create: if isOwner(uid) && isVerified() && validBook(request.resource.data)
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt <= request.time;
         allow update: if isOwner(uid) && isVerified() && validBook(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
         // Kalıcı silme yalnız çöpteki kitaba (bayat çöp listesi geri alınmış kitabı silemesin);
@@ -143,7 +144,7 @@ service cloud.firestore {
       match /shelves/{shelfId} {
         allow read: if isOwner(uid) && isVerified();
         allow create: if isOwner(uid) && isVerified() && validShelf(request.resource.data)
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt <= request.time;
         allow update: if isOwner(uid) && isVerified() && validShelf(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
         allow delete: if isOwner(uid) && isVerified();
@@ -152,7 +153,7 @@ service cloud.firestore {
       match /notes/{noteId} {
         allow read: if isOwner(uid) && isVerified();
         allow create: if isOwner(uid) && isVerified() && validNote(request.resource.data)
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt <= request.time;
         allow update: if isOwner(uid) && isVerified() && validNote(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
         allow delete: if isOwner(uid) && isVerified();
@@ -161,7 +162,7 @@ service cloud.firestore {
       match /loans/{loanId} {
         allow read: if isOwner(uid) && isVerified();
         allow create: if isOwner(uid) && isVerified() && validLoan(request.resource.data)
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt <= request.time;
         allow update: if isOwner(uid) && isVerified() && validLoan(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
         allow delete: if isOwner(uid) && isVerified();
@@ -170,7 +171,7 @@ service cloud.firestore {
       match /people/{personId} {
         allow read: if isOwner(uid) && isVerified();
         allow create: if isOwner(uid) && isVerified() && validPerson(request.resource.data)
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt <= request.time;
         allow update: if isOwner(uid) && isVerified() && validPerson(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt;
         allow delete: if isOwner(uid) && isVerified();

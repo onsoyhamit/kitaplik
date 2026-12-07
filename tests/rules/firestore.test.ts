@@ -212,9 +212,13 @@ test('şemaya uymayan kitap reddedilir', async () => {
 		{ shelfIds: Array.from({ length: 21 }, (_, i) => `r${i}`) },
 		{ link1000kitap: 'a'.repeat(501) },
 		{ startedAt: 'dün' },
-		{ createdAt: new Date(2020, 0, 1) }
+		{ createdAt: new Date(Date.now() + 86_400_000) }
 	];
 	for (const p of bad) await assertFails(setDoc(aliceBook(), validBook(p)));
+	// Yedekten geri yüklemede özgün tarih korunur: geçmiş bir oluşturma zamanı kabul edilir.
+	await assertSucceeds(
+		setDoc(doc(alice(), 'users/alice/books/eski'), validBook({ createdAt: new Date(2020, 0, 1) }))
+	);
 	const missing = validBook();
 	delete (missing as Record<string, unknown>).deletedAt;
 	await assertFails(setDoc(aliceBook(), missing));
@@ -317,4 +321,21 @@ test('ödünç ve kişiler: sahip yazar; şema denetlenir; başkası erişemez',
 	await assertFails(setDoc(doc(alice(), 'users/alice/people/p2'), validPerson({ name: 'x'.repeat(61) })));
 	await assertSucceeds(deleteDoc(loan));
 	await assertSucceeds(deleteDoc(person));
+});
+
+test('yedekten geri yükleme: raf, not, ödünç ve kişi geçmiş oluşturma zamanıyla açılır; gelecek zaman reddedilir', async () => {
+	const past = new Date(2020, 0, 1);
+	const future = new Date(Date.now() + 86_400_000);
+	await assertSucceeds(
+		setDoc(doc(alice(), 'users/alice/shelves/s1'), { name: 'Roman', order: 0, createdAt: past })
+	);
+	await assertSucceeds(setDoc(doc(alice(), 'users/alice/notes/n1'), validNote({ createdAt: past })));
+	await assertSucceeds(setDoc(doc(alice(), 'users/alice/loans/l1'), validLoan({ createdAt: past })));
+	await assertSucceeds(setDoc(doc(alice(), 'users/alice/people/p1'), validPerson({ createdAt: past })));
+	await assertFails(
+		setDoc(doc(alice(), 'users/alice/shelves/s2'), { name: 'Roman', order: 0, createdAt: future })
+	);
+	await assertFails(setDoc(doc(alice(), 'users/alice/notes/n2'), validNote({ createdAt: future })));
+	await assertFails(setDoc(doc(alice(), 'users/alice/loans/l2'), validLoan({ createdAt: future })));
+	await assertFails(setDoc(doc(alice(), 'users/alice/people/p2'), validPerson({ createdAt: future })));
 });
