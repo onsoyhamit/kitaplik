@@ -45,7 +45,7 @@ test.describe('kitap detayı', () => {
 
 		await page.getByRole('link', { name: /Kürk Mantolu Madonna/ }).click();
 		await page.getByRole('button', { name: 'Çöpe at' }).click();
-		await expect(page).toHaveURL(/\/$/);
+		await expect(page).toHaveURL(/\/kutuphane$/);
 		const toast = page.getByRole('status').filter({ hasText: 'Kitap çöpe atıldı' });
 		await expect(toast).toBeVisible();
 		await expect(page.getByRole('link', { name: /Kürk Mantolu Madonna/ })).toHaveCount(0);

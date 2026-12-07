@@ -1,17 +1,23 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+import {
+	createVerifiedUser,
+	requireEmulator,
+	signInViaEmulator,
+	uniqueEmail,
+	openProfile
+} from './helpers.ts';
 import { seedBooks } from './books-helpers.ts';
 
 const PW = 'abc12345';
 
 async function openShelves(page: Page) {
-	await page.getByRole('link', { name: 'Profil' }).first().click();
+	await openProfile(page, 'Veriler');
 	await page.getByRole('main').getByRole('link', { name: 'Raflar' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Raflar' })).toBeVisible();
 }
 
 async function openBook(page: Page, title: string) {
-	await page.getByRole('link', { name: 'Kitaplar' }).first().click();
+	await page.getByRole('link', { name: "Kütüphane'm", exact: true }).first().click();
 	await page.getByRole('link', { name: new RegExp(title) }).click();
 	await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
 }

@@ -1,6 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+import {
+	createVerifiedUser,
+	requireEmulator,
+	signInViaEmulator,
+	uniqueEmail,
+	openProfile
+} from './helpers.ts';
 import { listDocsAsAdmin, seedBooks } from './books-helpers.ts';
 
 test.describe('yedek', () => {
@@ -12,7 +18,7 @@ test.describe('yedek', () => {
 		await seedBooks(uid, [{ title: 'Saatleri Ayarlama Enstitüsü', authors: ['Tanpınar'] }]);
 		await signInViaEmulator(page, email, 'abc12345');
 		await expect(page.getByText('Saatleri Ayarlama Enstitüsü')).toBeVisible();
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Veriler');
 		const [json] = await Promise.all([
 			page.waitForEvent('download'),
 			page.getByRole('button', { name: 'Yedeği indir (JSON)' }).click()
@@ -34,7 +40,7 @@ test.describe('yedek', () => {
 		const email = uniqueEmail('yedekgeri');
 		const uid = await createVerifiedUser(email, 'abc12345');
 		await signInViaEmulator(page, email, 'abc12345');
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Veriler');
 		const backup = {
 			app: 'kitapligim',
 			version: 1,
@@ -56,7 +62,7 @@ test.describe('yedek', () => {
 		await expect
 			.poll(async () => (await listDocsAsAdmin(uid, 'books')).map((b) => b.title))
 			.toEqual(['Huzur']);
-		await page.getByRole('link', { name: 'Kitaplar' }).first().click();
+		await page.getByRole('link', { name: "Kütüphane'm", exact: true }).first().click();
 		await expect(page.getByRole('link', { name: /Huzur/ })).toBeVisible();
 	});
 
@@ -64,7 +70,7 @@ test.describe('yedek', () => {
 		const email = uniqueEmail('yedekhata');
 		await createVerifiedUser(email, 'abc12345');
 		await signInViaEmulator(page, email, 'abc12345');
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Veriler');
 		await page.getByLabel('Yedek dosyası').setInputFiles({
 			name: 'x.json',
 			mimeType: 'application/json',
@@ -79,7 +85,7 @@ test.describe('yedek', () => {
 		await seedBooks(uid, [{ title: 'Var Olan', isbn: '9789750719387' }]);
 		await signInViaEmulator(page, email, 'abc12345');
 		await expect(page.getByText('Var Olan')).toBeVisible();
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Veriler');
 		const csv = 'Başlık;Yazarlar;ISBN\nTutunamayanlar;Oğuz Atay;\nAynı;Biri;978-975-07-1938-7\n';
 		await page.getByLabel('CSV dosyası').setInputFiles({
 			name: 'liste.csv',

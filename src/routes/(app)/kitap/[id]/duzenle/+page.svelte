@@ -2,7 +2,6 @@
 	import { goto, preloadCode } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import BookForm from '#lib/ui/BookForm.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
@@ -54,7 +53,9 @@
 
 {#if initial}
 	<h1>Kitabı düzenle</h1>
-	<BookForm {initial} added={book?.createdAt} shelves={shelves.list} onsubmit={save} />
+	{#await import('#lib/ui/BookForm.svelte') then { default: BookForm }}
+		<BookForm {initial} added={book?.createdAt} shelves={shelves.list} onsubmit={save} />
+	{/await}
 {:else if library.loaded}
 	<section class="nf">
 		<h1>Bu kitap bulunamadı</h1>

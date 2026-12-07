@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+import {
+	createVerifiedUser,
+	requireEmulator,
+	signInViaEmulator,
+	uniqueEmail,
+	openProfile
+} from './helpers.ts';
 import { readBookAsAdmin, seedBooks, storageMeta, uploadAsOwner } from './books-helpers.ts';
 
 const PW = 'abc12345';
@@ -67,7 +73,7 @@ test.describe('çöp kutusu', () => {
 		await expect.poll(() => readBookAsAdmin(uid, e1)).toBeNull();
 		await expect.poll(() => readBookAsAdmin(uid, e2)).toBeNull();
 
-		await page.getByRole('link', { name: 'Kitaplar' }).first().click();
+		await page.getByRole('link', { name: "Kütüphane'm", exact: true }).first().click();
 		await expect(page.getByRole('link', { name: /Geri Gelecek/ })).toBeVisible();
 		await expect(page.getByText(/Toplam\s*2\s*kitap/)).toBeVisible();
 	});
@@ -77,7 +83,7 @@ test.describe('çöp kutusu', () => {
 		const uid = await createVerifiedUser(email, PW);
 		await seedBooks(uid, [{ title: 'Çöpte', deletedAt: new Date() }]);
 		await signInViaEmulator(page, email, PW);
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Veriler');
 		await page.getByRole('link', { name: 'Çöp kutusu · 1' }).click();
 		await expect(page).toHaveURL(/\/cop$/);
 	});

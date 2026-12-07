@@ -12,11 +12,7 @@
 	} from '#lib/auth/session.svelte.ts';
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
 	import ConfirmDialog from '#lib/ui/ConfirmDialog.svelte';
-	import BackupCard from '#lib/ui/BackupCard.svelte';
 	import Accordion from '#lib/ui/Accordion.svelte';
-	import FillTools from '#lib/ui/FillTools.svelte';
-	import LegalText from '#lib/ui/LegalText.svelte';
-	import PasswordChange from '#lib/ui/PasswordChange.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { typewriter } from '#lib/ui/motion.ts';
 	import { APP_VERSION, CONTACT_EMAIL } from '#lib/legal.ts';
@@ -152,7 +148,8 @@
 <div class="stg">
 	<header class="mast" style="--k:0">
 		<h1>Ayarlar &amp; Profil</h1>
-		<p aria-label="Kitaplığın, zevkine göre şekillensin">
+		<p>
+			<span class="sr-only">Kitaplığın, zevkine göre şekillensin</span>
 			<span aria-hidden="true" use:typewriter={'Kitaplığın, zevkine göre şekillensin'}></span>
 		</p>
 	</header>
@@ -178,8 +175,12 @@
 
 	<div class="accs" style="--k:3">
 		<Accordion icon="database" title="Veriler" sub="Yedek, eksik bilgiler, raflar ve çöp kutusu">
-			<BackupCard {uid} k={0} />
-			<FillTools {uid} />
+			{#await import('#lib/ui/BackupCard.svelte') then { default: BackupCard }}
+				<BackupCard {uid} k={0} />
+			{/await}
+			{#await import('#lib/ui/FillTools.svelte') then { default: FillTools }}
+				<FillTools {uid} />
+			{/await}
 			<a class="row" href={resolve('/(app)/raflar')}><Icon name="shelf" />Raflar</a>
 			<a class="row" href={resolve('/(app)/cop')}><Icon name="trash" />Çöp kutusu · {trashCount}</a>
 		</Accordion>
@@ -264,7 +265,11 @@
 				<Button type="submit">Adı kaydet</Button>
 				{#if nameNote}<p class="ok" role="status">{nameNote}</p>{/if}
 			</form>
-			{#if method === 'password'}<PasswordChange />{/if}
+			{#if method === 'password'}
+				{#await import('#lib/ui/PasswordChange.svelte') then { default: PasswordChange }}
+					<PasswordChange />
+				{/await}
+			{/if}
 			<Button busy={checkingOut} onclick={signOutSafely}>Çıkış yap</Button>
 			<p class="hint">Çıkışta bu cihazdaki kayıtlı kopya da silinir.</p>
 			<button type="button" class="danger" onclick={openDelete}>Hesabımı ve tüm verilerimi sil</button>
@@ -286,7 +291,9 @@
 			title="Gizlilik, kullanım ve izinler"
 			sub="Gizlilik politikası · şartlar · izinler"
 		>
-			<LegalText />
+			{#await import('#lib/ui/LegalText.svelte') then { default: LegalText }}
+				<LegalText />
+			{/await}
 		</Accordion>
 	</div>
 </div>

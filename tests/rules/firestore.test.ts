@@ -317,7 +317,7 @@ test('notlar: şemaya uymayan reddedilir', async () => {
 	await assertFails(setDoc(ref, validNote({ bookId: '' })));
 	await assertFails(setDoc(ref, validNote({ photoPaths: ['1', '2', '3', '4', '5', '6', '7'] })));
 	await assertFails(setDoc(ref, validNote({ extra: 1 })));
-	await assertFails(setDoc(ref, validNote({ updatedAt: new Date() })));
+	await assertFails(setDoc(ref, validNote({ updatedAt: new Date(2020, 0, 1) })));
 	await assertSucceeds(setDoc(ref, validNote()));
 	await assertFails(updateDoc(ref, { createdAt: new Date(), updatedAt: serverTimestamp() }));
 });
@@ -355,4 +355,17 @@ test('yedekten geri yükleme: raf, not, ödünç ve kişi geçmiş oluşturma za
 	await assertFails(setDoc(doc(alice(), 'users/alice/notes/n2'), validNote({ createdAt: future })));
 	await assertFails(setDoc(doc(alice(), 'users/alice/loans/l2'), validLoan({ createdAt: future })));
 	await assertFails(setDoc(doc(alice(), 'users/alice/people/p2'), validPerson({ createdAt: future })));
+});
+
+test('eklenme tarihi isteğe bağlıdır; yalnız tarih kabul edilir', async () => {
+	await assertSucceeds(setDoc(aliceBook(), validBook({ addedAt: new Date(2021, 4, 1) })));
+	await assertSucceeds(updateDoc(aliceBook(), { addedAt: null, updatedAt: serverTimestamp() }));
+	await assertFails(updateDoc(aliceBook(), { addedAt: '2021-05-01', updatedAt: serverTimestamp() }));
+});
+
+test('ödünç yönü isteğe bağlıdır; yalnız "out" ve "in" kabul edilir', async () => {
+	const loan = (id: string) => doc(alice(), `users/alice/loans/${id}`);
+	await assertSucceeds(setDoc(loan('l1'), validLoan({ direction: 'in' })));
+	await assertSucceeds(setDoc(loan('l2'), validLoan({ direction: 'out' })));
+	await assertFails(setDoc(loan('l3'), validLoan({ direction: 'sideways' })));
 });

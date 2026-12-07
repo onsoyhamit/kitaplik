@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+import {
+	createVerifiedUser,
+	requireEmulator,
+	signInViaEmulator,
+	uniqueEmail,
+	openProfile
+} from './helpers.ts';
 import { seedBooks } from './books-helpers.ts';
 
 const PW = 'abc12345';
@@ -36,7 +42,8 @@ test.describe('kitap listesi', () => {
 		await page.getByRole('button', { name: /^Tümü/ }).click();
 		await expect(rows(page)).toHaveCount(3);
 
-		await page.getByLabel('Sırala').selectOption({ label: 'Ada göre' });
+		const sort = page.getByRole('group', { name: 'Sırala' });
+		await sort.getByRole('button', { name: /^Başlık/ }).click();
 		await expect(rows(page).getByRole('heading')).toHaveText([
 			'Cevdet Bey ve Oğulları',
 			'Çalıkuşu',
@@ -49,12 +56,12 @@ test.describe('kitap listesi', () => {
 		await page.goBack();
 		await expect(search(page)).toHaveValue('kurk');
 		await expect(rows(page)).toHaveCount(1);
-		await expect(page.getByLabel('Sırala')).toHaveValue('title');
+		await expect(sort.getByRole('button', { name: /^Başlık/ })).toHaveAttribute('aria-pressed', 'true');
 
 		// Hızlı açılış kopyası tutulur; çıkışta silinir (ortak cihaz).
 		const copy = () => page.evaluate((k) => localStorage.getItem(k), `kitapligim.books.${uid}`);
 		await expect.poll(copy).not.toBeNull();
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Hesabım ve güvenlik');
 		await page.getByRole('button', { name: 'Çıkış yap' }).click();
 		await expect(page).toHaveURL(/\/giris$/);
 		expect(await copy()).toBeNull();

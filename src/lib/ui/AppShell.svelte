@@ -113,6 +113,7 @@
 
 <style>
 	.content {
+		min-height: 100dvh;
 		max-width: 640px;
 		margin: 0 auto;
 		padding: max(12px, env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom));

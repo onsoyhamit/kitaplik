@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import ConfirmDialog from '#lib/ui/ConfirmDialog.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
-	import NoteForm, { type NoteFormData } from '#lib/ui/NoteForm.svelte';
+	import type { NoteFormData } from '#lib/ui/NoteForm.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { bookById } from '#lib/books/store.svelte.ts';
@@ -68,7 +68,14 @@
 {#if initial}
 	<h1>Notu düzenle</h1>
 	{#if book}<p class="bk">{book.title}</p>{/if}
-	<NoteForm pageCount={book?.pageCount ?? null} {initial} onsubmit={save} ondelete={() => confirm?.open()} />
+	{#await import('#lib/ui/NoteForm.svelte') then { default: NoteForm }}
+		<NoteForm
+			pageCount={book?.pageCount ?? null}
+			{initial}
+			onsubmit={save}
+			ondelete={() => confirm?.open()}
+		/>
+	{/await}
 	<ConfirmDialog
 		bind:this={confirm}
 		title="Not silinsin mi?"

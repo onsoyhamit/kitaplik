@@ -121,7 +121,11 @@ test.describe('ödünç', () => {
 		]);
 		await signInViaEmulator(page, email, PW);
 		// exact: kitap satırının adı da "Ödünçte" içerir.
-		await page.getByRole('link', { name: 'Ödünç', exact: true }).first().click();
+		await page.getByRole('link', { name: 'Profil', exact: true }).first().click();
+		await page
+			.getByRole('main')
+			.getByRole('link', { name: /^Ödünç geçmişi/ })
+			.click();
 
 		const active = page.getByRole('list', { name: 'Ödünçteki kitaplar' }).getByRole('listitem');
 		await expect(active).toHaveCount(2);

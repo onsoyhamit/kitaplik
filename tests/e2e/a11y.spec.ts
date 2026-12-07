@@ -15,7 +15,7 @@ test.describe('erişilebilirlik (giriş sonrası)', () => {
 
 	for (const theme of ['light', 'dark'] as const)
 		test(`ana sayfalarda ciddi/kritik axe hatası yok (${theme})`, async ({ page }) => {
-			test.setTimeout(120_000);
+			test.setTimeout(240_000);
 			const email = uniqueEmail(`axe-${theme}`);
 			const uid = await createVerifiedUser(email, 'abc12345');
 			const [book, other] = await seedBooks(uid, [
@@ -60,7 +60,9 @@ test.describe('erişilebilirlik (giriş sonrası)', () => {
 			await signInViaEmulator(page, email, 'abc12345');
 
 			const pages: [string, string][] = [
-				['/', 'Huzur'],
+				['/', 'Toplam'],
+				['/kutuphane', 'Huzur'],
+				['/istatistik', 'İstatistik'],
 				[`/kitap/${book}`, 'Huzur'],
 				[`/kitap/${book}/duzenle`, 'Kitap adı'],
 				[`/kitap/${book}/not`, 'Not ekle'],
@@ -81,6 +83,11 @@ test.describe('erişilebilirlik (giriş sonrası)', () => {
 				await page.waitForTimeout(900);
 				for (const v of await serious(page)) found.push(`${path} → ${v}`);
 			}
+			// Profil'in açılır bölümleri açıkken de taranır.
+			await page.goto('/profil');
+			for (const summary of await page.locator('summary').all()) await summary.click();
+			await page.waitForTimeout(900);
+			for (const v of await serious(page)) found.push(`/profil (açık) → ${v}`);
 			expect(found).toEqual([]);
 		});
 });

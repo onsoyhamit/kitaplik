@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { ACCENTS } from '../../src/lib/design/themes.ts';
-import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+import {
+	createVerifiedUser,
+	requireEmulator,
+	signInViaEmulator,
+	uniqueEmail,
+	openProfile
+} from './helpers.ts';
 import { listDocsAsAdmin, seedDocs, storageMeta, uploadAsOwner } from './books-helpers.ts';
 
 test('kayıtlı tema ve yazı boyutu uygulama kodu yüklenmeden uygulanır (yanıp sönme yok)', async ({
@@ -42,7 +48,7 @@ test.describe('emülatörle', () => {
 		const email = uniqueEmail('tema');
 		await createVerifiedUser(email, 'abc12345');
 		await signInViaEmulator(page, email, 'abc12345');
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Uygulama görünümü');
 		await page.getByRole('radio', { name: 'Koyu', exact: true }).check();
 		await page.getByRole('radio', { name: '%130', exact: true }).check();
 		await page.getByRole('radio', { name: 'Kehribar', exact: true }).check();
@@ -58,7 +64,7 @@ test.describe('emülatörle', () => {
 		const email = uniqueEmail('cikis');
 		await createVerifiedUser(email, 'abc12345');
 		await signInViaEmulator(page, email, 'abc12345');
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Hesabım ve güvenlik');
 		await page.getByRole('button', { name: 'Çıkış yap' }).click();
 		await expect(page).toHaveURL(/\/giris$/);
 	});
@@ -75,7 +81,7 @@ test.describe('emülatörle', () => {
 				async () => (await indexedDB.databases()).filter((d) => d.name?.startsWith('firestore/')).length
 			);
 		await expect.poll(firestoreDbs).toBeGreaterThan(0);
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Hesabım ve güvenlik');
 		await page.getByRole('button', { name: 'Çıkış yap' }).click();
 		await expect(page).toHaveURL(/\/giris$/);
 		await expect(other).toHaveURL(/\/giris$/);
@@ -87,7 +93,7 @@ test.describe('emülatörle', () => {
 		const email = uniqueEmail('sil');
 		await createVerifiedUser(email, 'abc12345');
 		await signInViaEmulator(page, email, 'abc12345');
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Hesabım ve güvenlik');
 		await page.getByRole('button', { name: 'Hesabımı ve tüm verilerimi sil' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Onay için şifren', { exact: true }).fill('abc12345');
@@ -134,7 +140,7 @@ test.describe('emülatörle', () => {
 			}
 		]);
 		await signInViaEmulator(page, email, 'abc12345');
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Hesabım ve güvenlik');
 		await page.getByRole('button', { name: 'Hesabımı ve tüm verilerimi sil' }).click();
 		const dialog = page.getByRole('dialog');
 		await dialog.getByLabel('Onay için şifren', { exact: true }).fill('abc12345');

@@ -4,7 +4,7 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import Icon from '#lib/ui/Icon.svelte';
-	import NoteForm, { type NoteFormData } from '#lib/ui/NoteForm.svelte';
+	import type { NoteFormData } from '#lib/ui/NoteForm.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { bookById, library } from '#lib/books/store.svelte.ts';
@@ -47,7 +47,9 @@
 {#if book}
 	<h1>Not ekle</h1>
 	<p class="bk">{book.title}</p>
-	<NoteForm pageCount={book.pageCount} onsubmit={save} />
+	{#await import('#lib/ui/NoteForm.svelte') then { default: NoteForm }}
+		<NoteForm pageCount={book.pageCount} onsubmit={save} />
+	{/await}
 {:else if library.loaded}
 	<section class="nf">
 		<h1>Bu kitap bulunamadı</h1>

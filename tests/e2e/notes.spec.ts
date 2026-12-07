@@ -125,7 +125,8 @@ test.describe('notlar', () => {
 			}
 		]);
 		await signInViaEmulator(page, email, PW);
-		await page.getByRole('link', { name: 'Notlar' }).first().click();
+		await page.getByRole('link', { name: 'Profil', exact: true }).first().click();
+		await page.getByRole('main').getByRole('link', { name: 'Notlarım' }).click();
 		const results = page.getByRole('list', { name: 'Not sonuçları' });
 		await expect(results.getByRole('listitem')).toHaveCount(2);
 		await page.getByLabel('Notlarda ara').fill('ISIK');

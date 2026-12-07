@@ -18,7 +18,7 @@ test('ilk açılışta dört tanıtım sayfası bir kez görünür', async ({ pa
 	await expect(page.getByLabel('E-posta')).toBeVisible();
 	await page.reload();
 	await expect(page.getByLabel('E-posta')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Devam et' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'Devam et', exact: true })).toHaveCount(0);
 });
 
 test('"Atla" tanıtımı kapatır', async ({ page }) => {

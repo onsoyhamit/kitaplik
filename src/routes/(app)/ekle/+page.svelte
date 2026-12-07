@@ -2,7 +2,6 @@
 	import { goto, preloadCode } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import BookForm from '#lib/ui/BookForm.svelte';
 	import CatalogSearch from '#lib/ui/CatalogSearch.svelte';
 	import ScannerView from '#lib/ui/ScannerView.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -106,7 +105,9 @@
 		<p class="note">Bilgiler katalogdan geldi; kontrol edip kaydet.</p>
 	{/if}
 	{#key formKey}
-		<BookForm {initial} shelves={shelves.list} {duplicateOf} onsubmit={save} />
+		{#await import('#lib/ui/BookForm.svelte') then { default: BookForm }}
+			<BookForm {initial} shelves={shelves.list} {duplicateOf} onsubmit={save} />
+		{/await}
 	{/key}
 </section>
 

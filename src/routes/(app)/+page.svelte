@@ -3,7 +3,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Masthead from '#lib/ui/Masthead.svelte';
-	import ShelfDialog from '#lib/ui/ShelfDialog.svelte';
+	import { tick } from 'svelte';
+	import type ShelfDialog from '#lib/ui/ShelfDialog.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { countUp } from '#lib/ui/motion.ts';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
@@ -52,6 +53,19 @@
 	);
 
 	let shelfDialog = $state<ShelfDialog>();
+	// Raf penceresi ilk açılışta indirilir.
+	let Dialog = $state.raw<typeof ShelfDialog>();
+	async function openShelf(id: string) {
+		try {
+			Dialog ??= (await import('#lib/ui/ShelfDialog.svelte')).default;
+		} catch (e) {
+			console.warn('Raf penceresi yüklenemedi.', e);
+			showToast({ message: 'Raf açılamadı. Bağlantını kontrol edip tekrar dene.' });
+			return;
+		}
+		await tick();
+		shelfDialog?.open(id);
+	}
 	let newDialog = $state<HTMLDialogElement>();
 	let newName = $state('');
 	let newError = $state<string | undefined>();
@@ -91,7 +105,7 @@
 	{:else}
 		<div class="stat5" style="--k:1">
 			{#each cells as c (c.label)}
-				<button type="button" onclick={() => show(c.status)} aria-label="{c.label}: {c.n} kitap">
+				<button type="button" onclick={() => show(c.status)} aria-label="{c.n} {c.label}">
 					<b style:color={c.tone} use:countUp={c.n}>{c.n}</b>
 					<span>{c.label}</span>
 				</button>
@@ -107,12 +121,7 @@
 		<ul class="shelves" style="--k:4" aria-label="Raflar">
 			{#each rows as s (s.id)}
 				<li class="shf">
-					<button
-						type="button"
-						class="shh"
-						onclick={() => shelfDialog?.open(s.id)}
-						aria-label="{s.name} rafını aç"
-					>
+					<button type="button" class="shh" onclick={() => openShelf(s.id)} aria-label="{s.name} rafını aç">
 						<span class="nm">{s.name}</span><span class="shc">{s.count}</span>
 					</button>
 					<div class="shb" data-noswipe>
@@ -139,7 +148,7 @@
 	{/if}
 </div>
 
-<ShelfDialog bind:this={shelfDialog} {uid} />
+{#if Dialog}<Dialog bind:this={shelfDialog} {uid} />{/if}
 
 <dialog class="new" bind:this={newDialog} aria-labelledby="new-h">
 	<form onsubmit={saveNew} novalidate>

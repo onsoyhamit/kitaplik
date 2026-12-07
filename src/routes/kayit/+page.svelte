@@ -5,7 +5,6 @@
 	import TextField from '#lib/ui/TextField.svelte';
 	import PasswordField from '#lib/ui/PasswordField.svelte';
 	import GoogleMark from '#lib/ui/GoogleMark.svelte';
-	import LegalText from '#lib/ui/LegalText.svelte';
 	import { registerWithEmail, signInWithGoogle } from '#lib/auth/session.svelte.ts';
 	import { authErrorMessage, errorCode } from '#lib/auth/errors.ts';
 	import { validatePassword } from '#lib/auth/password.ts';
@@ -116,7 +115,9 @@
 	</div>
 	<details>
 		<summary>Gizlilik politikası, kullanım şartları ve izinler</summary>
-		<LegalText />
+		{#await import('#lib/ui/LegalText.svelte') then { default: LegalText }}
+			<LegalText />
+		{/await}
 	</details>
 </AuthCard>
 

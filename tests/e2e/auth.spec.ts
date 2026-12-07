@@ -25,6 +25,20 @@ test.describe('emülatörsüz', () => {
 		await expect(page.getByText('Şifre en az bir rakam içermeli.')).toBeVisible();
 	});
 
+	test('kayıt, şifre tekrarı ve onay olmadan yapılmaz', async ({ page }) => {
+		await page.goto('/kayit');
+		await page.getByLabel('Adın').fill('Ali');
+		await page.getByLabel('E-posta').fill('ali@test.dev');
+		await page.getByLabel('Şifre', { exact: true }).fill('abc12345');
+		await page.getByLabel('Şifre tekrar', { exact: true }).fill('abc12346');
+		await page.getByRole('button', { name: 'Kayıt ol' }).click();
+		await expect(page.getByText('Şifreler aynı değil.')).toBeVisible();
+		await expect(page.getByRole('alert')).toContainText('kabul et');
+		await page.getByText('Gizlilik politikası, kullanım şartları ve izinler').click();
+		await expect(page.getByRole('heading', { name: 'Gizlilik Politikası' })).toBeVisible();
+		await expect(page).toHaveURL(/\/kayit$/);
+	});
+
 	test('şifre göster/gizle', async ({ page }) => {
 		await page.goto('/giris');
 		const pw = page.getByLabel('Şifre', { exact: true });
@@ -53,6 +67,8 @@ test.describe('emülatörle', () => {
 		await page.getByLabel('Adın').fill('Ayşe');
 		await page.getByLabel('E-posta').fill(email);
 		await page.getByLabel('Şifre', { exact: true }).fill('abc12345');
+		await page.getByLabel('Şifre tekrar', { exact: true }).fill('abc12345');
+		await page.getByRole('checkbox', { name: /kabul ediyorum/ }).check();
 		await page.getByRole('button', { name: 'Kayıt ol' }).click();
 		await expect(page).toHaveURL(/\/dogrula$/);
 		await verifyEmail(email);

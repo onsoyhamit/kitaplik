@@ -15,7 +15,18 @@ test.describe('dar ekran', () => {
 		const [id] = await seedBooks(uid, [{ title: 'Dune' }]);
 		await signInViaEmulator(page, email, PW);
 		const book = `/kitap/${id}`;
-		const paths = ['/', '/ekle', '/ekle/seri', '/odunc', '/notlar', '/raflar', '/cop', '/profil'];
+		const paths = [
+			'/',
+			'/kutuphane',
+			'/istatistik',
+			'/ekle',
+			'/ekle/seri',
+			'/odunc',
+			'/notlar',
+			'/raflar',
+			'/cop',
+			'/profil'
+		];
 		for (const path of [...paths, book, `${book}/duzenle`, `${book}/not`, `${book}/odunc`]) {
 			await page.goto(path);
 			await expect(page.getByRole('heading').first()).toBeVisible();
@@ -23,5 +34,10 @@ test.describe('dar ekran', () => {
 			const width = await page.evaluate(() => document.documentElement.scrollWidth);
 			expect.soft(width, path).toBeLessThanOrEqual(360);
 		}
+		await page.goto('/profil');
+		for (const summary of await page.locator('summary').all()) await summary.click();
+		await page.waitForTimeout(500);
+		const open = await page.evaluate(() => document.documentElement.scrollWidth);
+		expect.soft(open, '/profil (bölümler açık)').toBeLessThanOrEqual(360);
 	});
 });

@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
+import {
+	createVerifiedUser,
+	requireEmulator,
+	signInViaEmulator,
+	uniqueEmail,
+	openProfile
+} from './helpers.ts';
 import { readBookAsAdmin } from './books-helpers.ts';
 
 const PW = 'abc12345';
@@ -24,7 +30,7 @@ test.describe('gönderilmemiş değişiklikle çıkış', () => {
 		await expect(page.getByRole('heading', { level: 1, name: 'Gönderilmemiş Kitap' })).toBeVisible();
 		const id = page.url().split('/').at(-1)!;
 
-		await page.getByRole('link', { name: 'Profil' }).first().click();
+		await openProfile(page, 'Hesabım ve güvenlik');
 		await page.getByRole('button', { name: 'Çıkış yap' }).click();
 		const dlg = page.getByRole('dialog');
 		await expect(dlg.getByText('Henüz gönderilmemiş değişiklikler var')).toBeVisible();

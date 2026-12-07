@@ -5,8 +5,6 @@
 	import Cover from '#lib/ui/Cover.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import StatusPicker from '#lib/ui/StatusPicker.svelte';
-	import LoanCard from '#lib/ui/LoanCard.svelte';
-	import NotesCard from '#lib/ui/NotesCard.svelte';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { bookById, library } from '#lib/books/store.svelte.ts';
@@ -211,8 +209,12 @@
 			</ul>
 		{/if}
 
-		<LoanCard bookId={book.id} {uid} />
-		<NotesCard bookId={book.id} />
+		{#await import('#lib/ui/LoanCard.svelte') then { default: LoanCard }}
+			<LoanCard bookId={book.id} {uid} />
+		{/await}
+		{#await import('#lib/ui/NotesCard.svelte') then { default: NotesCard }}
+			<NotesCard bookId={book.id} />
+		{/await}
 
 		{#if !book.link1000kitap}
 			<div class="hint">

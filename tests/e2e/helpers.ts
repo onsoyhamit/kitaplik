@@ -54,6 +54,15 @@ export async function createVerifiedUser(email: string, password: string, displa
 	return localId;
 }
 
+/** Profil'e gider ve istenen açılır bölümü açar. */
+export async function openProfile(
+	page: Page,
+	section: 'Veriler' | 'Uygulama görünümü' | 'Hesabım ve güvenlik'
+): Promise<void> {
+	await page.getByRole('link', { name: 'Profil', exact: true }).first().click();
+	await page.locator('summary', { hasText: section }).click();
+}
+
 /** Arayüzden e-posta/şifreyle girip kitap listesini (Kütüphane'm sekmesi) açar. */
 export async function signInViaEmulator(page: Page, email: string, password: string): Promise<void> {
 	await page.goto('/giris');
