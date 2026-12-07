@@ -9,6 +9,7 @@ import {
 	type Firestore
 } from 'firebase/firestore';
 import { emulated, getApp } from './app.ts';
+import { emulatorHost } from './config.ts';
 
 let db: Firestore | undefined;
 
@@ -17,7 +18,7 @@ export function getDb(): Firestore {
 		db = initializeFirestore(getApp(), {
 			localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
 		});
-		if (emulated) connectFirestoreEmulator(db, 'localhost', 8080);
+		if (emulated) connectFirestoreEmulator(db, emulatorHost(globalThis.location?.hostname), 8080);
 	}
 	return db;
 }

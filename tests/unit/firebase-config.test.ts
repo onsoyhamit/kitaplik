@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { readFirebaseConfig } from '#lib/firebase/config.ts';
+import { describe, expect, it, test } from 'vitest';
+import { emulatorHost, readFirebaseConfig } from '#lib/firebase/config.ts';
 
 const fullEnv = {
 	PUBLIC_FIREBASE_API_KEY: 'key',
@@ -26,4 +26,14 @@ test('tam yapılandırmayı döndürür', () => {
 	expect(c.apiKey).toBe('key');
 	expect(c.storageBucket).toBe('kitapligim55.firebasestorage.app');
 	expect(c.appId).toBe('1:1:web:1');
+});
+
+describe('emulatorHost', () => {
+	it('sayfa telefondan ağ adresiyle açılınca emülatöre de o adresle bağlanır', () => {
+		expect(emulatorHost('192.168.1.105')).toBe('192.168.1.105');
+	});
+	it('adres bilinmiyorsa localhost kullanır', () => {
+		expect(emulatorHost('')).toBe('localhost');
+		expect(emulatorHost(undefined)).toBe('localhost');
+	});
 });

@@ -6,7 +6,7 @@ import {
 	initializeAuth,
 	type Auth
 } from 'firebase/auth';
-import { readFirebaseConfig, useEmulators } from './config.ts';
+import { emulatorHost, readFirebaseConfig, useEmulators } from './config.ts';
 import { resolveAuthDomain } from './auth-domain.ts';
 
 const env = import.meta.env as unknown as Record<string, string | undefined>;
@@ -42,7 +42,10 @@ export function getAuthClient(): Auth {
 		// yalnız Google ile girişte çağrılara verilir (session.svelte.ts).
 		auth = initializeAuth(getApp(), { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
 		auth.languageCode = 'tr';
-		if (emulated) connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+		if (emulated)
+			connectAuthEmulator(auth, `http://${emulatorHost(globalThis.location?.hostname)}:9099`, {
+				disableWarnings: true
+			});
 	}
 	return auth;
 }

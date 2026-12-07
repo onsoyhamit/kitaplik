@@ -20,3 +20,6 @@ export function readFirebaseConfig(env: Record<string, string | undefined>): Fir
 }
 
 export const useEmulators = (env: Record<string, string | undefined>) => env.PUBLIC_USE_EMULATORS === 'true';
+
+/** Emülatör adresi: sayfa hangi adresle açıldıysa o (telefondan ağ adresiyle denemek için), yoksa localhost. */
+export const emulatorHost = (hostname: string | undefined) => hostname || 'localhost';
