@@ -1,14 +1,19 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import type { Book } from '#lib/books/model.ts';
 	import Cover from './Cover.svelte';
 	import StatusDot from './StatusDot.svelte';
 
 	let { book, i = 0, lentTo }: { book: Book; i?: number; lentTo?: string } = $props();
+	const href = $derived(resolve('/(app)/kitap/[id]', { id: book.id }));
 </script>
 
 <li class="bk" class:anim={i < 12} style:--i={i} data-book-row>
-	<a href={resolve('/(app)/kitap/[id]', { id: book.id })}>
+	<a
+		href={resolve('/(app)/kitap/[id]', { id: book.id })}
+		aria-current={page.url.pathname === href ? 'page' : undefined}
+	>
 		<Cover {book} />
 		<div class="bt">
 			<h3 class="t">{book.title}</h3>
@@ -48,6 +53,13 @@
 		color: inherit;
 		text-decoration: none;
 		min-height: var(--tap);
+	}
+	a[aria-current='page'] {
+		margin: 0 -10px;
+		padding: 12px 10px;
+		border-radius: var(--r-sm);
+		background: var(--surface);
+		box-shadow: inset 3px 0 0 var(--accent);
 	}
 	a:focus-visible {
 		outline: 2px solid var(--accent);

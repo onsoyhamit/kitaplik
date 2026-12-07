@@ -57,7 +57,7 @@ test.describe('yedek', () => {
 			.poll(async () => (await listDocsAsAdmin(uid, 'books')).map((b) => b.title))
 			.toEqual(['Huzur']);
 		await page.getByRole('link', { name: 'Kitaplar' }).first().click();
-		await expect(page.getByText('Huzur')).toBeVisible();
+		await expect(page.getByRole('link', { name: /Huzur/ })).toBeVisible();
 	});
 
 	test('yedek olmayan dosya açık bir mesajla reddedilir', async ({ page }) => {

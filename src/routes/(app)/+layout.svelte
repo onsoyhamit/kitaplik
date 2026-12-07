@@ -1,6 +1,74 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import AppShell from '#lib/ui/AppShell.svelte';
+	import BookList from '#lib/ui/BookList.svelte';
 	let { children } = $props();
+
+	// Masaüstünde (≥ 1024 px) kitaplık bölümü iki sütun: solda liste (kendi kaydırmasıyla, kitaptan kitaba
+	// geçişte yerinde kalır), sağda seçili kitap. Telefonda her sayfa tek başına.
+	const query = typeof matchMedia === 'function' ? matchMedia('(min-width: 1024px)') : undefined;
+	let wide = $state(query?.matches ?? false);
+	$effect(() => {
+		if (!query) return;
+		const on = () => (wide = query.matches);
+		query.addEventListener('change', on);
+		return () => query.removeEventListener('change', on);
+	});
+	const home = $derived(page.route.id === '/(app)');
+	const split = $derived(wide && (home || (page.route.id ?? '').startsWith('/(app)/kitap/[id]')));
 </script>
 
-<AppShell>{@render children()}</AppShell>
+<AppShell wide={split}>
+	{#if split}
+		<div class="split">
+			<aside class="pane" data-list-pane aria-label="Kitap listesi">
+				<BookList />
+			</aside>
+			<section class="detail">
+				{#if home}
+					<div class="pick">
+						<p>Bir kitap seç</p>
+						<p class="muted">Ayrıntısı burada açılır.</p>
+					</div>
+				{:else}
+					{@render children()}
+				{/if}
+			</section>
+		</div>
+	{:else}
+		{@render children()}
+	{/if}
+</AppShell>
+
+<style>
+	.split {
+		display: grid;
+		grid-template-columns: 380px minmax(0, 1fr);
+		gap: 32px;
+		align-items: start;
+	}
+	.pane {
+		position: sticky;
+		top: 24px;
+		max-height: calc(100dvh - 48px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-right: 8px;
+	}
+	.detail {
+		min-width: 0;
+		max-width: 640px;
+	}
+	.pick {
+		margin-top: 96px;
+		text-align: center;
+		font: 600 var(--fs-22) var(--font-head);
+	}
+	.pick p {
+		margin: 0 0 6px;
+	}
+	.muted {
+		color: var(--muted);
+		font: var(--fs-16) var(--font-body);
+	}
+</style>

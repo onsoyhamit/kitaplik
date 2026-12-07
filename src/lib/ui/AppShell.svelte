@@ -16,7 +16,7 @@
 	import Icon from './Icon.svelte';
 	import Toast from './Toast.svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let { children, wide = false }: { children: Snippet; wide?: boolean } = $props();
 
 	const active = (href: string) =>
 		href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
@@ -40,7 +40,7 @@
 		</a>
 	</nav>
 
-	<main class="content">{@render children()}</main>
+	<main class="content" class:wide>{@render children()}</main>
 	<Toast />
 
 	<nav class="tabs" aria-label="Sekmeler">
@@ -162,6 +162,9 @@
 			max-width: 1040px;
 			width: 100%;
 			padding: 24px 28px 40px;
+		}
+		.content.wide {
+			max-width: 1120px;
 		}
 	}
 </style>
