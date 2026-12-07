@@ -37,6 +37,21 @@ test.describe('masaüstü yerleşimi', () => {
 		expect(await pane.evaluate((el) => el.scrollTop)).toBe(before);
 	});
 
+	test('masaüstünde listeden klavyeyle kitap açılınca odak ayrıntıya geçer', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'masaüstü yerleşimi');
+		const email = uniqueEmail('yanodak');
+		const uid = await createVerifiedUser(email, 'abc12345');
+		await seedBooks(uid, [{ title: 'Huzur' }, { title: 'Dune' }]);
+		await signInViaEmulator(page, email, 'abc12345');
+		await page.getByRole('link', { name: /Huzur/ }).focus();
+		await page.keyboard.press('Enter');
+		await expect(page.getByRole('heading', { level: 1, name: 'Huzur' })).toBeVisible();
+		// Odak listede kalsaydı "Düzenle"ye varmak için bütün listeyi Tab'la geçmek gerekirdi.
+		await expect(page.getByRole('region', { name: 'Kitap ayrıntısı' })).toBeFocused();
+		await page.keyboard.press('Tab');
+		await expect(page.getByRole('link', { name: 'Geri' })).toBeFocused();
+	});
+
 	test('telefonda detayda liste yok', async ({ page, isMobile }) => {
 		test.skip(!isMobile, 'telefon yerleşimi');
 		const email = uniqueEmail('tekbolme');

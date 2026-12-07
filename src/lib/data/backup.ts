@@ -112,8 +112,22 @@ const okId = (v: unknown): v is string =>
 	v !== '..' &&
 	!/^__.*__$/.test(v);
 const STATUSES: BookStatus[] = ['unread', 'reading', 'read'];
+/** Yalnız https adresi (javascript:, data:, http: düşer); formdaki kuralla aynı. */
+const https = (v: unknown, max: number) => {
+	const s = str(v, max);
+	return /^https:\/\//.test(s) ? s : '';
+};
+const link1000 = (v: unknown) => {
+	const s = str(v, 500);
+	return s.startsWith('https://1000kitap.com/') ? s : '';
+};
+/** Yalnız bu kullanıcının dosya yolu (başka kullanıcının dosyasını silmeye yol açmasın). */
+const ownPath = (v: unknown, uid: string) => {
+	const s = str(v, 300);
+	return s.startsWith(`users/${uid}/`) && !s.split('/').includes('..') ? s : '';
+};
 
-function toBook(r: Raw): Book | null {
+function toBook(r: Raw, uid: string): Book | null {
 	const title = str(r.title, 200);
 	if (!okId(r.id) || !title) return null;
 	const isbn = cleanIsbn(typeof r.isbn === 'string' ? r.isbn : '');
@@ -129,11 +143,11 @@ function toBook(r: Raw): Book | null {
 		startedAt: date(r.startedAt),
 		finishedAt: date(r.finishedAt),
 		shelfIds: strList(r.shelfIds, 20, 128).filter(okId),
-		link1000kitap: str(r.link1000kitap, 500),
-		coverPath: str(r.coverPath, 300),
-		coverThumbUrl: str(r.coverThumbUrl, 1000),
-		coverFullUrl: str(r.coverFullUrl, 1000),
-		coverUrlExternal: str(r.coverUrlExternal, 1000),
+		link1000kitap: link1000(r.link1000kitap),
+		coverPath: ownPath(r.coverPath, uid),
+		coverThumbUrl: https(r.coverThumbUrl, 1000),
+		coverFullUrl: https(r.coverFullUrl, 1000),
+		coverUrlExternal: https(r.coverUrlExternal, 1000),
 		createdAt: date(r.createdAt),
 		updatedAt: null,
 		deletedAt: date(r.deletedAt)
@@ -151,16 +165,22 @@ function toShelf(r: Raw, i: number): BackupShelf | null {
 	};
 }
 
-function toNote(r: Raw): Note | null {
+function toNote(r: Raw, uid: string): Note | null {
 	if (!okId(r.id) || !okId(r.bookId)) return null;
-	const photoPaths = strList(r.photoPaths, 6, 300);
+	// Yol ve adres aynı sıradaki çifttir: biri geçersizse ikisi birden düşer.
+	const paths = Array.isArray(r.photoPaths) ? r.photoPaths : [];
+	const urls = Array.isArray(r.photoUrls) ? r.photoUrls : [];
+	const pairs = paths
+		.map((p, i) => [ownPath(p, uid), https(urls[i], 1000)])
+		.filter(([p, u]) => p && u)
+		.slice(0, 6);
 	return {
 		id: r.id,
 		bookId: r.bookId,
 		text: typeof r.text === 'string' ? r.text.slice(0, 5000) : '',
 		page: pages(r.page),
-		photoPaths,
-		photoUrls: strList(r.photoUrls, 6, 1000),
+		photoPaths: pairs.map(([p]) => p),
+		photoUrls: pairs.map(([, u]) => u),
 		createdAt: date(r.createdAt),
 		updatedAt: null
 	};
@@ -188,8 +208,11 @@ function toPerson(r: Raw): Person | null {
 	return { id: r.id, name, createdAt: date(r.createdAt) };
 }
 
-/** Yedek dosyasını okur ve temizler; kurallara uymayan kayıtlar atlanır (sayısı döner). */
-export function parseBackup(text: string): ParseResult {
+/**
+ * Yedek dosyasını okur ve temizler; kurallara uymayan kayıtlar atlanır (sayısı döner). Bağlantılar formdaki
+ * kurallarla, dosya yolları yalnız `uid` kullanıcısınınkilerle sınırlanır.
+ */
+export function parseBackup(text: string, uid: string): ParseResult {
 	let raw: unknown;
 	try {
 		raw = JSON.parse(text);
@@ -210,9 +233,9 @@ export function parseBackup(text: string): ParseResult {
 		return out;
 	};
 	const data: BackupData = {
-		books: take(raw.books, toBook),
+		books: take(raw.books, (r) => toBook(r, uid)),
 		shelves: take(raw.shelves, toShelf),
-		notes: take(raw.notes, toNote),
+		notes: take(raw.notes, (r) => toNote(r, uid)),
 		loans: take(raw.loans, toLoan),
 		people: take(raw.people, toPerson)
 	};

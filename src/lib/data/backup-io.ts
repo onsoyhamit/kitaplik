@@ -1,5 +1,12 @@
 // Yedeği depolardan toplar, Firestore'a geri yükler; CSV'den kitap ekler. Profil sayfası tembel yükler.
-import { doc, serverTimestamp, writeBatch, type DocumentReference } from 'firebase/firestore';
+import {
+	collection,
+	doc,
+	getDocsFromServer,
+	serverTimestamp,
+	writeBatch,
+	type DocumentReference
+} from 'firebase/firestore';
 import { getDb } from '../firebase/db.ts';
 import { library } from '../books/store.svelte.ts';
 import { shelves } from '../books/shelves.svelte.ts';
@@ -10,8 +17,14 @@ import { validateBookInput } from '../books/validate.ts';
 import { createBook, newBookId } from '../books/write.ts';
 import type { BackupData } from './backup.ts';
 
-/** Bu cihazda yüklü bütün kayıtlar (çöptekiler dahil). */
+/** Kayıtların hepsi yüklendi mi (yüklenmeden alınan yedek eksik olur). */
+export function backupReady(): boolean {
+	return library.loaded && shelves.loaded && notes.loaded && loans.loaded;
+}
+
+/** Bu cihazda yüklü bütün kayıtlar (çöptekiler dahil). Kayıtlar yüklenmeden çağrılırsa hata verir. */
 export function collectBackup(): BackupData {
+	if (!backupReady()) throw new Error('Kayıtlar henüz yüklenmedi.');
 	return {
 		books: library.books,
 		shelves: shelves.list.map((s) => ({ id: s.id, name: s.name, order: s.order, createdAt: null })),
@@ -31,13 +44,14 @@ const BATCH = 400;
 export async function restoreBackup(uid: string, data: BackupData): Promise<number> {
 	const db = getDb();
 	const now = Date.now();
-	const have = {
-		books: new Set(library.books.map((b) => b.id)),
-		shelves: new Set(shelves.list.map((s) => s.id)),
-		notes: new Set(notes.list.map((n) => n.id)),
-		loans: new Set(loans.list.map((l) => l.id)),
-		people: new Set(loans.people.map((p) => p.id))
-	};
+	// Hangi kaydın var olduğu sunucudan okunur: cihazdaki kopya eksik ya da eski olabilir; var olan kayda
+	// oluşturma zamanıyla yazmak kurallarca reddedilir.
+	const ids = async (col: string) =>
+		new Set((await getDocsFromServer(collection(db, 'users', uid, col))).docs.map((d) => d.id));
+	const [books, shelfIds, noteIds, loanIds, people] = await Promise.all(
+		['books', 'shelves', 'notes', 'loans', 'people'].map(ids)
+	);
+	const have = { books, shelves: shelfIds, notes: noteIds, loans: loanIds, people };
 	const ops: [DocumentReference, Record<string, unknown>, boolean][] = [];
 	const put = (
 		col: keyof typeof have,

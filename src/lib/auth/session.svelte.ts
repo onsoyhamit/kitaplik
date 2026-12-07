@@ -162,14 +162,24 @@ export function initSession(): void {
 	started = true;
 	const auth = getAuthClient();
 	onAuthStateChanged(auth, apply);
-	// iOS ana ekran uygulamasında Google yönlendirmesinden dönüş (yalnız yönlendirme başlatıldıysa sorulur).
-	if (typeof sessionStorage === 'undefined' || !takeRedirectPending(sessionStorage, Date.now())) return;
+	// Google yönlendirmesinden dönüş. Sonuç her açılışta sorulur: Firebase bekleyen yönlendirme yoksa iframe
+	// yüklemeden hemen döner (ucuz); bizim işaretimiz (zaman aşımı, depolama yok) kaybolsa da giriş kaybolmaz.
+	// Hata yalnız yönlendirmeden dönüldüğü bilinirse gösterilir.
+	const fromRedirect =
+		typeof sessionStorage !== 'undefined' && takeRedirectPending(sessionStorage, Date.now());
 	getRedirectResult(auth, resolver)
 		.then((r) => {
-			if (r?.operationType === 'reauthenticate' && takePendingDelete(sessionStorage, r.user.uid, Date.now()))
+			if (
+				r?.operationType === 'reauthenticate' &&
+				typeof sessionStorage !== 'undefined' &&
+				takePendingDelete(sessionStorage, r.user.uid, Date.now())
+			)
 				session.pendingDelete = true;
 		})
-		.catch((e) => (session.redirectError = e));
+		.catch((e) => {
+			if (fromRedirect) session.redirectError = e;
+			else console.warn('Google yönlendirme sonucu okunamadı.', e);
+		});
 }
 
 function googleProvider(): GoogleAuthProvider {
@@ -186,10 +196,19 @@ function authNow() {
 
 export async function signInWithGoogle(): Promise<void> {
 	const auth = authNow();
-	if (detectGoogleMethod() === 'redirect') {
+	const redirect = async () => {
 		markRedirectPending(sessionStorage, Date.now());
 		await signInWithRedirect(auth, googleProvider(), resolver);
-	} else await signInWithPopup(auth, googleProvider(), resolver);
+	};
+	if (detectGoogleMethod() === 'redirect') return redirect();
+	try {
+		await signInWithPopup(auth, googleProvider(), resolver);
+	} catch (e) {
+		// Safari ve mobil tarayıcılar pencereyi engelleyebilir (Auth iframe'i tıklamadan sonra yüklenir):
+		// o zaman aynı sekmede Google'a gidilir.
+		if (errorCode(e) === 'auth/popup-blocked') return redirect();
+		throw e;
+	}
 }
 
 export async function signInWithEmail(email: string, password: string): Promise<void> {
@@ -295,14 +314,20 @@ export async function deleteAccount(password?: string): Promise<void> {
 	if (signInMethod(u) === 'password') {
 		if (!password) throw Object.assign(new Error('Şifre gerekli'), { code: 'auth/missing-password' });
 		await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email ?? '', password));
-	} else if (detectGoogleMethod() === 'redirect') {
-		// Sayfa Google'a gider; dönüşte initSession silme onayını yeniden sorar.
-		markPendingDelete(sessionStorage, u.uid, Date.now());
-		markRedirectPending(sessionStorage, Date.now());
-		await reauthenticateWithRedirect(u, googleProvider(), resolver);
-		return;
 	} else {
-		await reauthenticateWithPopup(u, googleProvider(), resolver);
+		// Sayfa Google'a gider; dönüşte initSession silme onayını yeniden sorar.
+		const redirect = async () => {
+			markPendingDelete(sessionStorage, u.uid, Date.now());
+			markRedirectPending(sessionStorage, Date.now());
+			await reauthenticateWithRedirect(u, googleProvider(), resolver);
+		};
+		if (detectGoogleMethod() === 'redirect') return redirect();
+		try {
+			await reauthenticateWithPopup(u, googleProvider(), resolver);
+		} catch (e) {
+			if (errorCode(e) === 'auth/popup-blocked') return redirect(); // bkz. signInWithGoogle
+			throw e;
+		}
 	}
 	await eraseAccount(u);
 }

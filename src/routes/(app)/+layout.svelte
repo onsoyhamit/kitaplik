@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { preloadCode } from '$app/navigation';
+	import { afterNavigate, preloadCode } from '$app/navigation';
 	import AppShell from '#lib/ui/AppShell.svelte';
 	import BookList from '#lib/ui/BookList.svelte';
 	let { children } = $props();
@@ -37,6 +37,12 @@
 	});
 	const home = $derived(page.route.id === '/(app)');
 	const split = $derived(wide && (home || (page.route.id ?? '').startsWith('/(app)/kitap/[id]')));
+	// Yan yana görünümde gezinince odak ayrıntıya geçer; yoksa sayfa başına döner ve klavyeyle ayrıntıya varmak
+	// için bütün liste Tab'la geçilir.
+	let detail = $state<HTMLElement>();
+	afterNavigate((nav) => {
+		if (split && !home && nav.type !== 'enter') detail?.focus({ preventScroll: true });
+	});
 </script>
 
 <AppShell wide={split}>
@@ -45,7 +51,7 @@
 			<aside class="pane" data-list-pane aria-label="Kitap listesi">
 				<BookList />
 			</aside>
-			<section class="detail">
+			<section class="detail" bind:this={detail} tabindex="-1" aria-label="Kitap ayrıntısı">
 				{#if home}
 					<div class="pick">
 						<p>Bir kitap seç</p>
@@ -79,6 +85,9 @@
 	.detail {
 		min-width: 0;
 		max-width: 640px;
+	}
+	.detail:focus {
+		outline: none;
 	}
 	.pick {
 		margin-top: 96px;

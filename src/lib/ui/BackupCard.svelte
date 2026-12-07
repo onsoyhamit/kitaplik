@@ -3,6 +3,10 @@
 	import Button from './Button.svelte';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 	import type { BackupData } from '#lib/data/backup.ts';
+	import { library } from '#lib/books/store.svelte.ts';
+	import { shelves } from '#lib/books/shelves.svelte.ts';
+	import { notes } from '#lib/notes/store.svelte.ts';
+	import { loans } from '#lib/loans/store.svelte.ts';
 
 	let { uid, k = 0 }: { uid: string; k?: number } = $props();
 
@@ -14,6 +18,8 @@
 	let pendingSkipped = $state(0);
 	let confirm = $state<ConfirmDialog>();
 	let jsonInput = $state<HTMLInputElement>();
+	// Kayıtlar yüklenmeden indirilen yedek eksik olur; CSV'deki yinelenen kitaplar da tanınmaz.
+	const ready = $derived(library.loaded && shelves.loaded && notes.loaded && loans.loaded);
 	let csvInput = $state<HTMLInputElement>();
 
 	const mods = () => Promise.all([import('#lib/data/backup.ts'), import('#lib/data/backup-io.ts')]);
@@ -54,7 +60,7 @@
 		input.value = '';
 		if (!file) return;
 		const [b] = await mods();
-		const r = b.parseBackup(await file.text());
+		const r = b.parseBackup(await file.text(), uid);
 		if (!r.ok) {
 			error = r.error;
 			return;
@@ -106,10 +112,10 @@
 <section class="card" style="--k:{k}" aria-labelledby="h-yedek">
 	<h2 id="h-yedek">Yedek</h2>
 	<div class="grid">
-		<Button onclick={downloadJson}>Yedeği indir (JSON)</Button>
-		<Button onclick={downloadCsv}>Kitap listesini indir (CSV)</Button>
+		<Button onclick={downloadJson} disabled={!ready}>Yedeği indir (JSON)</Button>
+		<Button onclick={downloadCsv} disabled={!ready}>Kitap listesini indir (CSV)</Button>
 		<Button onclick={() => jsonInput?.click()} disabled={!online || busy} {busy}>Yedekten geri yükle</Button>
-		<Button onclick={() => csvInput?.click()}>CSV'den kitap ekle</Button>
+		<Button onclick={() => csvInput?.click()} disabled={!ready}>CSV'den kitap ekle</Button>
 	</div>
 	<input
 		bind:this={jsonInput}
@@ -129,6 +135,7 @@
 		tabindex="-1"
 		onchange={pickCsv}
 	/>
+	{#if !ready}<p class="hint">Kayıtlar yükleniyor…</p>{/if}
 	{#if !online}<p class="hint">Yedekten geri yüklemek için internet gerekiyor.</p>{/if}
 	<p class="hint">
 		Yedek; kitapları, rafları, notları ve ödünç kayıtlarını içerir. Fotoğraf dosyaları girmez.

@@ -86,6 +86,8 @@ export default defineConfig({
 					environment: 'node',
 					fileParallelism: false,
 					testTimeout: 20000,
+					// Soğuk emülatörde giriş + ilk dinleme 10 sn'yi aşabiliyor (kanca içindeki beklemeler 15 sn).
+					hookTimeout: 30000,
 					env: { PUBLIC_USE_EMULATORS: 'true' }
 				}
 			}

@@ -79,7 +79,7 @@ test(
 			deletedAt: null
 		});
 		await waitFor(() => library.books.some((b) => b.id === 'k2'));
-		const r = parseBackup(JSON.stringify(BACKUP));
+		const r = parseBackup(JSON.stringify(BACKUP), uid);
 		if (!r.ok) throw new Error(r.error);
 		const n = await restoreBackup(uid, r.data);
 		expect(n).toBe(6);
@@ -100,7 +100,7 @@ test(
 test('alınan yedek geri okunduğunda aynı kayıtları verir', { timeout: 30_000 }, async () => {
 	await waitFor(() => library.books.some((b) => b.id === 'k1') && notes.list.some((x) => x.id === 'n1'));
 	const text = JSON.stringify(makeBackup(collectBackup()));
-	const r = parseBackup(text);
+	const r = parseBackup(text, uid);
 	expect(r.ok).toBe(true);
 	if (!r.ok) return;
 	expect(r.data.books.map((b) => b.id).sort()).toEqual(['k1', 'k2']);

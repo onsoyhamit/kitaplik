@@ -71,6 +71,16 @@ test.describe('emülatörle', () => {
 		await expect(page.getByRole('alert')).toHaveText(/^E-posta veya şifre hatalı./);
 	});
 
+	test('tarayıcı Google penceresini engellerse aynı sekmede Google sayfasına gidilir', async ({ page }) => {
+		// Safari ve mobil tarayıcılar pencereyi engelleyebilir: hata yerine yönlendirmeyle devam edilmeli.
+		await page.addInitScript(() => {
+			window.open = () => null;
+		});
+		await page.goto('/giris');
+		await page.getByRole('button', { name: 'Google ile devam et' }).click();
+		await expect(page).toHaveURL(/\/auth\/handler/, { timeout: 15_000 });
+	});
+
 	test('Google ile giriş (emülatör hesabı)', async ({ page }) => {
 		await page.goto('/giris');
 		const popupPromise = page.waitForEvent('popup');

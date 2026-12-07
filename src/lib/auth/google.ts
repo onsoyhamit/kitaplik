@@ -21,14 +21,14 @@ const REDIRECT_KEY = 'kitapligim.redirect';
 const REDIRECT_TTL = 10 * 60_000;
 
 /**
- * Google'a yönlendirmeden önce işaretlenir. Dönüş sonucu yalnız işaret varken sorulur: sonucu sormak
- * Google'ın ağır iframe betiğini indirir, her açılışta indirilirse giriş ekranı yavaşlar.
+ * Google'a yönlendirmeden önce işaretlenir. Dönüş sonucu her açılışta sorulur (Firebase bekleyen yönlendirme
+ * yoksa ucuzca döner); bu işaret yalnız dönüşteki hatanın kullanıcıya gösterilip gösterilmeyeceğini belirler.
  */
 export function markRedirectPending(s: Store, now: number): void {
 	try {
 		s.setItem(REDIRECT_KEY, String(now));
 	} catch {
-		// depolama yok: dönüşte sonuç sorulmaz, oturum yine de onAuthStateChanged ile gelir
+		// depolama yok: dönüş sonucu yine sorulur, yalnız hatası gösterilmez
 	}
 }
 
