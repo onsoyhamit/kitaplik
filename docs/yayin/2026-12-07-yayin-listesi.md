@@ -65,7 +65,8 @@ npx firebase deploy --project kitapligim55 --config firebase.legacy.json --only 
 
 ## Bilinen açıklar
 
-`.superpowers/archive/` altındaki her aşama kaydında "Ruling:" ve "minor (deferred)" satırları var. Yayından önce bakılması önerilen başlıcaları:
+Bütün kararlar ve ertelenen küçük bulgular tek dosyada: `docs/yayin/2026-12-07-kararlar-ve-acik-kalanlar.md`. Yayından önce bakılması önerilen başlıcaları:
 
 - Not fotoğraflarında küçük boyut yok (spec §5): detay sayfası fotoğrafın tam boyutunu indirir.
+- Google girişinin yönlendirme dönüşü ve pencere engellenince yönlendirmeye geçiş emülatörde test edildi; gerçek iPhone'da (Safari sekmesi ve ana ekran uygulaması) ve macOS Safari'de, hesap silme onayıyla birlikte denenmeli.
 - Performans: giriş ekranı Lighthouse puanı yavaş ölçüm makinesinde 87–90 (makineye göre ayarlı 97–100); bkz. `docs/perf/README.md`.
