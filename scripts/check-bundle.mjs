@@ -6,6 +6,8 @@ import { join, dirname, resolve, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const LIMIT_KB = 150;
+// Kullanıcı kararı (2026-12-07): sınırın 0,5 KB üstüne kadar tolerans.
+const TOLERANCE_KB = 0.5;
 const root = resolve('build');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 
@@ -51,8 +53,8 @@ for (const f of seen) {
 rows.sort((a, b) => b[1] - a[1]);
 for (const [u, s] of rows.slice(0, 8)) console.log(`  ${(s / 1024).toFixed(1).padStart(6)} KB  ${u}`);
 const kb = total / 1024;
-console.log(`İlk yük JS: ${kb.toFixed(1)} KB gzip (sınır ${LIMIT_KB}) · ${seen.size} dosya`);
-if (seen.size === 0 || !rootNode || kb > LIMIT_KB) {
+console.log(`İlk yük JS: ${kb.toFixed(1)} KB gzip (sınır ${LIMIT_KB} + ${TOLERANCE_KB} tolerans) · ${seen.size} dosya`);
+if (seen.size === 0 || !rootNode || kb > LIMIT_KB + TOLERANCE_KB) {
 	console.error(!rootNode ? 'Kök düzen düğümü (nodes/0) bulunamadı.' : 'Bütçe aşıldı.');
 	process.exit(1);
 }
