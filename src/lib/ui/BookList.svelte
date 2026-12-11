@@ -80,21 +80,19 @@
 		{ value: 'notes' as const, label: 'Notlu', count: notedCount },
 		{ value: 'lent' as const, label: 'Ödünçte', count: lentCount }
 	]);
-	const SORTS: { value: SortKey; label: string }[] = [
-		{ value: 'added', label: 'Eklenme' },
-		{ value: 'title', label: 'Başlık' },
-		{ value: 'author', label: 'Yazar' }
+	const SORTS: { value: `${SortKey}:${1 | -1}`; label: string }[] = [
+		{ value: 'added:1', label: 'Son eklenen' },
+		{ value: 'added:-1', label: 'İlk eklenen' },
+		{ value: 'title:1', label: 'Başlık A–Z' },
+		{ value: 'title:-1', label: 'Başlık Z–A' },
+		{ value: 'author:1', label: 'Yazar A–Z' },
+		{ value: 'author:-1', label: 'Yazar Z–A' }
 	];
-	/** Seçili düğmeye yeniden basınca yön döner (1.x). */
-	function sortBy(key: SortKey) {
-		if (view.sort === key) view.dir = view.dir === 1 ? -1 : 1;
-		else {
-			view.sort = key;
-			view.dir = 1;
-		}
+	function sortBy(value: string) {
+		const [key, dir] = value.split(':');
+		view.sort = key as SortKey;
+		view.dir = dir === '-1' ? -1 : 1;
 	}
-	/** Olağan sıra: eklenmede yeniden eskiye (aşağı ok), adlarda A'dan Z'ye (yukarı ok). */
-	const arrow = $derived((view.sort === 'added') === (view.dir === 1) ? '↓' : '↑');
 </script>
 
 <div class="stg">
@@ -129,23 +127,29 @@
 		</div>
 		<div class="bar" style="--k:3">
 			<span class="muted">{results.length} kitap</span>
-			{#if shelves.list.length}
-				<label class="sort">
-					<Icon name="shelf" size={18} />
-					<span class="sr">Raf</span>
-					<select aria-label="Raf" bind:value={view.shelfId}>
-						<option value={null}>Bütün raflar</option>
-						{#each shelves.list as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+			<span class="tools">
+				{#if shelves.list.length}
+					<label class="sort">
+						<Icon name="shelf" size={18} />
+						<span class="sr">Raf</span>
+						<select aria-label="Raf" bind:value={view.shelfId}>
+							<option value={null}>Bütün raflar</option>
+							{#each shelves.list as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
+						</select>
+					</label>
+				{/if}
+				<!-- Görünen yalnız küçük simge; dokununca telefonun kendi seçim listesi açılır. -->
+				<span class="order">
+					<Icon name="sort" size={18} />
+					<select
+						aria-label="Sırala"
+						value={`${view.sort}:${view.dir}`}
+						onchange={(e) => sortBy(e.currentTarget.value)}
+					>
+						{#each SORTS as s (s.value)}<option value={s.value}>{s.label}</option>{/each}
 					</select>
-				</label>
-			{/if}
-		</div>
-		<div class="srt" style="--k:4" role="group" aria-label="Sırala">
-			{#each SORTS as s (s.value)}
-				<button type="button" aria-pressed={view.sort === s.value} onclick={() => sortBy(s.value)}>
-					{s.label}{#if view.sort === s.value}<span aria-hidden="true"> {arrow}</span>{/if}
-				</button>
-			{/each}
+				</span>
+			</span>
 		</div>
 		{#if library.loaded && results.length === 0}
 			<p class="none">Aramana uyan kitap yok.</p>
@@ -192,29 +196,32 @@
 	.search input::placeholder {
 		color: var(--muted);
 	}
-	/* Vitrindeki sayı kutularıyla aynı dil: tek çerçeve, ince ayraçlar; kaydırmasız 3 × 2. */
+	/* Vitrindeki sayaçlar gibi tek sıra; genişlik ada göre paylaşılır ("Okunmadı" "Notlu"dan geniş). */
 	.filters {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1px;
+		display: flex;
 		margin: 10px 0;
 		border: 1px solid var(--border);
 		border-radius: var(--r-sm);
-		background: var(--border);
 		overflow: hidden;
 	}
 	.filters button {
+		flex: 1 1 auto;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		min-height: 52px;
-		padding: 6px 2px;
+		padding: 6px 0;
 		border: 0;
-		background: var(--bg);
+		border-right: 1px solid var(--border);
+		background: none;
 		color: var(--muted);
-		font: 500 var(--fs-12) var(--font-body);
+		font: 500 clamp(0.625rem, 2.8vw, 0.75rem) var(--font-body);
 		cursor: pointer;
+	}
+	.filters button:last-child {
+		border-right: 0;
 	}
 	.filters b {
 		color: var(--text);
@@ -232,6 +239,32 @@
 		outline: 2px solid var(--accent);
 		outline-offset: -4px;
 	}
+	.tools {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+	}
+	.order {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: var(--tap);
+		height: var(--tap);
+		color: var(--muted);
+		border-radius: var(--r-sm);
+	}
+	.order:focus-within {
+		outline: 2px solid var(--accent);
+		outline-offset: -2px;
+	}
+	.order select {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		opacity: 0;
+		cursor: pointer;
+		font-size: var(--fs-16);
+	}
 	.bar {
 		display: flex;
 		justify-content: space-between;
@@ -241,26 +274,6 @@
 	}
 	.muted {
 		color: var(--muted);
-	}
-	.srt {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 6px;
-	}
-	.srt button {
-		min-height: var(--tap);
-		padding: 0 16px;
-		border: 1px solid var(--border);
-		margin-right: -1px;
-		background: none;
-		color: var(--muted);
-		font: 500 var(--fs-14) var(--font-body);
-		cursor: pointer;
-	}
-	.srt button[aria-pressed='true'] {
-		background: var(--surface);
-		color: var(--text);
-		font-weight: 600;
 	}
 	.sort {
 		display: flex;

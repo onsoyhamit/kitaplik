@@ -27,11 +27,23 @@ test('süzgeçler dar ekrana sığar; "Notlu" ve notlarda arama çalışır', as
 
 	const group = page.getByRole('group', { name: 'Süz' });
 	await expect(group.getByRole('button')).toHaveCount(6);
-	for (const button of await group.getByRole('button').all()) {
-		const box = (await button.boundingBox())!;
-		expect(box.x).toBeGreaterThanOrEqual(0);
-		expect(box.x + box.width).toBeLessThanOrEqual(360);
-		expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+	for (const width of [360, 320]) {
+		await page.setViewportSize({ width, height: 740 });
+		const tops = new Set<number>();
+		for (const button of await group.getByRole('button').all()) {
+			const box = (await button.boundingBox())!;
+			tops.add(Math.round(box.y));
+			expect(box.x).toBeGreaterThanOrEqual(0);
+			expect(box.x + box.width).toBeLessThanOrEqual(width);
+			// Yazı kutusundan taşmasın.
+			expect(
+				await button.evaluate((el) => {
+					const own = el.getBoundingClientRect();
+					return [...el.children].every((c) => c.getBoundingClientRect().width <= own.width);
+				})
+			).toBe(true);
+		}
+		expect(tops.size).toBe(1); // tek sıra
 	}
 
 	const rows = page.getByRole('list', { name: 'Kitaplar' }).getByRole('listitem');

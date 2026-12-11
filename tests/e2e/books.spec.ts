@@ -42,8 +42,8 @@ test.describe('kitap listesi', () => {
 		await page.getByRole('button', { name: /^Tümü/ }).click();
 		await expect(rows(page)).toHaveCount(3);
 
-		const sort = page.getByRole('group', { name: 'Sırala' });
-		await sort.getByRole('button', { name: /^Başlık/ }).click();
+		const sort = page.getByRole('combobox', { name: 'Sırala' });
+		await sort.selectOption('title:1');
 		await expect(rows(page).getByRole('heading')).toHaveText([
 			'Cevdet Bey ve Oğulları',
 			'Çalıkuşu',
@@ -56,7 +56,7 @@ test.describe('kitap listesi', () => {
 		await page.goBack();
 		await expect(search(page)).toHaveValue('kurk');
 		await expect(rows(page)).toHaveCount(1);
-		await expect(sort.getByRole('button', { name: /^Başlık/ })).toHaveAttribute('aria-pressed', 'true');
+		await expect(sort).toHaveValue('title:1');
 
 		// Hızlı açılış kopyası tutulur; çıkışta silinir (ortak cihaz).
 		const copy = () => page.evaluate((k) => localStorage.getItem(k), `kitapligim.books.${uid}`);
