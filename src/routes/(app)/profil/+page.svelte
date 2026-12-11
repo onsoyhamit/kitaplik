@@ -78,10 +78,15 @@
 		}
 		// Çevrimdışıyken yazma bağlantı gelince gider; o zamana kadar "Kaydediliyor…" kalır.
 		nameNote = 'Kaydediliyor…';
-		nameTouched = false;
+		// Yazılacak değer şimdi alınır; kutu ancak yazma bitince profildeki adı izlemeye döner (yoksa
+		// kayıttan önce eski ada döner ve eski ad kaydedilir).
+		const value = name;
 		writer()
-			.then((m) => m.updateDisplayName(uid, name))
-			.then(() => (nameNote = 'Kaydedildi.'))
+			.then((m) => m.updateDisplayName(uid, value))
+			.then(() => {
+				if (name === value) nameTouched = false;
+				nameNote = 'Kaydedildi.';
+			})
 			.catch(() => {
 				nameNote = null;
 				nameError = 'Kaydedilemedi. Tekrar dene.';
