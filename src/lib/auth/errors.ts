@@ -7,6 +7,7 @@ const MESSAGES: Record<string, string | null> = {
 	'auth/user-not-found': WRONG,
 	'auth/invalid-email': 'E-posta adresi geçerli görünmüyor.',
 	'auth/missing-password': 'Şifreni yaz.',
+	'app/disposable-email': 'Geçici (tek kullanımlık) e-posta adresiyle kayıt olunamıyor. Kendi e-postanı yaz.',
 	'auth/weak-password': 'Şifre en az 8 karakter olmalı.',
 	'auth/email-already-in-use': `Bu e-postayla zaten bir hesap var. Giriş yap; ${GOOGLE_HINT}`,
 	'auth/account-exists-with-different-credential':

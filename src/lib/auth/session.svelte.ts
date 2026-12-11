@@ -223,6 +223,9 @@ export async function signInWithEmail(email: string, password: string): Promise<
 }
 
 export async function registerWithEmail(name: string, email: string, password: string): Promise<void> {
+	// Tek kullanımlık adreslerle kayıt olunmasın (liste yalnız kayıtta iner). Yalnız uygulama içi engel.
+	const { isDisposableEmail } = await import('disposable-email-domains-js');
+	if (isDisposableEmail(email.trim())) throw { code: 'app/disposable-email' };
 	const { user } = await createUserWithEmailAndPassword(authNow(), email.trim(), password);
 	await updateProfile(user, { displayName: name.trim() });
 	try {
