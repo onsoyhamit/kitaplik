@@ -1,9 +1,17 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { afterNavigate, preloadCode } from '$app/navigation';
+	import { afterNavigate, beforeNavigate, preloadCode } from '$app/navigation';
 	import AppShell from '#lib/ui/AppShell.svelte';
 	import BookList from '#lib/ui/BookList.svelte';
 	let { children } = $props();
+	// Geri tuşu kuralı ilk çizimi büyütmesin diye sonradan iner; o ana dek geçmiş olağan işler.
+	let backRule: ReturnType<typeof import('#lib/ui/nav-history.ts').keepHistoryShort> | undefined;
+	void import('#lib/ui/nav-history.ts').then((m) => {
+		backRule = m.keepHistoryShort();
+		backRule.after();
+	});
+	beforeNavigate((nav) => backRule?.before(nav));
+	afterNavigate(() => backRule?.after());
 
 	// Masaüstünde (≥ 1024 px) kitaplık bölümü iki sütun: solda liste (kendi kaydırmasıyla, kitaptan kitaba
 	// geçişte yerinde kalır), sağda seçili kitap. Telefonda her sayfa tek başına.
