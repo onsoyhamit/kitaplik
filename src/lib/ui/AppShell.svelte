@@ -93,11 +93,21 @@
 	<nav class="side" aria-label={t('Ana menü')}>
 		<p class="brand">Kitaplığım</p>
 		{#each SIDE as t (t.path)}
-			<a class="nav" href={t.href} aria-current={active(t.path) ? 'page' : undefined}>
+			<a
+				class="nav"
+				data-tour={t.path === '/profil' ? 'profile' : undefined}
+				href={t.href}
+				aria-current={active(t.path) ? 'page' : undefined}
+			>
 				<Icon name={t.icon} />{t.label}
 			</a>
 		{/each}
-		<a class="addb" href={resolve('/(app)/ekle')} aria-current={active('/ekle') ? 'page' : undefined}>
+		<a
+			class="addb"
+			data-tour="add"
+			href={resolve('/(app)/ekle')}
+			aria-current={active('/ekle') ? 'page' : undefined}
+		>
 			<Icon name="plus" />
 			{t('Kitap ekle')}
 		</a>
@@ -117,12 +127,18 @@
 		{@render children()}
 	</main>
 	{#if tabIndex === 0 || tabIndex === 1}
-		<a class="fab" class:mini={!spelled} href={resolve('/(app)/ekle')} aria-label={t('Yeni kitap ekle')}>
+		<a
+			class="fab"
+			data-tour="add"
+			class:mini={!spelled}
+			href={resolve('/(app)/ekle')}
+			aria-label={t('Yeni kitap ekle')}
+		>
 			<Icon name="plus" size={26} /><span class="lbl" aria-hidden={!spelled}>{t('Yeni kitap ekle')}</span>
 		</a>
 	{/if}
 	{#if tabIndex === 0 && shelves.list.length && shelfFab.open}
-		<button type="button" class="shelfab" onclick={() => shelfFab.open?.()}>
+		<button type="button" class="shelfab" data-tour="raf" onclick={() => shelfFab.open?.()}>
 			<Icon name="shelf" size={20} />{t('Yeni raf ekle')}
 		</button>
 	{/if}
@@ -132,7 +148,12 @@
 		<span class="ind" class:none={tabIndex < 0} style:transform="translateX({Math.max(tabIndex, 0) * 100}%)"
 		></span>
 		{#each TABS as t (t.path)}
-			<a class="tab" href={t.href} aria-current={active(t.path) ? 'page' : undefined}>
+			<a
+				class="tab"
+				data-tour={t.path === '/profil' ? 'profile' : undefined}
+				href={t.href}
+				aria-current={active(t.path) ? 'page' : undefined}
+			>
 				<span class="ic"><Icon name={t.icon} /></span>
 				<span>{t.label}</span>
 			</a>

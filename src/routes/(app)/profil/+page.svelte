@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { t } from '#lib/i18n/index.ts';
 	import LanguagePicker from '#lib/ui/LanguagePicker.svelte';
+	import { tour } from '#lib/tour/state.svelte.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
 	import PasswordField from '#lib/ui/PasswordField.svelte';
@@ -70,6 +72,11 @@
 	$effect(() => {
 		if (!nameTouched) name = profile.data?.displayName ?? session.user?.displayName ?? '';
 	});
+
+	async function startTour() {
+		await goto(resolve('/(app)'));
+		tour.on = true;
+	}
 
 	function saveName(e: SubmitEvent) {
 		e.preventDefault();
@@ -201,6 +208,9 @@
 		</Accordion>
 
 		<LanguagePicker />
+		<button type="button" class="tourb" onclick={startTour}>
+			<Icon name="info" />{t('Tanıtım turunu başlat')}
+		</button>
 
 		<Accordion icon="palette" title={t('Uygulama görünümü')} sub={t('Tema, vurgu rengi, yazı boyutu')}>
 			<fieldset>
@@ -548,5 +558,19 @@
 	}
 	.actions :global(.btn) {
 		flex: 1;
+	}
+	.tourb {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		width: 100%;
+		min-height: var(--tap);
+		margin-bottom: 12px;
+		border: 1px solid var(--border);
+		border-radius: var(--r-sm);
+		background: none;
+		font-weight: 600;
+		cursor: pointer;
 	}
 </style>

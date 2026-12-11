@@ -9,7 +9,15 @@ const local = () => (typeof localStorage === 'undefined' ? undefined : localStor
 
 class Library {
 	/** Dizi bütün olarak değiştirilir (derin izleme yok: 1.000 kitapta gereksiz maliyet). */
-	books = $state.raw<Book[]>([]);
+	#books = $state.raw<Book[]>([]);
+	/** Tanıtım turunun deneme kitapları: doluyken ekranda bunlar görünür, gerçek liste dokunulmadan durur. */
+	preview = $state.raw<Book[] | null>(null);
+	get books(): Book[] {
+		return this.preview ?? this.#books;
+	}
+	set books(next: Book[]) {
+		this.#books = next;
+	}
 	loaded = $state(false);
 }
 export const library = new Library();
@@ -37,10 +45,10 @@ export async function watchLibrary(uid: string): Promise<void> {
 	unsub = onSnapshot(
 		collection(getDb(), 'users', uid, 'books'),
 		(snap) => {
-			library.books = snap.docs.map((d) => toBook(d.id, d.data({ serverTimestamps: 'estimate' })));
+			const books = snap.docs.map((d) => toBook(d.id, d.data({ serverTimestamps: 'estimate' })));
+			library.books = books;
 			library.loaded = true;
 			clearTimeout(saveTimer);
-			const books = library.books;
 			saveTimer = setTimeout(() => {
 				if (watching === uid) saveQuickCopy(local(), uid, books);
 			}, 800);
@@ -63,6 +71,7 @@ export function stopLibrary(): void {
 	unsub = undefined;
 	watching = undefined;
 	library.books = [];
+	library.preview = null;
 	library.loaded = false;
 }
 

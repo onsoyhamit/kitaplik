@@ -12,8 +12,9 @@ const files = (dir: string): string[] =>
 
 const keys = new Set<string>();
 for (const f of files('src').filter((f) => !f.includes('i18n')))
-	for (const m of readFileSync(f, 'utf8').matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g))
-		keys.add(m[1].replace(/\\(.)/g, (_, c: string) => (c === 'n' ? '\n' : c)));
+	// Prettier kesme işaretli metinleri çift tırnağa çevirir: iki yazım da taranır.
+	for (const m of readFileSync(f, 'utf8').matchAll(/\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g))
+		keys.add((m[1] ?? m[2]).replace(/\\(.)/g, (_, c: string) => (c === 'n' ? '\n' : c)));
 const holes = (s: string) => [...new Set(s.match(/\{\w+\}/g))].sort().join();
 
 test('her metnin İngilizcesi var, fazlalık yok', () => {

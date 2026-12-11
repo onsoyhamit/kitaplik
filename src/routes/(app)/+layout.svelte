@@ -4,7 +4,20 @@
 	import { afterNavigate, beforeNavigate, preloadCode } from '$app/navigation';
 	import AppShell from '#lib/ui/AppShell.svelte';
 	import BookList from '#lib/ui/BookList.svelte';
+	import { session } from '#lib/auth/session.svelte.ts';
+	import { library } from '#lib/books/store.svelte.ts';
+	import { shelves } from '#lib/books/shelves.svelte.ts';
+	import { legacyImport } from '#lib/data/legacy-state.svelte.ts';
+	import { tour, tourWaiting } from '#lib/tour/state.svelte.ts';
 	let { children } = $props();
+
+	// Yeni hesaba tanıtım turu bir kez, boş kitaplıkta.
+	$effect(() => {
+		const uid = session.user?.uid;
+		if (tour.on || !uid || !library.loaded || !shelves.loaded || library.books.length || legacyImport.step)
+			return;
+		if (tourWaiting(uid)) tour.on = true;
+	});
 	// Geri tuşu kuralı ilk çizimi büyütmesin diye sonradan iner; o ana dek geçmiş olağan işler.
 	let backRule: ReturnType<typeof import('#lib/ui/nav-history.ts').keepHistoryShort> | undefined;
 	void import('#lib/ui/nav-history.ts').then((m) => {
@@ -54,7 +67,8 @@
 			() => import('#lib/ui/BackupCard.svelte'),
 			() => import('#lib/ui/FillTools.svelte'),
 			() => import('#lib/ui/PasswordChange.svelte'),
-			() => import('#lib/ui/LegalText.svelte')
+			() => import('#lib/ui/LegalText.svelte'),
+			() => import('#lib/tour/Tour.svelte')
 		];
 		const run = () => {
 			routes.forEach((r) => void preloadCode(r).catch(() => {}));
@@ -94,6 +108,10 @@
 		{@render children()}
 	{/if}
 </AppShell>
+
+{#if tour.on}
+	{#await import('#lib/tour/Tour.svelte') then { default: Tour }}<Tour />{/await}
+{/if}
 
 <style>
 	.split {

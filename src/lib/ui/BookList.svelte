@@ -118,7 +118,7 @@
 				bind:value={view.query}
 			/>
 		</label>
-		<div class="filters" style="--k:2" role="group" aria-label={t('Süz')}>
+		<div class="filters" data-tour="filters" style="--k:2" role="group" aria-label={t('Süz')}>
 			{#each chips as c (c.value)}
 				<button type="button" aria-pressed={view.status === c.value} onclick={() => (view.status = c.value)}>
 					<span>{c.label}</span>

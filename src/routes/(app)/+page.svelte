@@ -114,7 +114,7 @@
 			<a class="btn" href={resolve('/(app)/ekle')}><Icon name="plus" size={20} />{t('İlk kitabını ekle')}</a>
 		</section>
 	{:else}
-		<div class="stat5" style="--k:1">
+		<div class="stat5" data-tour="stats" style="--k:1">
 			{#each cells as c (c.label)}
 				<button type="button" onclick={() => show(c.status)} aria-label="{c.n} {c.label}">
 					<b style:color={c.tone} use:countUp={c.n}>{c.n}</b>
@@ -126,7 +126,7 @@
 			<Icon name="chart" size={18} />{t('İstatistiklerini gör')}
 		</a>
 		{#await quote then q}
-			<figure class="quote" style="--k:3">
+			<figure class="quote" data-tour="quote" style="--k:3">
 				<small>{t('Günün sözü')}</small>
 				<blockquote>“{q[lang]}”</blockquote>
 				<figcaption>{lang === 'en' ? (q.byEn ?? q.by) : q.by}</figcaption>
@@ -137,18 +137,18 @@
 			<section class="noshelf" style="--k:4" aria-labelledby="noshelf-h">
 				<h2 id="noshelf-h">{t('Henüz rafın yok')}</h2>
 				<p>{t('Kitaplarını türüne ya da okuma planına göre raflara ayır.')}</p>
-				<button type="button" class="btn" onclick={openNew}>
+				<button type="button" class="btn" data-tour="raf" onclick={openNew}>
 					<Icon name="shelf" size={20} />{t('Raf oluştur')}
 				</button>
 			</section>
 		{:else if rows.length}
 			<!-- Geniş ekranda yüzen düğme yok: aynı işi bu düğme görür. -->
-			<button type="button" class="newshelf" style="--k:4" onclick={openNew}>
+			<button type="button" class="newshelf" data-tour="raf" style="--k:4" onclick={openNew}>
 				<Icon name="shelf" size={18} />{t('Yeni raf ekle')}
 			</button>
 		{/if}
 
-		<ul class="shelves" class:padded={rows.length} style="--k:4" aria-label={t('Raflar')}>
+		<ul class="shelves" data-tour="shelves" class:padded={rows.length} style="--k:4" aria-label={t('Raflar')}>
 			{#each rows as s (s.id)}
 				<li class="shf">
 					<button

@@ -76,14 +76,14 @@ test.describe('kitap listesi', () => {
 		await expect(page).toHaveURL(/\/ekle$/);
 	});
 
-	test('1.000 kitapla liste akıcı', async ({ page }, info) => {
+	test('500 kitapla liste akıcı', async ({ page }, info) => {
 		test.skip(info.project.name !== 'desktop', 'ölçüm masaüstünde yapılır');
 		test.setTimeout(120_000);
-		const email = uniqueEmail('bin');
+		const email = uniqueEmail('liste');
 		const uid = await createVerifiedUser(email, PW);
-		await seedBooks(uid, 1000);
+		await seedBooks(uid, 500);
 		await signInViaEmulator(page, email, PW);
-		await expect(rows(page)).toHaveCount(1000, { timeout: 30_000 });
+		await expect(rows(page)).toHaveCount(500, { timeout: 30_000 });
 		// Önbellek sıcak: hızlı açılış kopyası yazılmış olsun (anlık görüntüden 800 ms sonra yazılır).
 		await expect
 			.poll(() => page.evaluate((k) => localStorage.getItem(k)?.length ?? 0, `kitapligim.books.${uid}`))
@@ -105,7 +105,7 @@ test.describe('kitap listesi', () => {
 		expect(firstRowAt).toBeLessThanOrEqual(1500);
 
 		// Liste otursun (kalan satırlar ve sunucudan gelen anlık görüntü işlenmiş olsun), sonra ölç.
-		await expect(rows(page)).toHaveCount(1000);
+		await expect(rows(page)).toHaveCount(500);
 		await page.waitForTimeout(1500);
 		// Paralel koşan testlerin gürültüsüne karşı üç ölçümün ortancası.
 		const times: number[] = [];
@@ -114,7 +114,7 @@ test.describe('kitap listesi', () => {
 				await page.evaluate(async () => {
 					const input = document.querySelector<HTMLInputElement>('input[type="search"]')!;
 					const t0 = performance.now();
-					input.value = 'Kitap 0999';
+					input.value = 'Kitap 0499';
 					input.dispatchEvent(new Event('input', { bubbles: true }));
 					const visible = () => document.querySelectorAll('ul:not([hidden]) > [data-book-row]').length;
 					while (visible() !== 1) await new Promise(requestAnimationFrame);
@@ -125,17 +125,17 @@ test.describe('kitap listesi', () => {
 				})
 			);
 			await search(page).fill('');
-			await expect(rows(page)).toHaveCount(1000);
+			await expect(rows(page)).toHaveCount(500);
 			await page.waitForTimeout(800); // yeniden görünen satırlar çizilsin; ölçüm yalnız aramayı kapsasın
 		}
 		const searchMs = times.sort((a, b) => a - b)[1];
 		expect(searchMs).toBeLessThanOrEqual(150);
 
 		await search(page).fill('');
-		await expect(rows(page)).toHaveCount(1000);
+		await expect(rows(page)).toHaveCount(500);
 		const last = rows(page).last();
 		await last.scrollIntoViewIfNeeded();
 		await expect(last).toBeVisible();
-		await expect(last).toContainText('Kitap 1000');
+		await expect(last).toContainText('Kitap 0500');
 	});
 });

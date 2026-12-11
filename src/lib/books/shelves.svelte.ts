@@ -7,8 +7,16 @@ export type { Shelf } from './shelves-logic.ts';
 export { nextOrder } from './shelves-logic.ts';
 
 class Shelves {
+	#list = $state.raw<Shelf[]>([]);
+	/** Tanıtım turunun deneme rafları. */
+	preview = $state.raw<Shelf[] | null>(null);
 	/** order'a göre sıralı. */
-	list = $state.raw<Shelf[]>([]);
+	get list(): Shelf[] {
+		return this.preview ?? this.#list;
+	}
+	set list(next: Shelf[]) {
+		this.#list = next;
+	}
 	loaded = $state(false);
 }
 export const shelves = new Shelves();
@@ -48,6 +56,7 @@ export function stopShelves(): void {
 	unsub = undefined;
 	watching = undefined;
 	shelves.list = [];
+	shelves.preview = null;
 	shelves.loaded = false;
 }
 

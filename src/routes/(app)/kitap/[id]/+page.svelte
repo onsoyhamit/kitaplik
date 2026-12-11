@@ -244,7 +244,7 @@
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					{book.link1000kitap ? t("1000Kitap'ta aç") : "1000Kitap'ta ara"}
+					{book.link1000kitap ? t("1000Kitap'ta aç") : t("1000Kitap'ta ara")}
 					<Icon name="external" size={16} />
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->

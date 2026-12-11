@@ -1,11 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import {
-	createVerifiedUser,
-	openProfile,
-	requireEmulator,
-	signInViaEmulator,
-	uniqueEmail
-} from './helpers.ts';
+import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } from './helpers.ts';
 import { seedBooks, seedDocs } from './books-helpers.ts';
 
 requireEmulator();
@@ -20,8 +14,14 @@ const leftovers = (page: Page) =>
 		for (const el of document.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))
 			for (const a of ['aria-label', 'placeholder', 'title', 'alt']) texts.push(el.getAttribute(a) ?? '');
 		return texts
-			.map((s) => s.replaceAll('Kitaplığım', '').replaceAll('Türkçe', '').replaceAll('1000Kitap', ''))
-			.filter((s) => /[çğışÇĞİŞ]|\b(Kitap|Raf|Ekle|Geri|Toplam|Notlar|Henüz|Kaydet)\b/.test(s));
+			.map((s) =>
+				s
+					.replaceAll('Kitaplığım', '')
+					.replaceAll('Türkçe', '')
+					.replaceAll('1000Kitap', '')
+					.replaceAll('Türkiye', '')
+			)
+			.filter((s) => /[çğışöüÇĞİŞÖÜ]|\b(Kitap|Raf|Ekle|Geri|Toplam|Notlar|Henüz|Kaydet)\b/.test(s));
 	});
 
 test('İngilizce seçilince ekranlar İngilizce olur ve öyle kalır; Türkçeye dönülür', async ({ page }) => {

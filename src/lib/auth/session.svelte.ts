@@ -5,6 +5,7 @@ import {
 	GoogleAuthProvider,
 	createUserWithEmailAndPassword,
 	deleteUser,
+	getAdditionalUserInfo,
 	getRedirectResult,
 	onAuthStateChanged,
 	reauthenticateWithCredential,
@@ -30,6 +31,7 @@ import { stopLoans, watchLoans } from '../loans/store.svelte.ts';
 import { clearQuickCopies } from '../books/quick-copy.ts';
 import { forgetProfileReady, markProfileReady } from '../data/profile-ready.ts';
 import { legacyImport } from '../data/legacy-state.svelte.ts';
+import { markNewAccount } from '../tour/state.svelte.ts';
 import { clearSettingsDirty, readStoredSettings, settingsDirty } from '../design/apply-theme.ts';
 import { detectGoogleMethod, markRedirectPending, takeRedirectPending } from './google.ts';
 import { authErrorMessage, errorCode } from './errors.ts';
@@ -177,6 +179,7 @@ export function initSession(): void {
 		typeof sessionStorage !== 'undefined' && takeRedirectPending(sessionStorage, Date.now());
 	getRedirectResult(auth, resolver)
 		.then((r) => {
+			if (r && getAdditionalUserInfo(r)?.isNewUser) markNewAccount(r.user.uid);
 			if (
 				r?.operationType === 'reauthenticate' &&
 				typeof sessionStorage !== 'undefined' &&
@@ -210,7 +213,8 @@ export async function signInWithGoogle(): Promise<void> {
 	};
 	if (detectGoogleMethod() === 'redirect') return redirect();
 	try {
-		await signInWithPopup(auth, googleProvider(), resolver);
+		const r = await signInWithPopup(auth, googleProvider(), resolver);
+		if (getAdditionalUserInfo(r)?.isNewUser) markNewAccount(r.user.uid);
 	} catch (e) {
 		// Safari ve mobil tarayıcılar pencereyi engelleyebilir (Auth iframe'i tıklamadan sonra yüklenir):
 		// o zaman aynı sekmede Google'a gidilir.
@@ -228,6 +232,7 @@ export async function registerWithEmail(name: string, email: string, password: s
 	const { isDisposableEmail } = await import('disposable-email-domains-js');
 	if (isDisposableEmail(email.trim())) throw { code: 'app/disposable-email' };
 	const { user } = await createUserWithEmailAndPassword(authNow(), email.trim(), password);
+	markNewAccount(user.uid);
 	await updateProfile(user, { displayName: name.trim() });
 	try {
 		await sendEmailVerification(user);

@@ -42,7 +42,6 @@ export const EN: Record<string, string> = {
 	'Tekrar gönder': 'Send again',
 	'Başka hesapla giriş yap': 'Sign in with another account',
 	'Giriş · Kitaplığım': 'Sign in · Kitaplığım',
-	'Giriş ekranına geç': 'Go to sign in',
 	Kitaplığım: 'Kitaplığım',
 	'Google ile devam et': 'Continue with Google',
 	'veya e-postayla': 'or with e-mail',
@@ -74,7 +73,51 @@ export const EN: Record<string, string> = {
 	'Sunucu ayarları eksik. Lütfen daha sonra tekrar dene.':
 		'Server settings are missing. Please try again later.',
 
+	// Tanıtım turu
+	'Tanıtım turunu başlat': 'Start the guided tour',
+	'Hoş geldin': 'Welcome',
+	'Kısa bir deneme turu yapalım. Burada ekleyeceğin kitap ve raf yalnız denemek için; tur bitince silinir.':
+		'Let us take a short practice tour. The book and shelf you add here are only for trying out; they are removed when the tour ends.',
+	'Kitap eklemek': 'Adding books',
+	'Yeni kitaplar bu düğmeden eklenir: barkod okutabilir, katalogda arayabilir ya da elle yazabilirsin.':
+		'Add new books with this button: scan a barcode, search the catalogue or type the details.',
+	'Sayaçlar kitaplığının özetidir; birine dokununca o kitaplar listelenir.':
+		'The counters sum up your library; tap one to list those books.',
+	'Kitaplarını raflara ayırabilirsin. Deneme için bir raf oluştur.':
+		'You can sort your books into shelves. Create one to try.',
+	'Rafın hazır': 'Your shelf is ready',
+	'Raftaki kitaplar sırtlarıyla görünür. Rafa dokunarak kitap ekleyip çıkarabilirsin.':
+		'Books on a shelf show their spines. Tap a shelf to add or remove books.',
+	'Her gün yeni bir söz gösterilir.': 'A new quote is shown every day.',
+	'Bul ve süz': 'Find and filter',
+	'Kitap, yazar ya da notlarında arayabilir; okuma durumuna göre süzebilirsin.':
+		'Search titles, authors or your notes, and filter by reading status.',
+	'Dil, tema, yedek ve ödünç takibi Profil sekmesinde.':
+		'Language, theme, backup and loans are in the Profile tab.',
+	Hazırsın: 'You are ready',
+	'Deneme bitti: kitaplığın tertemiz. İlk gerçek kitabını ekleyebilirsin.':
+		'The practice is over: your library is clean. Add your first real book.',
+	'Küçük Prens': 'The Little Prince',
+	Okunacaklar: 'To read',
+	'Örnek kitabı ekle': 'Add the sample book',
+	'Okundu yap': 'Mark as read',
+	'Rafı oluştur': 'Create the shelf',
+	Atla: 'Skip',
+	'Turu bitir': 'Finish the tour',
+	İleri: 'Next',
+
 	// Kabuk ve sekmeler
+	"Kütüphane'm": 'My Library',
+	"Kütüphane'm · Kitaplığım": 'My Library · Kitaplığım',
+	"CSV'den kitap ekle": 'Add books from CSV',
+	"Eksik ISBN'leri bul ({n})": 'Find missing ISBNs ({n})',
+	"Kameraya izin verilmedi. ISBN'i elle yazabilirsin.":
+		'Camera permission was denied. You can type the ISBN instead.',
+	"Kamera bulunamadı. ISBN'i elle yazabilirsin.": 'No camera was found. You can type the ISBN instead.',
+	"Kamera açılamadı. ISBN'i elle yazabilirsin.":
+		'The camera could not be opened. You can type the ISBN instead.',
+	"1000Kitap'ta aç": 'Open on 1000Kitap',
+	"1000Kitap'ta ara": 'Search on 1000Kitap',
 	Vitrin: 'Showcase',
 	Profil: 'Profile',
 	Ödünç: 'Loans',
