@@ -34,6 +34,8 @@
 	import { reducedMotion } from './motion.ts';
 	import Icon from './Icon.svelte';
 	import Toast from './Toast.svelte';
+	import { shelves } from '#lib/books/shelves.svelte.ts';
+	import { shelfFab } from './shelf-fab.svelte.ts';
 
 	let { children, wide = false }: { children: Snippet; wide?: boolean } = $props();
 
@@ -42,6 +44,15 @@
 
 	const tabIndex = $derived((TAB_PATHS as readonly string[]).indexOf(page.url.pathname));
 	let main = $state<HTMLElement>();
+
+	// Kitap ekle düğmesi sekmeye her gelişte yazılı açılır, 2 saniye sonra + olur.
+	let spelled = $state(true);
+	$effect(() => {
+		if (tabIndex !== 0 && tabIndex !== 1) return;
+		spelled = true;
+		const id = setTimeout(() => (spelled = false), 2000);
+		return () => clearTimeout(id);
+	});
 	/** Sekmeden sekmeye geçişte sayfa gidilen yönden kayarak gelir. */
 	afterNavigate((nav) => {
 		const paths = TAB_PATHS as readonly string[];
@@ -104,7 +115,14 @@
 		{@render children()}
 	</main>
 	{#if tabIndex === 0 || tabIndex === 1}
-		<a class="fab" href={resolve('/(app)/ekle')} aria-label="Kitap ekle"><Icon name="plus" size={26} /></a>
+		<a class="fab" class:mini={!spelled} href={resolve('/(app)/ekle')} aria-label="Yeni kitap ekle">
+			<Icon name="plus" size={26} /><span class="lbl" aria-hidden={!spelled}>Yeni kitap ekle</span>
+		</a>
+	{/if}
+	{#if tabIndex === 0 && shelves.list.length && shelfFab.open}
+		<button type="button" class="shelfab" onclick={() => shelfFab.open?.()}>
+			<Icon name="shelf" size={20} />Yeni raf ekle
+		</button>
 	{/if}
 	<Toast />
 
@@ -188,18 +206,69 @@
 		right: max(20px, calc(50% - 300px));
 		bottom: calc(88px + env(safe-area-inset-bottom));
 		z-index: 9;
-		width: 52px;
+		min-width: 52px;
 		height: 52px;
-		display: grid;
-		place-content: center;
+		padding: 0 13px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font: 600 var(--fs-14) var(--font-body);
+		text-decoration: none;
+		white-space: nowrap;
 		border-radius: var(--r-lg);
 		background: var(--accent);
 		color: var(--on-accent);
 		box-shadow: 0 6px 18px rgb(0 0 0 / 0.3);
 		transition: transform 0.2s var(--e);
 	}
-	.fab:active {
+	.fab:active,
+	.shelfab:active {
 		transform: scale(0.94);
+	}
+	.fab .lbl {
+		overflow: hidden;
+		max-width: 160px;
+		margin-left: 8px;
+		transition:
+			max-width 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+			margin 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+			opacity 0.3s ease;
+	}
+	.fab :global(svg) {
+		transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.fab.mini .lbl {
+		max-width: 0;
+		margin-left: 0;
+		opacity: 0;
+	}
+	.fab.mini :global(svg) {
+		transform: rotate(180deg);
+	}
+	.shelfab {
+		position: fixed;
+		left: max(20px, calc(50% - 300px));
+		bottom: calc(88px + env(safe-area-inset-bottom));
+		z-index: 9;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		height: 52px;
+		padding: 0 14px;
+		border: 1px solid var(--accent);
+		border-radius: var(--r-lg);
+		background: var(--bg);
+		color: var(--accent);
+		font: 600 var(--fs-14) var(--font-body);
+		box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+		cursor: pointer;
+		transition: transform 0.2s var(--e);
+	}
+	/* En dar telefonlarda iki yazılı düğme yan yana sığmaz. */
+	@media (max-width: 359px) {
+		.fab .lbl {
+			display: none;
+		}
 	}
 
 	@media (min-width: 1024px) {
@@ -209,7 +278,8 @@
 			min-height: 100dvh;
 		}
 		.tabs,
-		.fab {
+		.fab,
+		.shelfab {
 			display: none;
 		}
 		.side {

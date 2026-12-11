@@ -16,6 +16,7 @@
 	import { sortBooks, statusCounts } from '#lib/books/model.ts';
 	import { DEFAULT_VIEW, writeListView, type ListView } from '#lib/books/list-view.ts';
 	import { loans } from '#lib/loans/store.svelte.ts';
+	import { shelfFab } from '#lib/ui/shelf-fab.svelte.ts';
 
 	const uid = $derived(session.user?.uid ?? '');
 	const live = $derived(
@@ -66,6 +67,15 @@
 		await tick();
 		shelfDialog?.open(id);
 	}
+	// Günün sözü listesi ilk çizimden sonra iner.
+	const quote = import('#lib/quotes/quotes.ts').then((m) => m.quoteOfDay(new Date()));
+
+	// Raf varken yüzen düğme kabukta durur (sayfa kayarken yerinde kalsın); pencereyi burası açar.
+	$effect(() => {
+		shelfFab.open = openNew;
+		return () => (shelfFab.open = undefined);
+	});
+
 	let newDialog = $state<HTMLDialogElement>();
 	let newName = $state('');
 	let newError = $state<string | undefined>();
@@ -114,11 +124,30 @@
 		<a class="stats" style="--k:2" href={resolve('/(app)/istatistik')}>
 			<Icon name="chart" size={18} />İstatistiklerini gör
 		</a>
-		<button type="button" class="newshelf" style="--k:3" onclick={openNew}>
-			<Icon name="plus" size={18} />Raf oluştur
-		</button>
+		{#await quote then q}
+			<figure class="quote" style="--k:3">
+				<small>Günün sözü</small>
+				<blockquote>“{q.tr}”</blockquote>
+				<figcaption>{q.by}</figcaption>
+			</figure>
+		{/await}
 
-		<ul class="shelves" style="--k:4" aria-label="Raflar">
+		{#if shelves.loaded && !rows.length}
+			<section class="noshelf" style="--k:4" aria-labelledby="noshelf-h">
+				<h2 id="noshelf-h">Henüz rafın yok</h2>
+				<p>Kitaplarını türüne ya da okuma planına göre raflara ayır.</p>
+				<button type="button" class="btn" onclick={openNew}>
+					<Icon name="shelf" size={20} />Raf oluştur
+				</button>
+			</section>
+		{:else if rows.length}
+			<!-- Geniş ekranda yüzen düğme yok: aynı işi bu düğme görür. -->
+			<button type="button" class="newshelf" style="--k:4" onclick={openNew}>
+				<Icon name="shelf" size={18} />Yeni raf ekle
+			</button>
+		{/if}
+
+		<ul class="shelves" class:padded={rows.length} style="--k:4" aria-label="Raflar">
 			{#each rows as s (s.id)}
 				<li class="shf">
 					<button type="button" class="shh" onclick={() => openShelf(s.id)} aria-label="{s.name} rafını aç">
@@ -141,8 +170,6 @@
 					</div>
 					<div class="shp"></div>
 				</li>
-			{:else}
-				{#if shelves.loaded}<li class="none">Henüz raf eklenmedi.</li>{/if}
 			{/each}
 		</ul>
 	{/if}
@@ -222,7 +249,67 @@
 		cursor: pointer;
 	}
 	.newshelf {
+		display: none;
 		background: none;
+	}
+	@media (min-width: 1024px) {
+		.newshelf {
+			display: flex;
+		}
+	}
+	@media (max-width: 1023px) {
+		.shelves.padded {
+			padding-bottom: 72px;
+		}
+	}
+	.quote {
+		margin: 0 0 14px;
+		padding: 14px 16px 12px;
+		border: 1px solid var(--border);
+		border-left: 3px solid var(--accent);
+		border-radius: var(--r-sm);
+		background: var(--surface);
+	}
+	.quote small {
+		display: block;
+		margin-bottom: 6px;
+		font: 600 var(--fs-12) var(--font-body);
+		color: var(--accent);
+	}
+	.quote blockquote {
+		margin: 0;
+		font: italic 500 var(--fs-16) / 1.45 var(--font-head);
+	}
+	.quote figcaption {
+		margin-top: 8px;
+		font-size: var(--fs-12);
+		color: var(--muted);
+		text-align: right;
+	}
+	.noshelf {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		min-height: 240px;
+		text-align: center;
+	}
+	.noshelf h2 {
+		font-size: var(--fs-18);
+		margin: 0;
+	}
+	.noshelf p {
+		margin: 0;
+		max-width: 260px;
+		font-size: var(--fs-14);
+		color: var(--muted);
+	}
+	.noshelf .btn {
+		margin-top: 6px;
+		border: 0;
+		cursor: pointer;
+		font: 600 var(--fs-16) var(--font-body);
 	}
 	.shelves {
 		display: grid;
