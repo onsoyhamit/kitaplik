@@ -7,10 +7,13 @@ import { swHandles } from '../lib/pwa/sw-routing.ts';
 
 const CACHE = `kabuk-${version}`;
 const SHELL = '/';
-const PRECACHE = [SHELL, ...immutable.map((f) => f.path), ...assets.map((f) => f.path)];
+// Kabuk ve adı değişmeyen dosyalar tarayıcı önbelleği atlanarak alınır: yoksa yeni sürüm bayat kabukla kurulur.
+const FRESH = [SHELL, ...assets.map((f) => f.path)];
+const HASHED = immutable.map((f) => f.path);
 
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+	const fresh = FRESH.map((url) => new Request(url, { cache: 'reload' }));
+	event.waitUntil(caches.open(CACHE).then((c) => c.addAll([...fresh, ...HASHED])));
 });
 
 self.addEventListener('activate', (event) => {
