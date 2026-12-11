@@ -29,21 +29,22 @@ test('süzgeçler dar ekrana sığar; "Notlu" ve notlarda arama çalışır', as
 	await expect(group.getByRole('button')).toHaveCount(6);
 	for (const width of [360, 320]) {
 		await page.setViewportSize({ width, height: 740 });
-		const tops = new Set<number>();
-		for (const button of await group.getByRole('button').all()) {
-			const box = (await button.boundingBox())!;
-			tops.add(Math.round(box.y));
-			expect(box.x).toBeGreaterThanOrEqual(0);
-			expect(box.x + box.width).toBeLessThanOrEqual(width);
-			// Yazı kutusundan taşmasın.
-			expect(
-				await button.evaluate((el) => {
-					const own = el.getBoundingClientRect();
-					return [...el.children].every((c) => c.getBoundingClientRect().width <= own.width);
-				})
-			).toBe(true);
-		}
-		expect(tops.size).toBe(1); // tek sıra
+		// Bütün düğmeler aynı anda ölçülür: giriş animasyonu sürerken tek tek ölçmek farklı yükseklik verir.
+		const boxes = await group.evaluate((el) =>
+			[...el.querySelectorAll('button')].map((b) => {
+				const own = b.getBoundingClientRect();
+				return {
+					left: own.left,
+					right: own.right,
+					top: Math.round(own.top),
+					fits: [...b.children].every((c) => c.getBoundingClientRect().width <= own.width)
+				};
+			})
+		);
+		expect(new Set(boxes.map((b) => b.top)).size).toBe(1); // tek sıra
+		expect(Math.min(...boxes.map((b) => b.left))).toBeGreaterThanOrEqual(0);
+		expect(Math.max(...boxes.map((b) => b.right))).toBeLessThanOrEqual(width);
+		expect(boxes.every((b) => b.fits)).toBe(true); // yazı kutusundan taşmasın
 	}
 
 	const rows = page.getByRole('list', { name: 'Kitaplar' }).getByRole('listitem');
