@@ -17,6 +17,16 @@
 	let configError = $state<string | null>(null);
 
 	onMount(() => {
+		// Açılış logosu: en az 0,7 sn görünür (yanıp sönmesin), sonra solarak kalkar.
+		const splash = document.getElementById('splash');
+		if (splash)
+			setTimeout(
+				() => {
+					splash.style.opacity = '0';
+					setTimeout(() => splash.remove(), 300);
+				},
+				Math.max(0, 700 - performance.now())
+			);
 		// Cihaz teması değişince "Sistem" tercihi izlensin.
 		const mq = matchMedia('(prefers-color-scheme: dark)');
 		const onScheme = () => applySettings(readStoredSettings());

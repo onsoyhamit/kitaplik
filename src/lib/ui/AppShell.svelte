@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { t } from '#lib/i18n/index.ts';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import type { IconName } from './Icon.svelte';
 	type Item = { path: string; href: string; label: string; icon: IconName };
 	/** 1.x'teki üç sekme. */
@@ -91,7 +91,9 @@
 
 <div class="shell">
 	<nav class="side" aria-label={t('Ana menü')}>
-		<p class="brand">Kitaplığım</p>
+		<p class="brand">
+			<img class="logo" src={asset('logo.svg')} alt="" width="32" height="32" />Kitaplığım
+		</p>
 		{#each SIDE as t (t.path)}
 			<a
 				class="nav"
@@ -316,6 +318,9 @@
 			border-right: 1px solid var(--border);
 		}
 		.brand {
+			display: flex;
+			align-items: center;
+			gap: 10px;
 			font: 600 var(--fs-22) var(--font-head);
 			margin: 0 10px 20px;
 		}

@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Icon from './Icon.svelte';
+	import { asset } from '$app/paths';
 
 	let { title, lead, children }: { title: string; lead?: string; children: Snippet } = $props();
 </script>
 
 <!-- İlk açılan sayfa: yazılar saydamlıktan gelmez, ilk çizimde okunur; yalnız hafifçe yükselir. -->
 <main class="auth stg rise">
-	<span class="logo" style="--k:0"><Icon name="books" size={40} /></span>
+	<img class="logo" style="--k:0" src={asset('logo.svg')} alt="" width="64" height="64" />
 	<h1 style="--k:1">{title}</h1>
 	{#if lead}<p class="lead" style="--k:2">{lead}</p>{/if}
 	<div style="--k:3">{@render children()}</div>
@@ -20,8 +20,8 @@
 		padding: max(56px, env(safe-area-inset-top)) 20px 40px;
 	}
 	.logo {
-		color: var(--accent);
 		display: block;
+		margin: 0 auto;
 	}
 	h1 {
 		font-size: var(--fs-36);
