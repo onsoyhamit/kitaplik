@@ -49,6 +49,107 @@
 				/* Kod hiç çalışmazsa ekran sonsuza dek kapalı kalmasın. */
 				animation: splash-gone 0s 8s forwards;
 			}
+			#sp-logo {
+				position: relative;
+				z-index: 2;
+			}
+			#sp-logo * {
+				transform-box: view-box;
+			}
+			#sp-logo .sp-a,
+			#sp-logo .sp-b {
+				transform-origin: 50px 50px;
+			}
+			#sp-word {
+				display: flex;
+				font:
+					600 40px Fraunces,
+					serif;
+			}
+			#sp-word span {
+				display: inline-block;
+			}
+			#splash.play #sp-word span {
+				opacity: 0;
+			}
+			#splash .fb {
+				position: absolute;
+				left: 0;
+				top: 0;
+				z-index: 1;
+				border-radius: 2.5px;
+				opacity: 0;
+			}
+			#splash .fb::before,
+			#splash .fb::after {
+				content: '';
+				position: absolute;
+				left: 0;
+				right: 0;
+				height: 2px;
+				background: rgb(0 0 0 / 0.28);
+			}
+			#splash .fb::before {
+				top: 22%;
+			}
+			#splash .fb::after {
+				bottom: 22%;
+			}
+			/* Logo 0,7 sn içinde kurulur; kitaplar ondan sonra düşmeye başlar. */
+			#splash.play .sp-s {
+				animation: sp-s 0.3s ease-out both;
+			}
+			#splash.play .sp-a {
+				animation: sp-a 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+			}
+			#splash.play .sp-b {
+				animation: sp-b 0.7s 0.12s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+			}
+			@keyframes sp-s {
+				from {
+					transform: translateY(-6px);
+					opacity: 0;
+				}
+			}
+			@keyframes sp-a {
+				0% {
+					transform: translate(2px, -70px) rotate(-30deg);
+					opacity: 0;
+				}
+				12% {
+					opacity: 1;
+				}
+				52% {
+					transform: translate(0, 3px) rotate(4deg);
+				}
+				68% {
+					transform: translate(0, -7px) rotate(-2deg);
+				}
+				84% {
+					transform: translate(0, 1px) rotate(0.5deg);
+				}
+				100% {
+					transform: none;
+				}
+			}
+			@keyframes sp-b {
+				0% {
+					transform: translate(48px, -34px) rotate(38deg);
+					opacity: 0;
+				}
+				12% {
+					opacity: 1;
+				}
+				52% {
+					transform: translate(-1px, 2px) rotate(-3deg);
+				}
+				70% {
+					transform: translate(2px, -5px) rotate(1.5deg);
+				}
+				100% {
+					transform: none;
+				}
+			}
 			[data-theme='dark'] #splash {
 				background: #0f1a2b;
 				color: #8fd0e0;
@@ -62,25 +163,43 @@
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
-		<!-- Açılış ekranı: kod inene kadar logo görünür; uygulama hazır olunca kök düzen kaldırır. -->
+		<!-- Açılış ekranı: kod inene kadar logo görünür; uygulama hazır olunca kök düzen kaldırır (static/splash.js animasyonu oynatır). -->
 		<div id="splash" aria-hidden="true">
-			<svg width="104" height="104" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+			<svg id="sp-logo" viewBox="0 0 100 100" width="104" height="104">
 				<rect width="100" height="100" rx="22" fill="#2F6D78" />
-				<rect x="27" y="20" width="15" height="60" rx="3" fill="#F7F3EC" />
-				<path d="M27 31h15M27 69h15" stroke="#2F6D78" stroke-width="3" />
-				<rect
-					x="46"
-					y="23"
-					width="13"
-					height="34"
-					rx="3"
-					fill="#F2C46B"
-					transform="rotate(42 52.5 40) translate(4 -2)"
-				/>
-				<rect x="49" y="46" width="13" height="35" rx="3" fill="#F7F3EC" transform="rotate(-38 55.5 63.5)" />
+				<g class="sp-s">
+					<rect x="27" y="20" width="15" height="60" rx="3" fill="#F7F3EC" />
+					<path d="M27 31h15M27 69h15" stroke="#2F6D78" stroke-width="3" />
+				</g>
+				<g class="sp-a">
+					<rect
+						x="46"
+						y="23"
+						width="13"
+						height="34"
+						rx="3"
+						fill="#F2C46B"
+						transform="rotate(42 52.5 40) translate(4 -2)"
+					/>
+				</g>
+				<g class="sp-b">
+					<rect
+						x="49"
+						y="46"
+						width="13"
+						height="35"
+						rx="3"
+						fill="#F7F3EC"
+						transform="rotate(-38 55.5 63.5)"
+					/>
+				</g>
 			</svg>
-			<b>Kitaplığım</b>
+			<b id="sp-word"
+				><span>K</span><span>i</span><span>t</span><span>a</span><span>p</span><span>l</span><span>ı</span
+				><span>ğ</span><span>ı</span><span>m</span></b
+			>
 		</div>
+		<script src="%sveltekit.assets%/splash.js"></script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

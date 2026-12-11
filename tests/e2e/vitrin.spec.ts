@@ -24,9 +24,9 @@ test.describe('1.4.9 ekranları', () => {
 		await expect(title).toBeVisible();
 		await expect(title).toHaveText("Sümeyye'nin Kütüphanesi");
 		await expect(page.getByRole('heading', { name: 'Kitaplığım' })).toHaveCount(0);
-		// Başlık sayfanın içerik alanında ortalı.
-		const [box, main] = await Promise.all([title.boundingBox(), page.getByRole('main').boundingBox()]);
-		expect(Math.abs(box!.x + box!.width / 2 - (main!.x + main!.width / 2))).toBeLessThan(4);
+		// Başlık, kendi metin alanında ortalı (mobilde logo solda olduğu için alan sayfadan dar).
+		const [box, txt] = await Promise.all([title.boundingBox(), title.locator('..').boundingBox()]);
+		expect(Math.abs(box!.x + box!.width / 2 - (txt!.x + txt!.width / 2))).toBeLessThan(4);
 
 		await page.getByRole('button', { name: 'Raf oluştur' }).click();
 		const dialog = page.getByRole('dialog');

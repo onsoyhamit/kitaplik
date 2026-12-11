@@ -24,6 +24,7 @@ export default ts.config(
 			'.svelte-kit/',
 			'node_modules/',
 			'docs/',
+			'static/splash.js',
 			'test-results/',
 			'playwright-report/',
 			'.superpowers/'

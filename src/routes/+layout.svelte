@@ -17,16 +17,16 @@
 	let configError = $state<string | null>(null);
 
 	onMount(() => {
-		// Açılış logosu: en az 0,7 sn görünür (yanıp sönmesin), sonra solarak kalkar.
+		// Açılış ekranı: static/splash.js'in bildirdiği zamana (en az 0,7 sn; tam animasyonda 1,7 sn) kadar durur,
+		// sonra solarak kalkar.
 		const splash = document.getElementById('splash');
-		if (splash)
-			setTimeout(
-				() => {
-					splash.style.opacity = '0';
-					setTimeout(() => splash.remove(), 300);
-				},
-				Math.max(0, 700 - performance.now())
-			);
+		const hide = () => {
+			const left = ((window as { __splashEnd?: number }).__splashEnd ?? 0) - performance.now();
+			if (left > 0) return void setTimeout(hide, left);
+			splash!.style.opacity = '0';
+			setTimeout(() => splash!.remove(), 300);
+		};
+		if (splash) hide();
 		// Cihaz teması değişince "Sistem" tercihi izlensin.
 		const mq = matchMedia('(prefers-color-scheme: dark)');
 		const onScheme = () => applySettings(readStoredSettings());
