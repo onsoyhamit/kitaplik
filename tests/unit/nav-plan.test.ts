@@ -36,3 +36,9 @@ test('doğrudan bir sayfayla açılınca sekmeye geçiş yer değiştirir', () =
 	expect(plan(['/kutuphane'], '/')).toEqual({ kind: 'replace' });
 	expect(plan(['/kitap/a'], '/kutuphane')).toEqual({ kind: 'replace' });
 });
+
+test('listeden açılan kitap geri dönülebilsin diye eklenir; kardeş bölümler yer değiştirir', () => {
+	expect(plan(['/', '/profil', '/notlar'], '/kitap/a')).toEqual({ kind: 'push' });
+	expect(plan(['/', '/profil', '/odunc'], '/kitap/a')).toEqual({ kind: 'push' });
+	expect(plan(['/', '/profil', '/notlar'], '/odunc')).toEqual({ kind: 'replace' });
+});

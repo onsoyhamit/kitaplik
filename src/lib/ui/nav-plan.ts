@@ -27,5 +27,11 @@ export function planNav(stack: readonly (string | undefined)[], index: number, t
 		if (slot >= 0) return { kind: 'back', steps: index - slot, replace: true };
 		return current === 0 ? { kind: 'push' } : { kind: 'replace' };
 	}
-	return target === 0 || target === current ? { kind: 'replace' } : { kind: 'push' };
+	if (target === 0) return { kind: 'replace' };
+	// Aynı düzeyde yalnız kardeşler yer değiştirir (kitap → kitap, notlar → ödünç); listeden açılan
+	// kitap eklenir ki geri tuşu listeye dönsün.
+	const parts = (stack[index] ?? '/').split('/').filter(Boolean);
+	const next = to.split('/').filter(Boolean);
+	const sibling = parts[0] === next[0] || (parts.length === 1 && next.length === 1);
+	return target === current && sibling ? { kind: 'replace' } : { kind: 'push' };
 }

@@ -43,5 +43,28 @@ test('sekmelerde dolaştıktan sonra geri tuşu: vitrine, sonra çıkışa', asy
 	await at(page, '/');
 	// Vitrinden bir geri daha: uygulamanın dışına (girişten önceki sayfaya) çıkılır.
 	await page.goBack();
-	await expect.poll(() => new URL(page.url()).pathname).not.toMatch(/^\/(kutuphane|profil|kitap)/);
+	await expect(page).toHaveURL('about:blank');
+});
+
+test('notlar listesinden açılan kitaptan geri dönünce listeye gelinir', async ({ page }) => {
+	test.setTimeout(90_000);
+	const email = uniqueEmail('geri-not');
+	const uid = await createVerifiedUser(email, PW);
+	await seedBooks(uid, [{ title: 'Dune' }]);
+	await signInViaEmulator(page, email, PW);
+	await page.getByRole('list', { name: 'Kitaplar' }).getByRole('link').first().click();
+	await page.getByRole('link', { name: /Not ekle/ }).click();
+	await page.getByRole('textbox').first().fill('Çöl gezegeni');
+	await page.getByRole('button', { name: 'Kaydet' }).click();
+	await expect(page.getByText('Çöl gezegeni')).toBeVisible();
+	await tab(page, 'Profil');
+	await at(page, '/profil');
+	await page.getByRole('link', { name: 'Notlarım' }).filter({ visible: true }).last().click();
+	await at(page, '/notlar');
+	await page.getByRole('main').getByRole('link', { name: /Dune/ }).first().click();
+	await expect.poll(() => new URL(page.url()).pathname).toContain('/kitap/');
+	await page.goBack();
+	await at(page, '/notlar');
+	await page.goBack();
+	await at(page, '/profil');
 });
