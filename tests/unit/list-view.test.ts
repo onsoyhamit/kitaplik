@@ -26,3 +26,8 @@ test('bozuk ya da yabancı değerler varsayılana döner', () => {
 	expect(readListView(s)).toEqual(DEFAULT_VIEW);
 	expect(readListView(undefined)).toEqual(DEFAULT_VIEW);
 });
+
+test('"Notlu" süzgeci oturumda korunur', () => {
+	const store = { getItem: () => JSON.stringify({ status: 'notes' }) };
+	expect(readListView(store).status).toBe('notes');
+});

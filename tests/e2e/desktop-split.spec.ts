@@ -17,7 +17,7 @@ test.describe('masaüstü yerleşimi', () => {
 		await signInViaEmulator(page, email, 'abc12345');
 		await expect(page.getByText('Bir kitap seç')).toBeVisible();
 
-		const search = page.getByLabel('Kitap, yazar veya ISBN ara');
+		const search = page.getByLabel('Kitap, yazar veya notlarında ara');
 		await search.fill('kitap 00');
 		const list = page.getByRole('list', { name: 'Kitaplar' }).last();
 		await list.getByRole('link', { name: /Kitap 0030/ }).scrollIntoViewIfNeeded();

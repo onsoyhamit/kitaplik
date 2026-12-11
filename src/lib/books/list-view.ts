@@ -1,9 +1,9 @@
 // Liste görünümünün arama/filtre/sıralama durumu: oturum boyunca (detaydan dönünce) korunur.
 import type { BookFilter, SortKey } from './model.ts';
 
-/** Liste süzgeci: okuma durumları ya da "Ödünçte" (ödünçteki kitaplar). */
+/** Liste süzgeci: okuma durumları, "Ödünçte" (ödünçteki kitaplar) ya da "Notlu". */
 export interface ListView extends Omit<BookFilter, 'status'> {
-	status: BookFilter['status'] | 'lent';
+	status: BookFilter['status'] | 'lent' | 'notes';
 	sort: SortKey;
 	dir: 1 | -1;
 }
@@ -17,7 +17,7 @@ export function readListView(store: Pick<Storage, 'getItem'> | undefined): ListV
 		if (!v || typeof v !== 'object') return { ...DEFAULT_VIEW };
 		return {
 			query: typeof v.query === 'string' ? v.query : '',
-			status: ['all', 'unread', 'reading', 'read', 'lent'].includes(v.status as string)
+			status: ['all', 'unread', 'reading', 'read', 'lent', 'notes'].includes(v.status as string)
 				? (v.status as ListView['status'])
 				: 'all',
 			shelfId: typeof v.shelfId === 'string' ? v.shelfId : null,

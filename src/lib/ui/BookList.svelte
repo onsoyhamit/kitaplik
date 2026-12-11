@@ -3,13 +3,13 @@
 	import { resolve } from '$app/paths';
 	import Masthead from '#lib/ui/Masthead.svelte';
 	import BookRow from '#lib/ui/BookRow.svelte';
-	import Chips from '#lib/ui/Chips.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { session } from '#lib/auth/session.svelte.ts';
 	import { profile } from '#lib/data/profile-store.svelte.ts';
 	import { library } from '#lib/books/store.svelte.ts';
 	import { shelves } from '#lib/books/shelves.svelte.ts';
-	import { filterBooks, sortBooks, statusCounts, type SortKey } from '#lib/books/model.ts';
+	import { filterBooks, foldTr, sortBooks, statusCounts, type SortKey } from '#lib/books/model.ts';
+	import { notes } from '#lib/notes/store.svelte.ts';
 	import { readListView, writeListView, type ListView } from '#lib/books/list-view.ts';
 	import { loans } from '#lib/loans/store.svelte.ts';
 
@@ -47,11 +47,21 @@
 	});
 	const lentCount = $derived(all.filter((b) => lent.has(b.id)).length);
 	const filtering = $derived(view.query.trim() !== '' || view.status !== 'all' || view.shelfId !== null);
+	/** Notu olan kitaplar: kimlik → bütün notlarının sadeleştirilmiş metni (arama için). */
+	const noted = $derived.by(() => {
+		// Her hesapta yeni kurulur ve sonradan değişmez: tepkisel Map gerekmez.
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity
+		const texts = new Map<string, string>();
+		for (const n of notes.list) texts.set(n.bookId, `${texts.get(n.bookId) ?? ''} ${foldTr(n.text)}`);
+		return texts;
+	});
+	const notedCount = $derived(all.filter((b) => noted.has(b.id)).length);
 	const results = $derived.by(() => {
 		if (!filtering) return all;
-		const lentOnly = view.status === 'lent';
-		const r = filterBooks(all, { ...view, status: view.status === 'lent' ? 'all' : view.status });
-		return lentOnly ? r.filter((b) => lent.has(b.id)) : r;
+		const only = view.status === 'lent' ? lent : view.status === 'notes' ? noted : null;
+		const status = view.status === 'lent' || view.status === 'notes' ? 'all' : view.status;
+		const r = filterBooks(all, { ...view, status }, noted);
+		return only ? r.filter((b) => only.has(b.id)) : r;
 	});
 	// Uzun listede ilk ekran hemen çizilir, kalanı bir sonraki fırsatta (ilk satır beklemesin).
 	const FIRST = 40;
@@ -64,12 +74,11 @@
 	const rendered = $derived(all.length > cap ? all.slice(0, cap) : all);
 	const chips = $derived([
 		{ value: 'all' as const, label: 'Tümü', count: counts.all },
+		{ value: 'read' as const, label: 'Okundu', count: counts.read },
 		{ value: 'reading' as const, label: 'Okuyorum', count: counts.reading },
 		{ value: 'unread' as const, label: 'Okunmadı', count: counts.unread },
-		{ value: 'read' as const, label: 'Okundu', count: counts.read },
-		...(lentCount || view.status === 'lent'
-			? [{ value: 'lent' as const, label: 'Ödünçte', count: lentCount }]
-			: [])
+		{ value: 'notes' as const, label: 'Notlu', count: notedCount },
+		{ value: 'lent' as const, label: 'Ödünçte', count: lentCount }
 	]);
 	const SORTS: { value: SortKey; label: string }[] = [
 		{ value: 'added', label: 'Eklenme' },
@@ -103,15 +112,20 @@
 			<Icon name="search" size={20} />
 			<input
 				type="search"
-				placeholder="Kitap, yazar veya ISBN ara"
-				aria-label="Kitap, yazar veya ISBN ara"
+				placeholder="Kitap, yazar veya notlarında ara"
+				aria-label="Kitap, yazar veya notlarında ara"
 				autocomplete="off"
 				spellcheck="false"
 				bind:value={view.query}
 			/>
 		</label>
-		<div style="--k:2" data-noswipe>
-			<Chips label="Okuma durumu" items={chips} value={view.status} onchange={(v) => (view.status = v)} />
+		<div class="filters" style="--k:2" role="group" aria-label="Süz">
+			{#each chips as c (c.value)}
+				<button type="button" aria-pressed={view.status === c.value} onclick={() => (view.status = c.value)}>
+					<span>{c.label}</span>
+					<b>{c.count}</b>
+				</button>
+			{/each}
 		</div>
 		<div class="bar" style="--k:3">
 			<span class="muted">{results.length} kitap</span>
@@ -177,6 +191,46 @@
 	}
 	.search input::placeholder {
 		color: var(--muted);
+	}
+	/* Vitrindeki sayı kutularıyla aynı dil: tek çerçeve, ince ayraçlar; kaydırmasız 3 × 2. */
+	.filters {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1px;
+		margin: 10px 0;
+		border: 1px solid var(--border);
+		border-radius: var(--r-sm);
+		background: var(--border);
+		overflow: hidden;
+	}
+	.filters button {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: 52px;
+		padding: 6px 2px;
+		border: 0;
+		background: var(--bg);
+		color: var(--muted);
+		font: 500 var(--fs-12) var(--font-body);
+		cursor: pointer;
+	}
+	.filters b {
+		color: var(--text);
+		font: 600 var(--fs-18) / 1.2 var(--font-head);
+		font-variant-numeric: tabular-nums;
+	}
+	.filters button[aria-pressed='true'] {
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+	.filters button[aria-pressed='true'] b {
+		color: var(--on-accent);
+	}
+	.filters button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: -4px;
 	}
 	.bar {
 		display: flex;

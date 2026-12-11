@@ -10,7 +10,7 @@ import { seedBooks } from './books-helpers.ts';
 
 const PW = 'abc12345';
 const rows = (page: Page) => page.getByRole('list', { name: 'Kitaplar' }).getByRole('listitem');
-const search = (page: Page) => page.getByRole('searchbox', { name: 'Kitap, yazar veya ISBN ara' });
+const search = (page: Page) => page.getByRole('searchbox', { name: 'Kitap, yazar veya notlarında ara' });
 
 test.describe('kitap listesi', () => {
 	requireEmulator();

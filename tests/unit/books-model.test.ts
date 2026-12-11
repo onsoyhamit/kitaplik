@@ -133,3 +133,14 @@ test('findByIsbn 10/13 biçimini eşler, çöptekini bulmaz', () => {
 	expect(findByIsbn(list, '080442957X')).toBeNull();
 	expect(findByIsbn(list, '')).toBeNull();
 });
+
+test('arama, verilen not metinlerinde de bakar (Türkçe duyarsız, kelimeler alanlara dağılabilir)', () => {
+	const a = book({ title: 'Dune' });
+	const b = book({ title: 'Emma' });
+	const notes = new Map([[a.id, foldTr('Çöl gezegeni ve IŞIK')]]);
+	const find = (query: string) => filterBooks([a, b], { query, status: 'all', shelfId: null }, notes);
+	expect(find('çöl')).toEqual([a]);
+	expect(find('dune ışık')).toEqual([a]);
+	expect(find('orman')).toEqual([]);
+	expect(filterBooks([a, b], { query: 'çöl', status: 'all', shelfId: null })).toEqual([]);
+});

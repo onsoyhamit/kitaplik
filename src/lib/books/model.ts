@@ -74,9 +74,9 @@ function haystack(b: Book): string {
 
 const queryWords = (q: string) => foldTr(q).split(/\s+/).filter(Boolean);
 
-function matchesWords(b: Book, words: string[]): boolean {
+function matchesWords(b: Book, words: string[], extra = ''): boolean {
 	if (!words.length) return true;
-	const hay = haystack(b);
+	const hay = extra ? `${haystack(b)} ${extra}` : haystack(b);
 	return words.every((w) => hay.includes(w) || (b.isbn !== '' && b.isbn.includes(w.replace(/-/g, ''))));
 }
 
@@ -85,14 +85,15 @@ export function matchesQuery(b: Book, q: string): boolean {
 	return matchesWords(b, queryWords(q));
 }
 
-export function filterBooks(books: Book[], f: BookFilter): Book[] {
+/** notes: kitap kimliği → sadeleştirilmiş (foldTr) not metni; verilirse arama notlara da bakar. */
+export function filterBooks(books: Book[], f: BookFilter, notes?: ReadonlyMap<string, string>): Book[] {
 	const words = queryWords(f.query);
 	return books.filter(
 		(b) =>
 			!b.deletedAt &&
 			(f.status === 'all' || b.status === f.status) &&
 			(!f.shelfId || b.shelfIds.includes(f.shelfId)) &&
-			matchesWords(b, words)
+			matchesWords(b, words, notes?.get(b.id))
 	);
 }
 
