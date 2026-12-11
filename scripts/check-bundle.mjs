@@ -1,11 +1,12 @@
-// İlk yük bütçesi: ilk çizim için indirilen JS'in gzip toplamı ≤ 150 KB.
+// İlk yük bütçesi: ilk çizim için indirilen JS'in gzip toplamı ≤ 160 KB.
 // Sayılan: index.html'in yüklediği giriş dosyaları + bütün sayfa/düzen düğümleri (nodes/*) ve statik içe aktarma zincirleri.
 // Kullanım: npm run build && node scripts/check-bundle.mjs
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const LIMIT_KB = 150;
+// Kullanıcı kararı (2026-12-11): İngilizce desteği ve tanıtım turuyla sınır 150'den 160'a çıktı.
+const LIMIT_KB = 160;
 // Kullanıcı kararı (2026-12-07): sınırın 0,5 KB üstüne kadar tolerans.
 const TOLERANCE_KB = 0.5;
 const root = resolve('build');

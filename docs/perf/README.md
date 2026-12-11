@@ -37,4 +37,4 @@ Pixel 7 öykünmesi, 4× CPU, 1,6 Mbps / 150 ms ağ, üç yeniden yükleme. Sonu
 
 ## İlk yük
 
-`npm run bundle`: ilk yük JS 143,3 KB gzip (sınır 150 KB).
+`npm run bundle`: ilk yük JS 159,2 KB gzip (sınır 160 KB; 2026-12-11, İngilizce desteği ve tanıtım turuyla).

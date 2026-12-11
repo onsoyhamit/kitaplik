@@ -23,7 +23,7 @@ npm run dev               # http://localhost:5173
 | `npm run test:e2e` | Playwright uçtan uca testler (telefon + masaüstü); emülatör yoksa giriş gerektirenler atlanır |
 | `npm run test:e2e:emu` | Uçtan uca testlerin tamamı, Firebase emülatörüyle |
 | `npm run build` | `build/` klasörüne üretim çıktısı |
-| `npm run bundle` | İlk yük bütçesi (≤ 150 KB gzip); `build` sonrası |
+| `npm run bundle` | İlk yük bütçesi (≤ 160 KB gzip); `build` sonrası |
 | `npm run emulators` | Emülatörleri elle başlatır (arayüz: http://localhost:4000) |
 
 `PUBLIC_USE_EMULATORS=true` ile derlenen uygulama yalnız yerel emülatörlere bağlanır; canlı projeye dokunmaz.
