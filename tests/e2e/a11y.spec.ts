@@ -4,6 +4,9 @@ import { createVerifiedUser, requireEmulator, signInViaEmulator, uniqueEmail } f
 import { seedBooks, seedDocs } from './books-helpers.ts';
 
 async function serious(page: Page): Promise<string[]> {
+	// "Yeni kitap ekle" yazısı 2 sn sonra solarak kapanır; solarken ölçülürse karşıtlık yanlış düşük çıkar.
+	await expect(page.locator('a.fab:not(.mini)')).toHaveCount(0);
+	await page.waitForTimeout(700);
 	const { violations } = await new AxeBuilder({ page }).analyze();
 	return violations
 		.filter((v) => v.impact === 'critical' || v.impact === 'serious')
