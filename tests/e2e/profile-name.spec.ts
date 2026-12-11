@@ -20,7 +20,8 @@ test('ad değişir: kutuda kalır, vitrine yansır ve yeniden açınca durur', a
 	await expect(box).toHaveValue('Eski Ad');
 	await box.fill('Zeynep');
 	await page.getByRole('button', { name: 'Adı kaydet' }).click();
-	await expect(page.getByText('Kaydedildi.')).toBeVisible();
+	// Emülatörün ilk yazması soğukken birkaç saniye sürebiliyor.
+	await expect(page.getByText('Kaydedildi.')).toBeVisible({ timeout: 20_000 });
 	await expect(box).toHaveValue('Zeynep');
 	await page.getByRole('link', { name: 'Vitrin', exact: true }).first().click();
 	await expect(page.getByRole('heading', { name: "Zeynep'in Kütüphanesi" })).toBeVisible();
