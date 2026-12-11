@@ -20,6 +20,12 @@
 </script>
 
 <script lang="ts">
+	import { legacyImport } from '#lib/data/legacy-state.svelte.ts';
+	const IMPORT_TEXT = {
+		books: 'Eski kitapların aktarılıyor…',
+		media: 'Eski kapaklar ve fotoğraflar aktarılıyor…',
+		failed: 'Eski kitaplığın tamamı aktarılamadı. İnternet gelince yeniden denenecek.'
+	};
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -92,6 +98,9 @@
 		ontouchend={touchEnd}
 		ontouchcancel={() => (start = null)}
 	>
+		<p class="import" role="status" class:on={legacyImport.step}>
+			{legacyImport.step ? IMPORT_TEXT[legacyImport.step] : ''}
+		</p>
 		{@render children()}
 	</main>
 	{#if tabIndex === 0 || tabIndex === 1}
@@ -120,6 +129,14 @@
 	}
 	.side {
 		display: none;
+	}
+	.import {
+		margin: 0;
+	}
+	.import.on {
+		margin-bottom: 12px;
+		text-align: center;
+		font-size: 14px;
 	}
 	.tabs {
 		position: fixed;

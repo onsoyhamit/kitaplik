@@ -41,7 +41,11 @@ const BATCH = 400;
  * yedekteki oluşturma zamanıyla açılır. Hiçbir kayıt silinmez. Yazılan kayıt sayısını döner.
  * Bağlantı gerekir (her parti sunucu onayını bekler).
  */
-export async function restoreBackup(uid: string, data: BackupData): Promise<number> {
+export async function restoreBackup(
+	uid: string,
+	data: BackupData,
+	{ onlyNew = false } = {}
+): Promise<number> {
 	const db = getDb();
 	const now = Date.now();
 	// Hangi kaydın var olduğu sunucudan okunur: cihazdaki kopya eksik ya da eski olabilir; var olan kayda
@@ -61,6 +65,7 @@ export async function restoreBackup(uid: string, data: BackupData): Promise<numb
 	) => {
 		const ref = doc(db, 'users', uid, col, id);
 		const exists = have[col].has(id);
+		if (exists && onlyNew) return;
 		const body: Record<string, unknown> = { ...fields };
 		if (col !== 'shelves') body.updatedAt = serverTimestamp();
 		// Var olan kaydın oluşturma zamanına dokunulmaz (kurallar değişmesine izin vermez).

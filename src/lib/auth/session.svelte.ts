@@ -28,6 +28,7 @@ import { stopNotes, watchNotes } from '../notes/store.svelte.ts';
 import { stopLoans, watchLoans } from '../loans/store.svelte.ts';
 import { clearQuickCopies } from '../books/quick-copy.ts';
 import { forgetProfileReady, markProfileReady } from '../data/profile-ready.ts';
+import { legacyImport } from '../data/legacy-state.svelte.ts';
 import { clearSettingsDirty, readStoredSettings, settingsDirty } from '../design/apply-theme.ts';
 import { detectGoogleMethod, markRedirectPending, takeRedirectPending } from './google.ts';
 import { authErrorMessage, errorCode } from './errors.ts';
@@ -122,6 +123,7 @@ function apply(u: User | null): void {
 	dbOpened = true;
 	// Profil hemen dinlenir; tamamlama yazması arayüzü ve dinlemeyi bekletmez.
 	// Firestore ilk yükte değil, burada tembel yüklenir.
+	legacyImport.step = '';
 	void watchProfile(u.uid);
 	void watchLibrary(u.uid);
 	void watchShelves(u.uid);
@@ -142,6 +144,10 @@ function completeProfile(u: User): void {
 			if (!stillSignedIn(u)) return;
 			await m.ensureProfile(u.uid, profileName(u.displayName, u.email));
 			markProfileReady(u.uid);
+			// 1.x kitaplığı varsa bir kez kopyalanır (eski veri değişmez).
+			void import('../data/legacy.ts')
+				.then((l) => l.migrateLegacy(u.uid, () => stillSignedIn(u)))
+				.catch((e) => console.warn('Aktarma yüklenemedi.', e));
 			// Önceki açılışta hesaba yazılamamış ayar varsa şimdi gönder.
 			if (settingsDirty()) {
 				const s = await import('../data/settings.ts');

@@ -17,9 +17,12 @@ export interface SeedBook {
 type Value = Record<string, unknown>;
 const v = (x: unknown): Value => {
 	if (x === null || x === undefined) return { nullValue: null };
+	if (typeof x === 'boolean') return { booleanValue: x };
 	if (x instanceof Date) return { timestampValue: x.toISOString() };
 	if (Array.isArray(x)) return { arrayValue: { values: x.map(v) } };
 	if (typeof x === 'number') return { integerValue: String(x) };
+	if (typeof x === 'object')
+		return { mapValue: { fields: Object.fromEntries(Object.entries(x).map(([k, y]) => [k, v(y)])) } };
 	return { stringValue: String(x) };
 };
 
@@ -144,4 +147,10 @@ export async function listDocsAsAdmin(uid: string, col: string): Promise<Record<
 		id: d.name.split('/').pop(),
 		...Object.fromEntries(Object.entries(d.fields ?? {}).map(([k, x]) => [k, Object.values(x)[0]]))
 	}));
+}
+
+/** Bir belgenin ham hâli (alanlar ve güncellenme zamanı): değişip değişmediğini karşılaştırmak için. */
+export async function rawDocAsAdmin(path: string): Promise<unknown> {
+	const res = await fetch(`${FS}/${path}`, { headers: { Authorization: 'Bearer owner' } });
+	return res.ok ? res.json() : null;
 }

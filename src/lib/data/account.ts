@@ -23,6 +23,7 @@ const SUBCOLLECTIONS = [
 	'notes',
 	'loans',
 	'people',
+	'meta',
 	'library',
 	'covers',
 	'notePhotos'

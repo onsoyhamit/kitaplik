@@ -180,6 +180,14 @@ service cloud.firestore {
         allow delete: if isOwner(uid) && isVerified();
       }
 
+      // 1.x kitaplığının 2.0'a aktarıldığı işareti (src/lib/data/legacy.ts).
+      match /meta/{docId} {
+        allow read: if isOwner(uid) && isVerified();
+        allow create, update: if isOwner(uid) && isVerified() && docId == 'legacy'
+          && request.resource.data.keys().hasOnly(['records', 'media']);
+        allow delete: if isOwner(uid) && isVerified() && recentLogin();
+      }
+
       // 1.x eski veri: okunur, yazılamaz. Silme yalnız sahibin kendi hesabını silmesi içindir
       // (arayüz silmeden hemen önce yeniden kimlik doğrular).
       match /library/{docId} {

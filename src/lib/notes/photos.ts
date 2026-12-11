@@ -9,7 +9,8 @@ const SPEC = { px: 1600, q: 0.82, max: 1536 * 1024 };
 export async function uploadNotePhoto(
 	uid: string,
 	noteId: string,
-	file: Blob
+	file: Blob,
+	name?: string
 ): Promise<{ path: string; url: string }> {
 	const bmp = await decodeImage(file);
 	let blob: Blob;
@@ -18,7 +19,7 @@ export async function uploadNotePhoto(
 	} finally {
 		bmp.close();
 	}
-	const id = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
+	const id = name ?? crypto.randomUUID().replace(/-/g, '').slice(0, 20);
 	const path = `users/${uid}/notes/${noteId}/${id}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
 	const r = ref(getStorageClient(), path);
 	await uploadBytes(r, blob, { contentType: blob.type, cacheControl: 'public, max-age=31536000' });

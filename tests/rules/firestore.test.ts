@@ -369,3 +369,16 @@ test('ödünç yönü isteğe bağlıdır; yalnız "out" ve "in" kabul edilir', 
 	await assertSucceeds(setDoc(loan('l2'), validLoan({ direction: 'out' })));
 	await assertFails(setDoc(loan('l3'), validLoan({ direction: 'sideways' })));
 });
+
+test('1.x aktarma işareti: yalnız sahibi, yalnız tanımlı alanlarla yazar', async () => {
+	const mine = doc(alice(), 'users/alice/meta/legacy');
+	await assertSucceeds(setDoc(mine, { records: serverTimestamp() }));
+	await assertSucceeds(setDoc(mine, { media: serverTimestamp() }, { merge: true }));
+	await assertSucceeds(getDoc(mine));
+	await assertFails(getDoc(doc(bob(), 'users/alice/meta/legacy')));
+	await assertFails(setDoc(doc(bob(), 'users/alice/meta/legacy'), { records: serverTimestamp() }));
+	await assertFails(setDoc(mine, { baska: 1 }, { merge: true }));
+	await assertFails(setDoc(doc(alice(), 'users/alice/meta/diger'), { records: serverTimestamp() }));
+	await assertFails(deleteDoc(mine));
+	await assertSucceeds(deleteDoc(doc(aliceFresh(), 'users/alice/meta/legacy')));
+});

@@ -80,6 +80,9 @@ test.describe('erişilebilirlik (giriş sonrası)', () => {
 				await page.goto(path);
 				await expect(page.locator('main').getByText(text).first()).toBeVisible();
 				// Giriş animasyonları bitsin (yarı saydam metin kontrastı yanlış ölçülmesin).
+				// Ana sayfadaki sayaçlar yukarı sayarken görünen rakam etiketten geride olur: durmasını bekle.
+				if (path === '/')
+					await expect(page.getByRole('button', { name: '2 Toplam' }).locator('b')).toHaveText('2');
 				await page.waitForTimeout(900);
 				for (const v of await serious(page)) found.push(`${path} → ${v}`);
 			}
