@@ -1,3 +1,4 @@
+import { t } from '#lib/i18n/index.ts';
 import {
 	EmailAuthProvider,
 	browserPopupRedirectResolver as resolver,
@@ -232,7 +233,8 @@ export async function registerWithEmail(name: string, email: string, password: s
 		await sendEmailVerification(user);
 	} catch (e) {
 		// Hesap açıldı; doğrulama sayfası bunu gösterir, kullanıcı "Yeniden gönder" ile dener.
-		session.notice = `Doğrulama e-postası gönderilemedi. ${authErrorMessage(errorCode(e)) ?? ''}`.trim();
+		session.notice =
+			`${t('Doğrulama e-postası gönderilemedi.')} ${authErrorMessage(errorCode(e)) ?? ''}`.trim();
 	}
 	apply(user);
 }
@@ -263,8 +265,9 @@ export async function hasUnsentChanges(): Promise<boolean> {
 	return hasPendingWrites(3000);
 }
 
-export const CACHE_NOT_CLEARED =
-	'Bu cihazdaki kayıtlı kopya silinemedi. Uygulamanın açık diğer pencerelerini kapatıp tekrar giriş yapıp çıkış yap.';
+export const CACHE_NOT_CLEARED = t(
+	'Bu cihazdaki kayıtlı kopya silinemedi. Uygulamanın açık diğer pencerelerini kapatıp tekrar giriş yapıp çıkış yap.'
+);
 
 /**
  * Çıkış yapar ve bu cihazdaki Firestore önbelleğini siler (ortak cihazda veri kalmasın).

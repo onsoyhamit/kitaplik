@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import Icon from './Icon.svelte';
 	import { showToast } from './toast.svelte.ts';
@@ -21,41 +22,45 @@
 			.then((m) => m.returnLoan(uid, l.id, new Date()))
 			.catch((e) => {
 				console.warn('İade kaydedilemedi.', e);
-				showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+				showToast({ message: t('Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 			});
 	}
 </script>
 
 <section class="card" aria-labelledby="loan-h">
-	<h2 id="loan-h" class="lbl">Ödünç</h2>
+	<h2 id="loan-h" class="lbl">{t('Ödünç')}</h2>
 	{#if active}
 		{@const days = daysSince(active.lentAt, now)}
 		{@const borrowed = active.direction === 'in'}
 		<p class="who">
-			{borrowed ? 'Ödünç aldın' : 'Ödünçte'}: {names.get(active.personId) ?? '…'}
+			{borrowed ? t('Ödünç aldın') : t('Ödünçte')}: {names.get(active.personId) ?? '…'}
 			<span class="muted">
-				· {days === 0 ? (borrowed ? 'bugün aldın' : 'bugün verildi') : `${days} gündür`}
+				· {days === 0 ? (borrowed ? t('bugün aldın') : t('bugün verildi')) : t('{n} gündür', { n: days })}
 			</span>
-			{#if isOverdue(active, now)}<span class="late">Gecikti</span>{/if}
+			{#if isOverdue(active, now)}<span class="late">{t('Gecikti')}</span>{/if}
 		</p>
-		{#if active.dueAt}<p class="muted">İade: {formatDay(active.dueAt, new Date(0))}</p>{/if}
+		{#if active.dueAt}<p class="muted">
+				{t('İade: {date}', { date: formatDay(active.dueAt, new Date(0)) })}
+			</p>{/if}
 		{#if active.note}<p class="muted">{active.note}</p>{/if}
-		<button type="button" class="back" onclick={giveBack}>{borrowed ? 'Geri verdim' : 'Geri geldi'}</button>
+		<button type="button" class="back" onclick={giveBack}>
+			{borrowed ? t('Geri verdim') : t('Geri geldi')}
+		</button>
 	{:else}
 		<div class="adds">
 			<a class="add" href={resolve('/(app)/kitap/[id]/odunc', { id: bookId })}>
-				<Icon name="user" size={18} />Ödünç ver
+				<Icon name="user" size={18} />{t('Ödünç ver')}
 			</a>
 			<a class="add" href="{resolve('/(app)/kitap/[id]/odunc', { id: bookId })}?tur=al">
-				<Icon name="swap" size={18} />Ödünç al
+				<Icon name="swap" size={18} />{t('Ödünç al')}
 			</a>
 		</div>
 	{/if}
 	{#if past.length}
-		<ul class="hist" aria-label="Ödünç geçmişi">
+		<ul class="hist" aria-label={t('Ödünç geçmişi')}>
 			{#each past as l (l.id)}
 				<li>
-					{names.get(l.personId) ?? 'Bilinmeyen kişi'}{l.direction === 'in' ? ' (aldın)' : ''} · {formatDay(
+					{names.get(l.personId) ?? t('Bilinmeyen kişi')}{l.direction === 'in' ? t(' (aldın)') : ''} · {formatDay(
 						l.lentAt,
 						now
 					)} – {formatDay(l.returnedAt!, now)}

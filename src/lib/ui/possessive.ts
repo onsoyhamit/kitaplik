@@ -1,3 +1,5 @@
+import { lang } from '#lib/i18n/index.ts';
+
 const VOWELS = 'aıoueiöüAIOUEİÖÜ';
 
 /** Türkçe iyelik eki: Hamit'in, Can'ın, Ayşe'nin, Banu'nun. */
@@ -20,6 +22,7 @@ function possessive(name: string): string {
 /** Başlık üst yazısı: kullanıcının ilk adından "Hamit'in Kütüphanesi"; ad yoksa "Kişisel Kütüphane". */
 export function libraryTitle(displayName: string | null | undefined): string {
 	const first = displayName?.trim().split(/\s+/)[0] ?? '';
-	if (!/\p{L}/u.test(first)) return 'Kişisel Kütüphane';
+	if (!/\p{L}/u.test(first)) return lang === 'en' ? 'Personal Library' : 'Kişisel Kütüphane';
+	if (lang === 'en') return `${first}'s Library`;
 	return `${possessive(first)} Kütüphanesi`;
 }

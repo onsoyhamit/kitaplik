@@ -1,3 +1,4 @@
+import { lang } from '#lib/i18n/index.ts';
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import {
 	browserLocalPersistence,
@@ -41,7 +42,7 @@ export function getAuthClient(): Auth {
 		// getAuth yerine: açılır pencere/yönlendirme çözücüsü (Google'ın iframe betiği) her açılışta inmesin;
 		// yalnız Google ile girişte çağrılara verilir (session.svelte.ts).
 		auth = initializeAuth(getApp(), { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
-		auth.languageCode = 'tr';
+		auth.languageCode = lang;
 		if (emulated)
 			connectAuthEmulator(auth, `http://${emulatorHost(globalThis.location?.hostname)}:9099`, {
 				disableWarnings: true

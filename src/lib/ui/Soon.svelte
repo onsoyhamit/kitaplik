@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import type { Snippet } from 'svelte';
 	let { title, children }: { title: string; children?: Snippet } = $props();
 </script>
 
 <section class="stg">
 	<h1 style="--k:0">{title}</h1>
-	<p class="soon" style="--k:1">Bu bölüm yakında geliyor.</p>
+	<p class="soon" style="--k:1">{t('Bu bölüm yakında geliyor.')}</p>
 	{#if children}<div style="--k:2">{@render children()}</div>{/if}
 </section>
 

@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import TextField from './TextField.svelte';
 	import Icon from './Icon.svelte';
 
 	let {
-		label = 'Şifre',
+		label = t('Şifre'),
 		value = $bindable(''),
 		error = null,
 		autocomplete = 'current-password',
@@ -25,7 +26,7 @@
 			type="button"
 			class="eye"
 			aria-pressed={shown}
-			aria-label={shown ? 'Şifreyi gizle' : 'Şifreyi göster'}
+			aria-label={shown ? t('Şifreyi gizle') : t('Şifreyi göster')}
 			onclick={() => (shown = !shown)}
 		>
 			<Icon name={shown ? 'eyeOff' : 'eye'} size={20} />

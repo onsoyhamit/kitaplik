@@ -1,5 +1,6 @@
 // Kitap modeli ve istemci tarafı arama/filtre/sıralama. Firebase'e bağımlı değildir (birim testli).
 
+import { t } from '#lib/i18n/index.ts';
 import { sameIsbn } from '#lib/catalog/isbn.ts';
 
 export type BookStatus = 'unread' | 'reading' | 'read';
@@ -44,9 +45,9 @@ export interface BookFilter {
 }
 
 export const STATUS_LABEL: Record<BookStatus, string> = {
-	unread: 'Okunmadı',
-	reading: 'Okuyorum',
-	read: 'Okundu'
+	unread: t('Okunmadı'),
+	reading: t('Okuyorum'),
+	read: t('Okundu')
 };
 
 const DAY = 86_400_000;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import TextField from '#lib/ui/TextField.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -22,13 +23,13 @@
 	}
 
 	const LABEL: Record<RowState, string> = {
-		looking: 'Aranıyor…',
-		added: 'Eklendi',
-		exists: 'Zaten kitaplığında',
-		missing: 'Katalogda yok',
-		offline: 'Bağlantı yok',
-		undone: 'Geri alındı',
-		failed: 'Kaydedilemedi'
+		looking: t('Aranıyor…'),
+		added: t('Eklendi'),
+		exists: t('Zaten kitaplığında'),
+		missing: t('Katalogda yok'),
+		offline: t('Bağlantı yok'),
+		undone: t('Geri alındı'),
+		failed: t('Kaydedilemedi')
 	};
 
 	let rows = $state<Row[]>([]);
@@ -87,7 +88,7 @@
 				// Sunucu reddettiyse satır "Eklendi" kalmasın; yeniden okutulunca tekrar denenir.
 				update(key, { state: 'failed' });
 				seen.delete(isbn);
-				showToast({ message: `${hit.title} kaydedilemedi. Bağlantını kontrol et.` });
+				showToast({ message: t('{title} kaydedilemedi. Bağlantını kontrol et.', { title: hit.title }) });
 			});
 			update(key, { state: 'added', title: hit.title, authors: hit.authors.join(', '), bookId: id });
 		} catch {
@@ -110,7 +111,7 @@
 		e.preventDefault();
 		const isbn = isValidIsbn(manual) ? toIsbn13(manual) : null;
 		if (!isbn) {
-			manualError = 'ISBN geçerli görünmüyor.';
+			manualError = t('ISBN geçerli görünmüyor.');
 			return;
 		}
 		manualError = '';
@@ -119,36 +120,36 @@
 	}
 </script>
 
-<svelte:head><title>Arka arkaya okut · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Arka arkaya okut · Kitaplığım')}</title></svelte:head>
 
 <div class="top">
-	<h1>Arka arkaya okut</h1>
-	<a class="done" href={resolve('/(app)/kutuphane')}>Bitti</a>
+	<h1>{t('Arka arkaya okut')}</h1>
+	<a class="done" href={resolve('/(app)/kutuphane')}>{t('Bitti')}</a>
 </div>
-<p class="muted">Barkodları sırayla kameraya tut; bulunan kitaplar hemen eklenir.</p>
+<p class="muted">{t('Barkodları sırayla kameraya tut; bulunan kitaplar hemen eklenir.')}</p>
 
 {#await import('#lib/ui/ScannerView.svelte') then { default: ScannerView }}
 	<ScannerView inline onisbn={(isbn) => void handle(isbn)} />
 {:catch}
-	<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+	<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 {/await}
 
 <form class="manual" onsubmit={addManual} novalidate>
 	<TextField
 		id="f-series-isbn"
-		label="ISBN"
+		label={t('ISBN')}
 		bind:value={manual}
 		error={manualError}
 		inputmode="numeric"
 		autocomplete="off"
 		enterkeyhint="done"
 	/>
-	<Button type="submit">Ekle</Button>
+	<Button type="submit">{t('Ekle')}</Button>
 </form>
 
-<p class="count" aria-live="polite">Bu oturumda eklenen: {added}</p>
+<p class="count" aria-live="polite">{t('Bu oturumda eklenen: {n}', { n: added })}</p>
 
-<ul class="rows" aria-label="Okutulanlar">
+<ul class="rows" aria-label={t('Okutulanlar')}>
 	{#each rows as r (r.key)}
 		<li class="row {r.state}">
 			<div class="bt">
@@ -157,13 +158,18 @@
 				<p class="st">{LABEL[r.state]}</p>
 			</div>
 			{#if r.state === 'added'}
-				<button type="button" class="act" aria-label="{r.title} eklemesini geri al" onclick={() => undo(r)}>
-					Geri al
+				<button
+					type="button"
+					class="act"
+					aria-label={t('{title} eklemesini geri al', { title: r.title })}
+					onclick={() => undo(r)}
+				>
+					{t('Geri al')}
 				</button>
 			{:else if r.state === 'exists'}
-				<a class="act" href={resolve('/(app)/kitap/[id]', { id: r.bookId })}>Kitaba git</a>
+				<a class="act" href={resolve('/(app)/kitap/[id]', { id: r.bookId })}>{t('Kitaba git')}</a>
 			{:else if r.state === 'missing' || r.state === 'offline' || r.state === 'failed'}
-				<a class="act" href="{resolve('/(app)/ekle')}?isbn={r.isbn}">Elle ekle</a>
+				<a class="act" href="{resolve('/(app)/ekle')}?isbn={r.isbn}">{t('Elle ekle')}</a>
 			{/if}
 		</li>
 	{/each}

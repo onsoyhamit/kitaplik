@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { onMount } from 'svelte';
 	import AuthCard from '#lib/ui/AuthCard.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -40,7 +41,7 @@
 		error = note = null;
 		try {
 			await resendVerification();
-			note = 'Yeni bağlantı gönderildi.';
+			note = t('Yeni bağlantı gönderildi.');
 			wait = COOLDOWN;
 		} catch (e) {
 			error = authErrorMessage(errorCode(e));
@@ -50,25 +51,29 @@
 	}
 </script>
 
-<svelte:head><title>E-postanı doğrula · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('E-postanı doğrula · Kitaplığım')}</title></svelte:head>
 
-<AuthCard title="E-postanı doğrula">
+<AuthCard title={t('E-postanı doğrula')}>
 	<p>
-		<b>{session.user?.email}</b> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan sonra bu sayfaya
-		dön; kendiliğinden devam edeceğiz.
+		<b>{session.user?.email}</b>
+		{t(
+			'adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan sonra bu sayfaya dön; kendiliğinden devam edeceğiz.'
+		)}
 	</p>
-	<p class="hint">Gelmediyse istenmeyen (spam) klasörüne de bak.</p>
+	<p class="hint">{t('Gelmediyse istenmeyen (spam) klasörüne de bak.')}</p>
 	{#if session.notice}<p class="alert" role="alert">{session.notice}</p>{/if}
 	{#if error}<p class="alert" role="alert">{error}</p>{/if}
 	{#if note}<p role="status" class="hint">{note}</p>{/if}
-	<Button variant="primary" onclick={check}>Doğruladım</Button>
+	<Button variant="primary" onclick={check}>{t('Doğruladım')}</Button>
 	<div class="gap"></div>
 	<Button {busy} disabled={wait > 0} onclick={resend}>
-		{wait > 0 ? `Tekrar gönder (${wait})` : 'Tekrar gönder'}
+		{wait > 0 ? t('Tekrar gönder ({n})', { n: wait }) : t('Tekrar gönder')}
 	</Button>
 	<div class="links">
 		<p>
-			<button type="button" class="linkish" onclick={() => signOutAndClear()}>Başka hesapla giriş yap</button>
+			<button type="button" class="linkish" onclick={() => signOutAndClear()}>
+				{t('Başka hesapla giriş yap')}
+			</button>
 		</p>
 	</div>
 </AuthCard>

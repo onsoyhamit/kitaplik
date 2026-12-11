@@ -1,3 +1,4 @@
+import { t } from '#lib/i18n/index.ts';
 // Raflar için saf mantık.
 export interface Shelf {
 	id: string;
@@ -23,7 +24,7 @@ export function swapTarget<T extends Shelf>(sorted: T[], id: string, dir: -1 | 1
 
 export function shelfNameError(name: string): string | undefined {
 	const n = name.trim();
-	if (!n) return 'Rafın adını yaz.';
-	if (n.length > 40) return 'Raf adı en fazla 40 karakter olabilir.';
+	if (!n) return t('Rafın adını yaz.');
+	if (n.length > 40) return t('Raf adı en fazla 40 karakter olabilir.');
 	return undefined;
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { lang, t } from '#lib/i18n/index.ts';
 	// Vitrin (1.x ana sayfası): beş sayaç, istatistikler ve raflar.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -31,11 +32,11 @@
 		return live.filter((b) => ids.has(b.id)).length;
 	});
 	const cells = $derived<{ label: string; n: number; status: ListView['status']; tone: string }[]>([
-		{ label: 'Toplam', n: counts.all, status: 'all', tone: 'var(--text)' },
-		{ label: 'Okundu', n: counts.read, status: 'read', tone: 'var(--st-ok)' },
-		{ label: 'Okunuyor', n: counts.reading, status: 'reading', tone: 'var(--st-wip)' },
-		{ label: 'Okunmadı', n: counts.unread, status: 'unread', tone: 'var(--st-no)' },
-		{ label: 'Ödünçte', n: lentCount, status: 'lent', tone: 'var(--accent)' }
+		{ label: t('Toplam'), n: counts.all, status: 'all', tone: 'var(--text)' },
+		{ label: t('Okundu'), n: counts.read, status: 'read', tone: 'var(--st-ok)' },
+		{ label: t('Okunuyor'), n: counts.reading, status: 'reading', tone: 'var(--st-wip)' },
+		{ label: t('Okunmadı'), n: counts.unread, status: 'unread', tone: 'var(--st-no)' },
+		{ label: t('Ödünçte'), n: lentCount, status: 'lent', tone: 'var(--accent)' }
 	]);
 
 	function show(status: ListView['status']) {
@@ -61,7 +62,7 @@
 			Dialog ??= (await import('#lib/ui/ShelfDialog.svelte')).default;
 		} catch (e) {
 			console.warn('Raf penceresi yüklenemedi.', e);
-			showToast({ message: 'Raf açılamadı. Bağlantını kontrol edip tekrar dene.' });
+			showToast({ message: t('Raf açılamadı. Bağlantını kontrol edip tekrar dene.') });
 			return;
 		}
 		await tick();
@@ -92,10 +93,10 @@
 		if (newError) return;
 		createShelf(uid, newName).catch((err) => {
 			console.warn('Raf oluşturulamadı.', err);
-			showToast({ message: 'Raf kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+			showToast({ message: t('Raf kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 		});
 		newDialog?.close();
-		showToast({ message: 'Raf oluşturuldu.' });
+		showToast({ message: t('Raf oluşturuldu.') });
 	}
 </script>
 
@@ -108,9 +109,9 @@
 
 	{#if library.loaded && counts.all === 0}
 		<section class="empty" style="--k:1" aria-labelledby="empty-h">
-			<h2 id="empty-h">Kitaplığın henüz boş</h2>
-			<p>İlk kitabını ekleyerek kendi kütüphaneni kurmaya başla.</p>
-			<a class="btn" href={resolve('/(app)/ekle')}><Icon name="plus" size={20} />İlk kitabını ekle</a>
+			<h2 id="empty-h">{t('Kitaplığın henüz boş')}</h2>
+			<p>{t('İlk kitabını ekleyerek kendi kütüphaneni kurmaya başla.')}</p>
+			<a class="btn" href={resolve('/(app)/ekle')}><Icon name="plus" size={20} />{t('İlk kitabını ekle')}</a>
 		</section>
 	{:else}
 		<div class="stat5" style="--k:1">
@@ -122,35 +123,40 @@
 			{/each}
 		</div>
 		<a class="stats" style="--k:2" href={resolve('/(app)/istatistik')}>
-			<Icon name="chart" size={18} />İstatistiklerini gör
+			<Icon name="chart" size={18} />{t('İstatistiklerini gör')}
 		</a>
 		{#await quote then q}
 			<figure class="quote" style="--k:3">
-				<small>Günün sözü</small>
-				<blockquote>“{q.tr}”</blockquote>
-				<figcaption>{q.by}</figcaption>
+				<small>{t('Günün sözü')}</small>
+				<blockquote>“{q[lang]}”</blockquote>
+				<figcaption>{lang === 'en' ? (q.byEn ?? q.by) : q.by}</figcaption>
 			</figure>
 		{/await}
 
 		{#if shelves.loaded && !rows.length}
 			<section class="noshelf" style="--k:4" aria-labelledby="noshelf-h">
-				<h2 id="noshelf-h">Henüz rafın yok</h2>
-				<p>Kitaplarını türüne ya da okuma planına göre raflara ayır.</p>
+				<h2 id="noshelf-h">{t('Henüz rafın yok')}</h2>
+				<p>{t('Kitaplarını türüne ya da okuma planına göre raflara ayır.')}</p>
 				<button type="button" class="btn" onclick={openNew}>
-					<Icon name="shelf" size={20} />Raf oluştur
+					<Icon name="shelf" size={20} />{t('Raf oluştur')}
 				</button>
 			</section>
 		{:else if rows.length}
 			<!-- Geniş ekranda yüzen düğme yok: aynı işi bu düğme görür. -->
 			<button type="button" class="newshelf" style="--k:4" onclick={openNew}>
-				<Icon name="shelf" size={18} />Yeni raf ekle
+				<Icon name="shelf" size={18} />{t('Yeni raf ekle')}
 			</button>
 		{/if}
 
-		<ul class="shelves" class:padded={rows.length} style="--k:4" aria-label="Raflar">
+		<ul class="shelves" class:padded={rows.length} style="--k:4" aria-label={t('Raflar')}>
 			{#each rows as s (s.id)}
 				<li class="shf">
-					<button type="button" class="shh" onclick={() => openShelf(s.id)} aria-label="{s.name} rafını aç">
+					<button
+						type="button"
+						class="shh"
+						onclick={() => openShelf(s.id)}
+						aria-label={t('{name} rafını aç', { name: s.name })}
+					>
 						<span class="nm">{s.name}</span><span class="shc">{s.count}</span>
 					</button>
 					<div class="shb" data-noswipe>
@@ -165,7 +171,7 @@
 								<span>{b.title}</span>
 							</a>
 						{:else}
-							<span class="shem">Boş raf</span>
+							<span class="shem">{t('Boş raf')}</span>
 						{/each}
 					</div>
 					<div class="shp"></div>
@@ -179,21 +185,21 @@
 
 <dialog class="new" bind:this={newDialog} aria-labelledby="new-h">
 	<form onsubmit={saveNew} novalidate>
-		<h2 id="new-h">Raf oluştur</h2>
-		<label for="shelf-name">Raf adı</label>
+		<h2 id="new-h">{t('Raf oluştur')}</h2>
+		<label for="shelf-name">{t('Raf adı')}</label>
 		<input
 			id="shelf-name"
 			bind:value={newName}
 			maxlength="60"
 			autocomplete="off"
-			placeholder="Örn. Okunacaklar"
+			placeholder={t('Örn. Okunacaklar')}
 			aria-invalid={newError ? 'true' : undefined}
 			aria-describedby={newError ? 'shelf-name-err' : undefined}
 		/>
 		{#if newError}<p class="err" id="shelf-name-err">{newError}</p>{/if}
 		<div class="actions">
-			<button type="button" onclick={() => newDialog?.close()}>Vazgeç</button>
-			<button type="submit" class="primary">Oluştur</button>
+			<button type="button" onclick={() => newDialog?.close()}>{t('Vazgeç')}</button>
+			<button type="submit" class="primary">{t('Oluştur')}</button>
 		</div>
 	</form>
 </dialog>

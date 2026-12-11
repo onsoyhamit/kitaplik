@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import LoanRow from '#lib/ui/LoanRow.svelte';
 	import { session } from '#lib/auth/session.svelte.ts';
@@ -37,32 +38,32 @@
 	);
 </script>
 
-<svelte:head><title>Ödünç · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Ödünç · Kitaplığım')}</title></svelte:head>
 
-<h1>Ödünç</h1>
+<h1>{t('Ödünç')}</h1>
 
 {#if loans.loaded && loans.list.length === 0}
 	<p class="none">
-		Henüz ödünç kaydın yok. Bir kitabın sayfasından "Ödünç ver" ya da "Ödünç al" ile başlayabilirsin.
+		{t('Henüz ödünç kaydın yok. Bir kitabın sayfasından "Ödünç ver" ya da "Ödünç al" ile başlayabilirsin.')}
 	</p>
 {:else}
 	<section aria-labelledby="act-h">
-		<h2 id="act-h">Ödünçteki kitaplar</h2>
+		<h2 id="act-h">{t('Ödünçteki kitaplar')}</h2>
 		{#if lentOut.length}
-			<ul aria-label="Ödünçteki kitaplar">
+			<ul aria-label={t('Ödünçteki kitaplar')}>
 				{#each lentOut as l (l.id)}
 					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} person={names.get(l.personId)} {uid} {now} />
 				{/each}
 			</ul>
 		{:else if loans.loaded}
-			<p class="muted">Şu an ödünçte kitap yok.</p>
+			<p class="muted">{t('Şu an ödünçte kitap yok.')}</p>
 		{/if}
 	</section>
 
 	{#if borrowed.length}
 		<section aria-labelledby="bor-h">
-			<h2 id="bor-h">Ödünç aldıkların</h2>
-			<ul aria-label="Ödünç aldıkların">
+			<h2 id="bor-h">{t('Ödünç aldıkların')}</h2>
+			<ul aria-label={t('Ödünç aldıkların')}>
 				{#each borrowed as l (l.id)}
 					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} person={names.get(l.personId)} {uid} {now} />
 				{/each}
@@ -72,8 +73,8 @@
 
 	{#if people.length}
 		<section aria-labelledby="ppl-h">
-			<h2 id="ppl-h">Kişiler</h2>
-			<ul class="ppl" aria-label="Kişiler">
+			<h2 id="ppl-h">{t('Kişiler')}</h2>
+			<ul class="ppl" aria-label={t('Kişiler')}>
 				{#each people as p (p.id)}
 					<li>
 						<a href={resolve('/(app)/odunc/kisi/[id]', { id: p.id })}>
@@ -82,8 +83,8 @@
 								{p.holding
 									? `${p.holding} kitap elinde`
 									: p.mine
-										? `${p.mine} kitabı sende`
-										: 'Elinde kitap yok'}
+										? t('{n} kitabı sende', { n: p.mine })
+										: t('Elinde kitap yok')}
 							</span>
 						</a>
 					</li>
@@ -94,8 +95,8 @@
 
 	{#if history.length}
 		<section aria-labelledby="his-h">
-			<h2 id="his-h">Geçmiş</h2>
-			<ul aria-label="Geçmiş">
+			<h2 id="his-h">{t('Geçmiş')}</h2>
+			<ul aria-label={t('Geçmiş')}>
 				{#each history as l (l.id)}
 					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} person={names.get(l.personId)} {uid} {now} />
 				{/each}

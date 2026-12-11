@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { preloadDetail } from '#lib/ui/preload-detail.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -38,7 +39,7 @@
 			const w = await import('#lib/books/write.ts');
 			w.updateBook(uid, id, patch).catch((e) => {
 				console.warn('Kitap kaydedilemedi.', e);
-				showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+				showToast({ message: t('Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 			});
 		}
 		if (coverFile) startCoverUpload(uid, id, coverFile);
@@ -46,23 +47,23 @@
 	}
 </script>
 
-<svelte:head><title>Düzenle · {book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Düzenle')} · {book?.title ?? t('Kitap')} · Kitaplığım</title></svelte:head>
 
 <div class="dh">
-	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label="Vazgeç"><Icon name="back" /></a>
+	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label={t('Vazgeç')}><Icon name="back" /></a>
 </div>
 
 {#if initial}
-	<h1>Kitabı düzenle</h1>
+	<h1>{t('Kitabı düzenle')}</h1>
 	{#await import('#lib/ui/BookForm.svelte') then { default: BookForm }}
 		<BookForm {initial} added={book?.createdAt} shelves={shelves.list} onsubmit={save} />
 	{:catch}
-		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+		<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 	{/await}
 {:else if library.loaded}
 	<section class="nf">
-		<h1>Bu kitap bulunamadı</h1>
-		<a href={resolve('/(app)/kutuphane')}>Kitaplara dön</a>
+		<h1>{t('Bu kitap bulunamadı')}</h1>
+		<a href={resolve('/(app)/kutuphane')}>{t('Kitaplara dön')}</a>
 	</section>
 {/if}
 

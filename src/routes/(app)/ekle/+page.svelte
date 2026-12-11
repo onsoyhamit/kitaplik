@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { preloadDetail } from '#lib/ui/preload-detail.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -73,24 +74,25 @@
 		// Çevrimdışıyken yazma kuyruğa girer; sunucu onayı beklenmez, kitap hemen yerelde görünür.
 		w.createBook(uid, id, data).catch((e) => {
 			console.warn('Kitap kaydedilemedi.', e);
-			showToast({ message: 'Kitap kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+			showToast({ message: t('Kitap kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 		});
 		if (coverFile) startCoverUpload(uid, id, coverFile);
 		await goto(resolve('/(app)/kitap/[id]', { id }), { replaceState: true });
 	}
 </script>
 
-<svelte:head><title>Kitap ekle · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Kitap ekle · Kitaplığım')}</title></svelte:head>
 
-<h1>Kitap ekle</h1>
+<h1>{t('Kitap ekle')}</h1>
 
 <section class="quick" aria-labelledby="quick-h">
-	<h2 id="quick-h">Hızlı ekle</h2>
+	<h2 id="quick-h">{t('Hızlı ekle')}</h2>
 	<div class="qa">
 		<button type="button" class="qbtn" onclick={() => (scanning = true)}>
-			<Icon name="scan" /> Barkod okut
+			<Icon name="scan" />
+			{t('Barkod okut')}
 		</button>
-		<a class="qbtn" href={resolve('/(app)/ekle/seri')}>Arka arkaya okut</a>
+		<a class="qbtn" href={resolve('/(app)/ekle/seri')}>{t('Arka arkaya okut')}</a>
 	</div>
 	<CatalogSearch bind:this={finder} onpick={pick} onmissing={missing} />
 </section>
@@ -99,20 +101,20 @@
 	{#await import('#lib/ui/ScannerView.svelte') then { default: ScannerView }}
 		<ScannerView onisbn={scanned} onclose={closeScanner} />
 	{:catch}
-		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+		<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 	{/await}
 {/if}
 
 <section bind:this={formBox} class="manual" aria-labelledby="form-h">
-	<h2 id="form-h">Kitap bilgileri</h2>
+	<h2 id="form-h">{t('Kitap bilgileri')}</h2>
 	{#if fromCatalog}
-		<p class="note">Bilgiler katalogdan geldi; kontrol edip kaydet.</p>
+		<p class="note">{t('Bilgiler katalogdan geldi; kontrol edip kaydet.')}</p>
 	{/if}
 	{#key formKey}
 		{#await import('#lib/ui/BookForm.svelte') then { default: BookForm }}
 			<BookForm {initial} shelves={shelves.list} {duplicateOf} onsubmit={save} />
 		{:catch}
-			<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+			<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 		{/await}
 	{/key}
 </section>

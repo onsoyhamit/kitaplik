@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	// Kitap listesi: telefonda ana sayfa, masaüstünde (≥ 1024 px) kitaplık bölümünün sol sütunu.
 	import { resolve } from '$app/paths';
 	import Masthead from '#lib/ui/Masthead.svelte';
@@ -41,7 +42,7 @@
 				.filter((l) => !l.returnedAt)
 				.map((l) => [
 					l.bookId,
-					`${l.direction === 'in' ? 'Ödünç alındı' : 'Ödünçte'} · ${names.get(l.personId) ?? ''}`
+					`${l.direction === 'in' ? t('Ödünç alındı') : t('Ödünçte')} · ${names.get(l.personId) ?? ''}`
 				])
 		);
 	});
@@ -73,20 +74,20 @@
 	});
 	const rendered = $derived(all.length > cap ? all.slice(0, cap) : all);
 	const chips = $derived([
-		{ value: 'all' as const, label: 'Tümü', count: counts.all },
-		{ value: 'read' as const, label: 'Okundu', count: counts.read },
-		{ value: 'reading' as const, label: 'Okuyorum', count: counts.reading },
-		{ value: 'unread' as const, label: 'Okunmadı', count: counts.unread },
-		{ value: 'notes' as const, label: 'Notlu', count: notedCount },
-		{ value: 'lent' as const, label: 'Ödünçte', count: lentCount }
+		{ value: 'all' as const, label: t('Tümü'), count: counts.all },
+		{ value: 'read' as const, label: t('Okundu'), count: counts.read },
+		{ value: 'reading' as const, label: t('Okuyorum'), count: counts.reading },
+		{ value: 'unread' as const, label: t('Okunmadı'), count: counts.unread },
+		{ value: 'notes' as const, label: t('Notlu'), count: notedCount },
+		{ value: 'lent' as const, label: t('Ödünçte'), count: lentCount }
 	]);
 	const SORTS: { value: `${SortKey}:${1 | -1}`; label: string }[] = [
-		{ value: 'added:1', label: 'Son eklenen' },
-		{ value: 'added:-1', label: 'İlk eklenen' },
-		{ value: 'title:1', label: 'Başlık A–Z' },
-		{ value: 'title:-1', label: 'Başlık Z–A' },
-		{ value: 'author:1', label: 'Yazar A–Z' },
-		{ value: 'author:-1', label: 'Yazar Z–A' }
+		{ value: 'added:1', label: t('Son eklenen') },
+		{ value: 'added:-1', label: t('İlk eklenen') },
+		{ value: 'title:1', label: t('Başlık A–Z') },
+		{ value: 'title:-1', label: t('Başlık Z–A') },
+		{ value: 'author:1', label: t('Yazar A–Z') },
+		{ value: 'author:-1', label: t('Yazar Z–A') }
 	];
 	function sortBy(value: string) {
 		const [key, dir] = value.split(':');
@@ -101,23 +102,23 @@
 	</div>
 	{#if library.loaded && counts.all === 0}
 		<section class="empty" style="--k:1" aria-labelledby="empty-h">
-			<h2 id="empty-h">Kitaplığın şimdilik boş</h2>
-			<p>İlk kitabını ekleyerek başla.</p>
-			<a class="btn" href={resolve('/(app)/ekle')}><Icon name="plus" size={20} />Kitap ekle</a>
+			<h2 id="empty-h">{t('Kitaplığın şimdilik boş')}</h2>
+			<p>{t('İlk kitabını ekleyerek başla.')}</p>
+			<a class="btn" href={resolve('/(app)/ekle')}><Icon name="plus" size={20} />{t('Kitap ekle')}</a>
 		</section>
 	{:else}
 		<label class="search" style="--k:1">
 			<Icon name="search" size={20} />
 			<input
 				type="search"
-				placeholder="Kitap, yazar veya notlarında ara"
-				aria-label="Kitap, yazar veya notlarında ara"
+				placeholder={t('Kitap, yazar veya notlarında ara')}
+				aria-label={t('Kitap, yazar veya notlarında ara')}
 				autocomplete="off"
 				spellcheck="false"
 				bind:value={view.query}
 			/>
 		</label>
-		<div class="filters" style="--k:2" role="group" aria-label="Süz">
+		<div class="filters" style="--k:2" role="group" aria-label={t('Süz')}>
 			{#each chips as c (c.value)}
 				<button type="button" aria-pressed={view.status === c.value} onclick={() => (view.status = c.value)}>
 					<span>{c.label}</span>
@@ -126,14 +127,14 @@
 			{/each}
 		</div>
 		<div class="bar" style="--k:3">
-			<span class="muted">{results.length} kitap</span>
+			<span class="muted">{t('{n} kitap', { n: results.length })}</span>
 			<span class="tools">
 				{#if shelves.list.length}
 					<label class="sort">
 						<Icon name="shelf" size={18} />
-						<span class="sr">Raf</span>
-						<select aria-label="Raf" bind:value={view.shelfId}>
-							<option value={null}>Bütün raflar</option>
+						<span class="sr">{t('Raf')}</span>
+						<select aria-label={t('Raf')} bind:value={view.shelfId}>
+							<option value={null}>{t('Bütün raflar')}</option>
 							{#each shelves.list as s (s.id)}<option value={s.id}>{s.name}</option>{/each}
 						</select>
 					</label>
@@ -142,7 +143,7 @@
 				<span class="order">
 					<Icon name="sort" size={18} />
 					<select
-						aria-label="Sırala"
+						aria-label={t('Sırala')}
 						value={`${view.sort}:${view.dir}`}
 						onchange={(e) => sortBy(e.currentTarget.value)}
 					>
@@ -152,19 +153,19 @@
 			</span>
 		</div>
 		{#if library.loaded && results.length === 0}
-			<p class="none">Aramana uyan kitap yok.</p>
+			<p class="none">{t('Aramana uyan kitap yok.')}</p>
 		{/if}
-		<ul class="list" aria-label="Kitaplar" hidden={filtering}>
+		<ul class="list" aria-label={t('Kitaplar')} hidden={filtering}>
 			{#each rendered as b, i (b.id)}<BookRow book={b} {i} loanNote={lent.get(b.id)} />{/each}
 		</ul>
 		{#if filtering}
-			<ul class="list" aria-label="Kitaplar">
+			<ul class="list" aria-label={t('Kitaplar')}>
 				{#each results as b (b.id)}<BookRow book={b} i={99} loanNote={lent.get(b.id)} />{/each}
 			</ul>
 		{/if}
 	{/if}
 	{#if trashCount > 0}
-		<p class="trash"><a href={resolve('/(app)/cop')}>Çöp kutusu ({trashCount})</a></p>
+		<p class="trash"><a href={resolve('/(app)/cop')}>{t('Çöp kutusu ({n})', { n: trashCount })}</a></p>
 	{/if}
 </div>
 

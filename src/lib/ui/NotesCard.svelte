@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import Icon from './Icon.svelte';
 	import { notes } from '#lib/notes/store.svelte.ts';
@@ -12,38 +13,46 @@
 
 <section class="card" aria-labelledby="notes-h">
 	<div class="hd">
-		<h2 id="notes-h" class="lbl">Notlar</h2>
+		<h2 id="notes-h" class="lbl">{t('Notlar')}</h2>
 		<a class="add" href={resolve('/(app)/kitap/[id]/not', { id: bookId })}>
-			<Icon name="plus" size={18} />Not ekle
+			<Icon name="plus" size={18} />{t('Not ekle')}
 		</a>
 	</div>
 	{#if list.length}
-		<ul class="notes" aria-label="Notlar">
+		<ul class="notes" aria-label={t('Notlar')}>
 			{#each list as n (n.id)}
 				<li>
 					<a href={resolve('/(app)/kitap/[id]/not/[noteId]', { id: bookId, noteId: n.id })}>
-						{#if n.page !== null}<span class="pg">s. {n.page}</span>{/if}
+						{#if n.page !== null}<span class="pg">{t('s.')} {n.page}</span>{/if}
 						{#if n.text}<span class="tx">{n.text}</span>{:else}<span class="tx muted">
-								Fotoğraflı not
+								{t('Fotoğraflı not')}
 							</span>{/if}
 					</a>
 					{#if n.photoUrls.length}
 						<div class="ph">
 							{#each n.photoUrls as url, i (url)}
 								<!-- Fotoğraf yeni sekmede tam boyutuyla açılır (sayfa okunabilsin). -->
-								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-								<a href={url} target="_blank" rel="noopener" aria-label="Not fotoğrafı {i + 1}, büyük aç">
+								<!-- eslint-disable svelte/no-navigation-without-resolve -->
+								<a
+									href={url}
+									target="_blank"
+									rel="noopener"
+									aria-label={t('Not fotoğrafı {i}, büyük aç', { i: i + 1 })}
+								>
 									<img src={url} alt="" loading="lazy" />
 								</a>
+								<!-- eslint-enable svelte/no-navigation-without-resolve -->
 							{/each}
 						</div>
 					{/if}
-					{#if notePhotoUploads.ids.includes(n.id)}<p class="up" role="status">Fotoğraf yükleniyor…</p>{/if}
+					{#if notePhotoUploads.ids.includes(n.id)}<p class="up" role="status">
+							{t('Fotoğraf yükleniyor…')}
+						</p>{/if}
 				</li>
 			{/each}
 		</ul>
 	{:else if notes.loaded}
-		<p class="muted">Henüz not yok.</p>
+		<p class="muted">{t('Henüz not yok.')}</p>
 	{/if}
 </section>
 

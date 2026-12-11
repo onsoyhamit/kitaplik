@@ -1,12 +1,13 @@
 // Kameradan kitap barkodu okur. Tarayıcının BarcodeDetector'ı EAN-13 okuyabiliyorsa onu, yoksa
 // yalnız tarama açılınca yüklenen ZXing'i kullanır (ilk yüke eklenmez).
 import { isbnFromBarcode } from '#lib/catalog/isbn.ts';
+import { t } from '#lib/i18n/index.ts';
 
 export type CameraErrorKind = 'denied' | 'missing' | 'other';
 
 export class CameraError extends Error {
 	constructor(readonly kind: CameraErrorKind) {
-		super(`Kamera açılamadı (${kind}).`);
+		super(t('Kamera açılamadı ({kind}).', { kind }));
 		this.name = 'CameraError';
 	}
 }

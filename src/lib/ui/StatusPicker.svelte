@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { STATUS_LABEL, type BookStatus } from '#lib/books/model.ts';
 
 	let {
@@ -17,7 +18,7 @@
 	];
 </script>
 
-<div class="sts" class:vertical role="group" aria-label="Okuma durumu">
+<div class="sts" class:vertical role="group" aria-label={t('Okuma durumu')}>
 	{#each ITEMS as it (it.s)}
 		<button
 			type="button"

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { preloadDetail } from '#lib/ui/preload-detail.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -32,31 +33,31 @@
 		// Beklenmez: çevrimdışıyken yazma kuyruğa girer, not yerelde hemen görünür.
 		store.createNote(uid, noteId, { bookId: id, text: d.text, page: d.page }).catch((e) => {
 			console.warn('Not kaydedilemedi.', e);
-			showToast({ message: 'Not kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+			showToast({ message: t('Not kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 		});
 		startNotePhotoUploads(uid, noteId, d.files);
 		await goto(resolve('/(app)/kitap/[id]', { id }), { replaceState: true });
 	}
 </script>
 
-<svelte:head><title>Not ekle · {book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Not ekle')} · {book?.title ?? t('Kitap')} · Kitaplığım</title></svelte:head>
 
 <div class="dh">
-	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label="Vazgeç"><Icon name="back" /></a>
+	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label={t('Vazgeç')}><Icon name="back" /></a>
 </div>
 
 {#if book}
-	<h1>Not ekle</h1>
+	<h1>{t('Not ekle')}</h1>
 	<p class="bk">{book.title}</p>
 	{#await import('#lib/ui/NoteForm.svelte') then { default: NoteForm }}
 		<NoteForm pageCount={book.pageCount} onsubmit={save} />
 	{:catch}
-		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+		<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 	{/await}
 {:else if library.loaded}
 	<section class="nf">
-		<h1>Bu kitap bulunamadı</h1>
-		<a href={resolve('/(app)/kutuphane')}>Kitaplara dön</a>
+		<h1>{t('Bu kitap bulunamadı')}</h1>
+		<a href={resolve('/(app)/kutuphane')}>{t('Kitaplara dön')}</a>
 	</section>
 {/if}
 

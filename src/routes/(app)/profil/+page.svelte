@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
+	import LanguagePicker from '#lib/ui/LanguagePicker.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import TextField from '#lib/ui/TextField.svelte';
 	import PasswordField from '#lib/ui/PasswordField.svelte';
@@ -41,14 +43,14 @@
 	const trashCount = $derived(library.books.filter((b) => b.deletedAt).length);
 
 	const THEME_OPTIONS: { value: Theme; label: string }[] = [
-		{ value: 'system', label: 'Sistem' },
-		{ value: 'light', label: 'Açık' },
-		{ value: 'dark', label: 'Koyu' }
+		{ value: 'system', label: t('Sistem') },
+		{ value: 'light', label: t('Açık') },
+		{ value: 'dark', label: t('Koyu') }
 	];
 	const ACCENT_OPTIONS: { value: Accent; label: string }[] = [
-		{ value: 'teal', label: 'Deniz' },
-		{ value: 'amber', label: 'Kehribar' },
-		{ value: 'forest', label: 'Orman' }
+		{ value: 'teal', label: t('Deniz') },
+		{ value: 'amber', label: t('Kehribar') },
+		{ value: 'forest', label: t('Orman') }
 	];
 	const SCALE_OPTIONS: { value: FontScale; label: string }[] = [
 		{ value: 0.9, label: '%90' },
@@ -73,11 +75,11 @@
 		e.preventDefault();
 		nameError = nameNote = null;
 		if (!name.trim()) {
-			nameError = 'Adını yaz.';
+			nameError = t('Adını yaz.');
 			return;
 		}
 		// Çevrimdışıyken yazma bağlantı gelince gider; o zamana kadar "Kaydediliyor…" kalır.
-		nameNote = 'Kaydediliyor…';
+		nameNote = t('Kaydediliyor…');
 		// Yazılacak değer şimdi alınır; kutu ancak yazma bitince profildeki adı izlemeye döner (yoksa
 		// kayıttan önce eski ada döner ve eski ad kaydedilir).
 		const value = name;
@@ -85,11 +87,11 @@
 			.then((m) => m.updateDisplayName(uid, value))
 			.then(() => {
 				if (name === value) nameTouched = false;
-				nameNote = 'Kaydedildi.';
+				nameNote = t('Kaydedildi.');
 			})
 			.catch(() => {
 				nameNote = null;
-				nameError = 'Kaydedilemedi. Tekrar dene.';
+				nameError = t('Kaydedilemedi. Tekrar dene.');
 			});
 	}
 
@@ -104,7 +106,7 @@
 		writer()
 			.then((m) => m.updateSettings(uid, next, {}))
 			.catch(() => {
-				settingsError = 'Ayar bu cihazda uygulandı ama hesaba kaydedilemedi.';
+				settingsError = t('Ayar bu cihazda uygulandı ama hesaba kaydedilemedi.');
 			});
 	}
 
@@ -148,55 +150,61 @@
 	}
 </script>
 
-<svelte:head><title>Profil · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Profil · Kitaplığım')}</title></svelte:head>
 
 <div class="stg">
 	<header class="mast" style="--k:0">
-		<h1>Ayarlar &amp; Profil</h1>
+		<h1>{t('Ayarlar & Profil')}</h1>
 		<p>
-			<span class="sr-only">Kitaplığın, zevkine göre şekillensin</span>
-			<span aria-hidden="true" use:typewriter={'Kitaplığın, zevkine göre şekillensin'}></span>
+			<span class="sr-only">{t('Kitaplığın, zevkine göre şekillensin')}</span>
+			<span aria-hidden="true" use:typewriter={t('Kitaplığın, zevkine göre şekillensin')}></span>
 		</p>
 	</header>
 
 	<section style="--k:1" aria-labelledby="h-odunc">
-		<h2 class="eb" id="h-odunc">Ödünç takibi</h2>
+		<h2 class="eb" id="h-odunc">{t('Ödünç takibi')}</h2>
 		<a class="row" href={resolve('/(app)/odunc')}>
-			<Icon name="swap" />Ödünç geçmişi ({loans.list.length})<span class="ch">
+			<Icon name="swap" />{t('Ödünç geçmişi ({n})', { n: loans.list.length })}<span class="ch">
 				<Icon name="chevron" size={18} />
 			</span>
 		</a>
 		<a class="row" href={resolve('/(app)/notlar')}>
-			<Icon name="note" />Notlarım<span class="ch"><Icon name="chevron" size={18} /></span>
+			<Icon name="note" />{t('Notlarım')}<span class="ch"><Icon name="chevron" size={18} /></span>
 		</a>
 	</section>
 
 	<section style="--k:2" aria-labelledby="h-ist">
-		<h2 class="eb" id="h-ist">İstatistikler</h2>
+		<h2 class="eb" id="h-ist">{t('İstatistikler')}</h2>
 		<a class="row" href={resolve('/(app)/istatistik')}>
-			<Icon name="chart" />Okuma istatistiklerini gör<span class="ch"><Icon name="chevron" size={18} /></span>
+			<Icon name="chart" />{t('Okuma istatistiklerini gör')}<span class="ch">
+				<Icon name="chevron" size={18} />
+			</span>
 		</a>
 	</section>
 
 	<div class="accs" style="--k:3">
-		<Accordion icon="database" title="Veriler" sub="Yedek, eksik bilgiler, raflar ve çöp kutusu">
+		<Accordion icon="database" title={t('Veriler')} sub={t('Yedek, eksik bilgiler, raflar ve çöp kutusu')}>
 			{#await import('#lib/ui/BackupCard.svelte') then { default: BackupCard }}
 				<BackupCard {uid} k={0} />
 			{:catch}
-				<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+				<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 			{/await}
 			{#await import('#lib/ui/FillTools.svelte') then { default: FillTools }}
 				<FillTools {uid} />
 			{:catch}
-				<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+				<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 			{/await}
-			<a class="row" href={resolve('/(app)/raflar')}><Icon name="shelf" />Raflar</a>
-			<a class="row" href={resolve('/(app)/cop')}><Icon name="trash" />Çöp kutusu · {trashCount}</a>
+			<a class="row" href={resolve('/(app)/raflar')}><Icon name="shelf" />{t('Raflar')}</a>
+			<a class="row" href={resolve('/(app)/cop')}>
+				<Icon name="trash" />{t('Çöp kutusu · {n}', { n: trashCount })}
+			</a>
 		</Accordion>
 
-		<Accordion icon="palette" title="Uygulama görünümü" sub="Tema, vurgu rengi, yazı boyutu">
+		<LanguagePicker />
+
+		<Accordion icon="palette" title={t('Uygulama görünümü')} sub={t('Tema, vurgu rengi, yazı boyutu')}>
 			<fieldset>
-				<legend>Tema</legend>
+				<legend>{t('Tema')}</legend>
 				<div class="seg">
 					{#each THEME_OPTIONS as o (o.value)}
 						<label>
@@ -213,7 +221,7 @@
 				</div>
 			</fieldset>
 			<fieldset>
-				<legend>Vurgu rengi</legend>
+				<legend>{t('Vurgu rengi')}</legend>
 				<div class="seg">
 					{#each ACCENT_OPTIONS as o (o.value)}
 						<label>
@@ -230,7 +238,7 @@
 				</div>
 			</fieldset>
 			<fieldset>
-				<legend>Yazı boyutu</legend>
+				<legend>{t('Yazı boyutu')}</legend>
 				<div class="seg">
 					{#each SCALE_OPTIONS as o (o.value)}
 						<label>
@@ -251,16 +259,16 @@
 
 		<Accordion
 			icon="user"
-			title="Hesabım ve güvenlik"
+			title={t('Hesabım ve güvenlik')}
 			sub={[profile.data?.displayName, session.user?.email].filter(Boolean).join(' · ')}
 		>
 			<p class="meta">
 				{session.user?.email}
-				<span class="tag">{method === 'google' ? 'Google ile' : 'E-posta ile'}</span>
+				<span class="tag">{method === 'google' ? t('Google ile') : 'E-posta ile'}</span>
 			</p>
 			<form onsubmit={saveName} novalidate class="name">
 				<TextField
-					label="Adın"
+					label={t('Adın')}
 					name="name"
 					autocomplete="given-name"
 					maxlength={40}
@@ -271,41 +279,46 @@
 						nameNote = null;
 					}}
 				/>
-				<Button type="submit">Adı kaydet</Button>
+				<Button type="submit">{t('Adı kaydet')}</Button>
 				{#if nameNote}<p class="ok" role="status">{nameNote}</p>{/if}
 			</form>
 			{#if method === 'password'}
 				{#await import('#lib/ui/PasswordChange.svelte') then { default: PasswordChange }}
 					<PasswordChange />
 				{:catch}
-					<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+					<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 				{/await}
 			{/if}
-			<Button busy={checkingOut} onclick={signOutSafely}>Çıkış yap</Button>
-			<p class="hint">Çıkışta bu cihazdaki kayıtlı kopya da silinir.</p>
-			<button type="button" class="danger" onclick={openDelete}>Hesabımı ve tüm verilerimi sil</button>
+			<Button busy={checkingOut} onclick={signOutSafely}>{t('Çıkış yap')}</Button>
+			<p class="hint">{t('Çıkışta bu cihazdaki kayıtlı kopya da silinir.')}</p>
+			<button type="button" class="danger" onclick={openDelete}>{t('Hesabımı ve tüm verilerimi sil')}</button>
 		</Accordion>
 
-		<Accordion icon="info" title="Hakkımızda ve iletişim" sub="Sürüm {APP_VERSION} · Geri bildirim">
+		<Accordion
+			icon="info"
+			title={t('Hakkımızda ve iletişim')}
+			sub={t('Sürüm {v} · Geri bildirim', { v: APP_VERSION })}
+		>
 			<p class="hint">
-				Kitaplığım; okuduğunuz kitapları, ödünç verdiklerinizi ve notlarınızı tek yerde tutan kişisel bir
-				kitaplık uygulamasıdır.
+				{t(
+					'Kitaplığım; okuduğunuz kitapları, ödünç verdiklerinizi ve notlarınızı tek yerde tutan kişisel bir kitaplık uygulamasıdır.'
+				)}
 			</p>
 			<a class="row" href="mailto:{CONTACT_EMAIL}?subject=Kitapl%C4%B1%C4%9F%C4%B1m%20geri%20bildirim">
-				<Icon name="note" />Geri bildirim gönder
+				<Icon name="note" />{t('Geri bildirim gönder')}
 			</a>
 			<a class="row" href="mailto:{CONTACT_EMAIL}"><Icon name="mail" />{CONTACT_EMAIL}</a>
 		</Accordion>
 
 		<Accordion
 			icon="lock"
-			title="Gizlilik, kullanım ve izinler"
-			sub="Gizlilik politikası · şartlar · izinler"
+			title={t('Gizlilik, kullanım ve izinler')}
+			sub={t('Gizlilik politikası · şartlar · izinler')}
 		>
 			{#await import('#lib/ui/LegalText.svelte') then { default: LegalText }}
 				<LegalText />
 			{:catch}
-				<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+				<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 			{/await}
 		</Accordion>
 	</div>
@@ -313,9 +326,11 @@
 
 <ConfirmDialog
 	bind:this={unsentDialog}
-	title="Henüz gönderilmemiş değişiklikler var"
-	body="Bu cihazda internete bağlanınca gönderilecek değişiklikler var. Şimdi çıkarsan kaybolurlar. Önce bağlantının gelmesini bekle."
-	confirmLabel="Yine de çıkış yap"
+	title={t('Henüz gönderilmemiş değişiklikler var')}
+	body={t(
+		'Bu cihazda internete bağlanınca gönderilecek değişiklikler var. Şimdi çıkarsan kaybolurlar. Önce bağlantının gelmesini bekle.'
+	)}
+	confirmLabel={t('Yine de çıkış yap')}
 	onconfirm={async () => {
 		await signOutAndClear();
 	}}
@@ -323,23 +338,24 @@
 
 <dialog bind:this={dialog} aria-labelledby="h-sil" onclose={() => (session.pendingDelete = false)}>
 	<form onsubmit={confirmDelete} novalidate>
-		<h2 id="h-sil">Hesap kalıcı olarak silinsin mi?</h2>
+		<h2 id="h-sil">{t('Hesap kalıcı olarak silinsin mi?')}</h2>
 		<p>
-			Kitapların, notların, ödünç kayıtların ve eski sürümden kalan verilerin dahil her şey silinir. Bu işlem
-			geri alınamaz.
+			{t(
+				'Kitapların, notların, ödünç kayıtların ve eski sürümden kalan verilerin dahil her şey silinir. Bu işlem geri alınamaz.'
+			)}
 		</p>
 		{#if session.pendingDelete}
-			<p class="hint">Google ile kimliğin doğrulandı. Silmeyi tamamlamak için onayla.</p>
+			<p class="hint">{t('Google ile kimliğin doğrulandı. Silmeyi tamamlamak için onayla.')}</p>
 		{:else if method === 'password'}
-			<PasswordField label="Onay için şifren" bind:value={password} />
+			<PasswordField label={t('Onay için şifren')} bind:value={password} />
 		{:else}
-			<p class="hint">Onay için Google hesabınla yeniden giriş penceresi açılacak.</p>
+			<p class="hint">{t('Onay için Google hesabınla yeniden giriş penceresi açılacak.')}</p>
 		{/if}
 		{#if deleteError}<p class="err" role="alert">{deleteError}</p>{/if}
 		<div class="actions">
-			<Button onclick={cancelDelete} disabled={deleting}>Vazgeç</Button>
+			<Button onclick={cancelDelete} disabled={deleting}>{t('Vazgeç')}</Button>
 			<button type="submit" class="danger solid" disabled={deleting} aria-busy={deleting}>
-				Kalıcı olarak sil
+				{t('Kalıcı olarak sil')}
 			</button>
 		</div>
 	</form>

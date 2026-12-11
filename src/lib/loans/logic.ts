@@ -1,4 +1,5 @@
 // Ödünç ve kişiler: gecikme, kişi eşleme ve öneri (saf, Firebase'siz).
+import { t } from '#lib/i18n/index.ts';
 import { foldTr } from '#lib/books/model.ts';
 
 export interface Person {
@@ -69,8 +70,8 @@ export function loansOfBook(loans: Loan[], bookId: string): Loan[] {
 }
 
 export function personNameError(name: string, direction: Loan['direction'] = 'out'): string | null {
-	const t = name.trim();
-	if (!t) return direction === 'in' ? 'Kimden aldığını yaz.' : 'Kime verdiğini yaz.';
-	if (t.length > LOAN_LIMITS.name) return 'Ad en fazla 60 karakter olabilir.';
+	const clean = name.trim();
+	if (!clean) return direction === 'in' ? t('Kimden aldığını yaz.') : t('Kime verdiğini yaz.');
+	if (clean.length > LOAN_LIMITS.name) return t('Ad en fazla 60 karakter olabilir.');
 	return null;
 }

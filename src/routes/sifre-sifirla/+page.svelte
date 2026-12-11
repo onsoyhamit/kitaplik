@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import AuthCard from '#lib/ui/AuthCard.svelte';
 	import Button from '#lib/ui/Button.svelte';
@@ -29,18 +30,19 @@
 	}
 </script>
 
-<svelte:head><title>Şifre sıfırla · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Şifre sıfırla · Kitaplığım')}</title></svelte:head>
 
-<AuthCard title="Şifreni sıfırla" lead="E-postana bir sıfırlama bağlantısı gönderelim.">
+<AuthCard title={t('Şifreni sıfırla')} lead={t('E-postana bir sıfırlama bağlantısı gönderelim.')}>
 	{#if sent}
 		<p role="status">
-			Bir hesap varsa, sıfırlama bağlantısı <b>{email.trim()}</b> adresine gönderildi. E-postanı kontrol et.
+			{t('Bir hesap varsa, sıfırlama bağlantısı')} <b>{email.trim()}</b>
+			{t('adresine gönderildi. E-postanı kontrol et.')}
 		</p>
 	{:else}
 		{#if error}<p class="alert" role="alert">{error}</p>{/if}
 		<form onsubmit={submit} novalidate>
 			<TextField
-				label="E-posta"
+				label={t('E-posta')}
 				type="email"
 				name="email"
 				autocomplete="email"
@@ -48,10 +50,10 @@
 				required
 				bind:value={email}
 			/>
-			<Button type="submit" variant="primary" {busy}>Bağlantı gönder</Button>
+			<Button type="submit" variant="primary" {busy}>{t('Bağlantı gönder')}</Button>
 		</form>
 	{/if}
 	<div class="links">
-		<p><a href={resolve('/giris')}>Girişe dön</a></p>
+		<p><a href={resolve('/giris')}>{t('Girişe dön')}</a></p>
 	</div>
 </AuthCard>

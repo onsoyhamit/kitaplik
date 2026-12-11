@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -19,30 +20,30 @@
 	const past = $derived(all.filter((l) => l.returnedAt));
 </script>
 
-<svelte:head><title>{person?.name ?? 'Kişi'} · Ödünç · Kitaplığım</title></svelte:head>
+<svelte:head><title>{person?.name ?? t('Kişi')} · {t('Ödünç')} · Kitaplığım</title></svelte:head>
 
 <div class="dh">
-	<a class="ib" href={resolve('/(app)/odunc')} aria-label="Geri"><Icon name="back" /></a>
+	<a class="ib" href={resolve('/(app)/odunc')} aria-label={t('Geri')}><Icon name="back" /></a>
 </div>
 
 {#if person}
 	<h1>{person.name}</h1>
 	<section aria-labelledby="hold-h">
-		<h2 id="hold-h">Şu an elinde</h2>
+		<h2 id="hold-h">{t('Şu an elinde')}</h2>
 		{#if holding.length}
-			<ul aria-label="Şu an elinde">
+			<ul aria-label={t('Şu an elinde')}>
 				{#each holding as l (l.id)}
 					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} {uid} {now} />
 				{/each}
 			</ul>
 		{:else}
-			<p class="muted">Şu an elinde kitabın yok.</p>
+			<p class="muted">{t('Şu an elinde kitabın yok.')}</p>
 		{/if}
 	</section>
 	{#if mine.length}
 		<section aria-labelledby="mine-h">
-			<h2 id="mine-h">Ondan aldıkların</h2>
-			<ul aria-label="Ondan aldıkların">
+			<h2 id="mine-h">{t('Ondan aldıkların')}</h2>
+			<ul aria-label={t('Ondan aldıkların')}>
 				{#each mine as l (l.id)}
 					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} {uid} {now} />
 				{/each}
@@ -51,8 +52,8 @@
 	{/if}
 	{#if past.length}
 		<section aria-labelledby="past-h">
-			<h2 id="past-h">Geçmiş</h2>
-			<ul aria-label="Geçmiş">
+			<h2 id="past-h">{t('Geçmiş')}</h2>
+			<ul aria-label={t('Geçmiş')}>
 				{#each past as l (l.id)}
 					<LoanRow loan={l} title={titles.get(l.bookId) ?? null} {uid} {now} />
 				{/each}
@@ -61,8 +62,8 @@
 	{/if}
 {:else if loans.loaded}
 	<section class="nf">
-		<h1>Bu kişi bulunamadı</h1>
-		<a href={resolve('/(app)/odunc')}>Ödünç sayfasına dön</a>
+		<h1>{t('Bu kişi bulunamadı')}</h1>
+		<a href={resolve('/(app)/odunc')}>{t('Ödünç sayfasına dön')}</a>
 	</section>
 {/if}
 

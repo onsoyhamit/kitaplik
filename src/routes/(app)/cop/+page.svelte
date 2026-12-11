@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import Cover from '#lib/ui/Cover.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -23,7 +24,7 @@
 
 	const failed = (e: unknown) => {
 		console.warn('İşlem yapılamadı.', e);
-		showToast({ message: 'İşlem yapılamadı. Bağlantını kontrol edip tekrar dene.' });
+		showToast({ message: t('İşlem yapılamadı. Bağlantını kontrol edip tekrar dene.') });
 	};
 
 	function restore(b: Book) {
@@ -52,19 +53,19 @@
 	}
 </script>
 
-<svelte:head><title>Çöp kutusu · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Çöp kutusu · Kitaplığım')}</title></svelte:head>
 
 <div class="dh">
-	<a class="ib" href={resolve('/(app)/profil')} aria-label="Geri"><Icon name="back" /></a>
+	<a class="ib" href={resolve('/(app)/profil')} aria-label={t('Geri')}><Icon name="back" /></a>
 </div>
-<h1>Çöp kutusu</h1>
-<p class="muted">Çöpe atılan kitaplar 30 gün sonra kendiliğinden silinir.</p>
+<h1>{t('Çöp kutusu')}</h1>
+<p class="muted">{t('Çöpe atılan kitaplar 30 gün sonra kendiliğinden silinir.')}</p>
 
 {#if library.loaded && trash.length === 0}
-	<p class="none">Çöp kutusu boş.</p>
+	<p class="none">{t('Çöp kutusu boş.')}</p>
 {:else}
 	<button type="button" class="empty" onclick={() => all?.open()}>
-		<Icon name="trash" size={20} />Çöpü boşalt
+		<Icon name="trash" size={20} />{t('Çöpü boşalt')}
 	</button>
 	<ul class="list">
 		{#each trash as b (b.id)}
@@ -72,11 +73,11 @@
 				<Cover book={b} />
 				<div class="bt">
 					<p class="t">{b.title}</p>
-					<p class="d">{trashDaysLeft(b.deletedAt!, now)} gün sonra silinecek</p>
+					<p class="d">{t('{n} gün sonra silinecek', { n: trashDaysLeft(b.deletedAt!, now) })}</p>
 				</div>
 				<div class="acts">
-					<button type="button" class="mini" onclick={() => restore(b)}>Geri al</button>
-					<button type="button" class="mini warn" onclick={() => askDelete(b)}>Kalıcı sil</button>
+					<button type="button" class="mini" onclick={() => restore(b)}>{t('Geri al')}</button>
+					<button type="button" class="mini warn" onclick={() => askDelete(b)}>{t('Kalıcı sil')}</button>
 				</div>
 			</li>
 		{/each}
@@ -85,16 +86,19 @@
 
 <ConfirmDialog
 	bind:this={one}
-	title="“{target?.title ?? ''}” kalıcı olarak silinsin mi?"
-	body="Kitap, kapağı, notları ve not fotoğrafları silinir; ödünç geçmişi kalır. Bu işlem geri alınamaz."
-	confirmLabel="Kalıcı sil"
+	title={t('“{title}” kalıcı olarak silinsin mi?', { title: target?.title ?? '' })}
+	body={t('Kitap, kapağı, notları ve not fotoğrafları silinir; ödünç geçmişi kalır. Bu işlem geri alınamaz.')}
+	confirmLabel={t('Kalıcı sil')}
 	onconfirm={deleteOne}
 />
 <ConfirmDialog
 	bind:this={all}
-	title="Çöp boşaltılsın mı?"
-	body="Çöpteki {trash.length} kitap kapakları, notları ve not fotoğraflarıyla birlikte silinir. Bu işlem geri alınamaz."
-	confirmLabel="Çöpü boşalt"
+	title={t('Çöp boşaltılsın mı?')}
+	body={t(
+		'Çöpteki {n} kitap kapakları, notları ve not fotoğraflarıyla birlikte silinir. Bu işlem geri alınamaz.',
+		{ n: trash.length }
+	)}
+	confirmLabel={t('Çöpü boşalt')}
 	onconfirm={emptyTrash}
 />
 

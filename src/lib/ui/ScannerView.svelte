@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { onMount } from 'svelte';
 	import Icon from './Icon.svelte';
 	import type { CameraErrorKind } from '#lib/scan/scanner.ts';
@@ -15,9 +16,9 @@
 	} = $props();
 
 	const MESSAGES: Record<CameraErrorKind, string> = {
-		denied: "Kameraya izin verilmedi. ISBN'i elle yazabilirsin.",
-		missing: "Kamera bulunamadı. ISBN'i elle yazabilirsin.",
-		other: "Kamera açılamadı. ISBN'i elle yazabilirsin."
+		denied: t("Kameraya izin verilmedi. ISBN'i elle yazabilirsin."),
+		missing: t("Kamera bulunamadı. ISBN'i elle yazabilirsin."),
+		other: t("Kamera açılamadı. ISBN'i elle yazabilirsin.")
 	};
 
 	let video = $state<HTMLVideoElement>();
@@ -75,19 +76,20 @@
 	class:inline
 	role={inline ? undefined : 'dialog'}
 	aria-modal={inline ? undefined : 'true'}
-	aria-label="Barkod okut"
+	aria-label={t('Barkod okut')}
 >
 	<div class="view">
 		<video bind:this={video} muted playsinline></video>
 		{#if !error}
 			<div class="frame" aria-hidden="true"></div>
-			<p class="hint">{ready ? 'Barkodu çerçeveye tut' : 'Kamera açılıyor…'}</p>
+			<p class="hint">{ready ? t('Barkodu çerçeveye tut') : t('Kamera açılıyor…')}</p>
 		{/if}
 	</div>
 	{#if error}<p class="err" role="alert">{error}</p>{/if}
 	{#if onclose}
 		<button type="button" class="close" bind:this={closeBtn} onclick={onclose}>
-			<Icon name="close" /> Kapat
+			<Icon name="close" />
+			{t('Kapat')}
 		</button>
 	{/if}
 </div>

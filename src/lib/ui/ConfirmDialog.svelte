@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import Button from './Button.svelte';
 
 	let {
@@ -33,7 +34,7 @@
 		<h2 id={hid}>{title}</h2>
 		<p>{body}</p>
 		<div class="actions">
-			<Button onclick={() => dialog?.close()} disabled={busy}>Vazgeç</Button>
+			<Button onclick={() => dialog?.close()} disabled={busy}>{t('Vazgeç')}</Button>
 			<button type="submit" class="danger" disabled={busy} aria-busy={busy}>{confirmLabel}</button>
 		</div>
 	</form>

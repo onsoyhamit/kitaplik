@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	// 1.x "Veriler" araçları: eksik kapakları ve ISBN'leri katalogdan toplu bulma.
 	import Button from './Button.svelte';
 	import { library } from '#lib/books/store.svelte.ts';
@@ -20,7 +21,7 @@
 	async function run(kind: FillKind) {
 		running = kind;
 		stop = false;
-		note = 'Aranıyor…';
+		note = t('Aranıyor…');
 		const what = kind === 'isbn' ? 'ISBN' : 'kapak';
 		try {
 			const [{ searchCatalog }, { updateBook }] = await Promise.all([
@@ -37,12 +38,14 @@
 				progress: (p) => (note = `${p.done} / ${p.total} kontrol edildi · ${p.found} ${what} bulundu`),
 				pause: () => new Promise((res) => setTimeout(res, 700))
 			});
-			note = `${stop ? 'Arama durduruldu. ' : ''}${r.done} kitap kontrol edildi · ${r.found} ${what} bulundu.${
-				kind === 'isbn' && r.found ? ' Bulunan ISBN senin baskınla eşleşmeyebilir; barkodla karşılaştır.' : ''
+			note = `${stop ? t('Arama durduruldu. ') : ''}${r.done} kitap kontrol edildi · ${r.found} ${what} bulundu.${
+				kind === 'isbn' && r.found
+					? t(' Bulunan ISBN senin baskınla eşleşmeyebilir; barkodla karşılaştır.')
+					: ''
 			}`;
 		} catch (e) {
 			console.warn('Toplu arama yapılamadı.', e);
-			note = 'Arama yapılamadı. Bağlantını kontrol edip tekrar dene.';
+			note = t('Arama yapılamadı. Bağlantını kontrol edip tekrar dene.');
 		} finally {
 			running = null;
 		}
@@ -51,10 +54,12 @@
 
 <div class="tools">
 	<Button onclick={() => run('cover')} disabled={!!running || !noCover}>
-		Eksik kapakları bul ({noCover})
+		{t('Eksik kapakları bul ({n})', { n: noCover })}
 	</Button>
-	<Button onclick={() => run('isbn')} disabled={!!running || !noIsbn}>Eksik ISBN'leri bul ({noIsbn})</Button>
-	{#if running}<Button onclick={() => (stop = true)}>Aramayı durdur</Button>{/if}
+	<Button onclick={() => run('isbn')} disabled={!!running || !noIsbn}>
+		{t("Eksik ISBN'leri bul ({n})", { n: noIsbn })}
+	</Button>
+	{#if running}<Button onclick={() => (stop = true)}>{t('Aramayı durdur')}</Button>{/if}
 	{#if note}<p role="status">{note}</p>{/if}
 </div>
 

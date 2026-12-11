@@ -1,4 +1,5 @@
 // Yedeği depolardan toplar, Firestore'a geri yükler; CSV'den kitap ekler. Profil sayfası tembel yükler.
+import { t } from '#lib/i18n/index.ts';
 import {
 	collection,
 	doc,
@@ -24,7 +25,7 @@ export function backupReady(): boolean {
 
 /** Bu cihazda yüklü bütün kayıtlar (çöptekiler dahil). Kayıtlar yüklenmeden çağrılırsa hata verir. */
 export function collectBackup(): BackupData {
-	if (!backupReady()) throw new Error('Kayıtlar henüz yüklenmedi.');
+	if (!backupReady()) throw new Error(t('Kayıtlar henüz yüklenmedi.'));
 	return {
 		books: library.books,
 		shelves: shelves.list.map((s) => ({ id: s.id, name: s.name, order: s.order, createdAt: null })),

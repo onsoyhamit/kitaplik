@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { onMount } from 'svelte';
 	import { startUpdateChecks } from '../pwa/update.ts';
 
@@ -11,8 +12,8 @@
 
 {#if apply}
 	<div class="toast" role="status">
-		<span>Yeni sürüm hazır</span>
-		<button type="button" onclick={() => apply?.()}>Yenile</button>
+		<span>{t('Yeni sürüm hazır')}</span>
+		<button type="button" onclick={() => apply?.()}>{t('Yenile')}</button>
 	</div>
 {/if}
 

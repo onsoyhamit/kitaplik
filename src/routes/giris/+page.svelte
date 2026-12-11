@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import AuthCard from '#lib/ui/AuthCard.svelte';
@@ -58,16 +59,16 @@
 	}
 </script>
 
-<svelte:head><title>Giriş · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Giriş · Kitaplığım')}</title></svelte:head>
 
 {#if intro}
 	{#await import('#lib/ui/Onboarding.svelte') then { default: Onboarding }}
 		<Onboarding ondone={closeIntro} />
 	{:catch}
-		<Button onclick={closeIntro}>Giriş ekranına geç</Button>
+		<Button onclick={closeIntro}>{t('Giriş ekranına geç')}</Button>
 	{/await}
 {:else}
-	<AuthCard title="Kitaplığım" lead="Kitapların, notların ve kime ne verdiğin — tek yerde.">
+	<AuthCard title={t('Kitaplığım')} lead={t('Kitapların, notların ve kime ne verdiğin — tek yerde.')}>
 		{#if session.notice}<p class="alert" role="status">{session.notice}</p>{/if}
 		{#if error}<p class="alert" role="alert">{error}</p>{/if}
 		<Button
@@ -76,12 +77,13 @@
 			disabled={!!busy}
 			onclick={() => run('google', signInWithGoogle)}
 		>
-			<GoogleMark /> Google ile devam et
+			<GoogleMark />
+			{t('Google ile devam et')}
 		</Button>
-		<div class="or">veya e-postayla</div>
+		<div class="or">{t('veya e-postayla')}</div>
 		<form onsubmit={submit} novalidate>
 			<TextField
-				label="E-posta"
+				label={t('E-posta')}
 				type="email"
 				name="email"
 				autocomplete="email"
@@ -90,11 +92,13 @@
 				bind:value={email}
 			/>
 			<PasswordField bind:value={password} />
-			<Button type="submit" variant="primary" busy={busy === 'email'} disabled={!!busy}>Giriş yap</Button>
+			<Button type="submit" variant="primary" busy={busy === 'email'} disabled={!!busy}>
+				{t('Giriş yap')}
+			</Button>
 		</form>
 		<div class="links">
-			<p><a href={resolve('/sifre-sifirla')}>Şifremi unuttum</a></p>
-			<p>Hesabın yok mu? <a href={resolve('/kayit')}>Kayıt ol</a></p>
+			<p><a href={resolve('/sifre-sifirla')}>{t('Şifremi unuttum')}</a></p>
+			<p>{t('Hesabın yok mu?')} <a href={resolve('/kayit')}>{t('Kayıt ol')}</a></p>
 		</div>
 	</AuthCard>
 {/if}

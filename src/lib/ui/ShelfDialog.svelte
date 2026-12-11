@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	// Vitrin'deki raf penceresi (1.x): raftakiler, kütüphaneden ekle, çıkar, rafı sil.
 	import { resolve } from '$app/paths';
 	import ConfirmDialog from './ConfirmDialog.svelte';
@@ -36,12 +37,12 @@
 
 	const failed = (e: unknown) => {
 		console.warn('Raf güncellenemedi.', e);
-		showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+		showToast({ message: t('Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 	};
 
 	function setShelves(b: Book, shelfIds: string[]) {
 		if (shelfIds.length > 20) {
-			showToast({ message: 'Bir kitap en çok 20 rafa konabilir.' });
+			showToast({ message: t('Bir kitap en çok 20 rafa konabilir.') });
 			return;
 		}
 		import('#lib/books/write.ts').then((w) => w.updateBook(uid, b.id, { shelfIds })).catch(failed);
@@ -59,31 +60,31 @@
 	{#if shelf}
 		<div class="hd">
 			<h2 id="shelf-h">{shelf.name}</h2>
-			<button type="button" class="small" onclick={() => dialog?.close()}>Kapat</button>
+			<button type="button" class="small" onclick={() => dialog?.close()}>{t('Kapat')}</button>
 		</div>
 		{#if adding}
-			<button type="button" class="small" onclick={() => (adding = false)}>← Rafa dön</button>
+			<button type="button" class="small" onclick={() => (adding = false)}>{t('← Rafa dön')}</button>
 			<input
 				type="search"
-				aria-label="Kitap veya yazar ara"
-				placeholder="Kitap veya yazar ara"
+				aria-label={t('Kitap veya yazar ara')}
+				placeholder={t('Kitap veya yazar ara')}
 				bind:value={query}
 			/>
-			<p class="muted">{free.length} kitap eklenebilir</p>
-			<ul class="lst" aria-label="Eklenebilecek kitaplar">
+			<p class="muted">{t('{n} kitap eklenebilir', { n: free.length })}</p>
+			<ul class="lst" aria-label={t('Eklenebilecek kitaplar')}>
 				{#each free.slice(0, 100) as b (b.id)}
 					<li>
 						<span><b>{b.title}</b><small>{b.authors.join(', ')}</small></span>
 						<button type="button" class="small" onclick={() => setShelves(b, [...b.shelfIds, shelfId])}>
-							Ekle
+							{t('Ekle')}
 						</button>
 					</li>
 				{/each}
 			</ul>
 		{:else}
-			<button type="button" class="primary" onclick={() => (adding = true)}>Kütüphaneden ekle</button>
-			<p class="muted">Bu rafta ({mine.length})</p>
-			<ul class="lst" aria-label="Raftaki kitaplar">
+			<button type="button" class="primary" onclick={() => (adding = true)}>{t('Kütüphaneden ekle')}</button>
+			<p class="muted">{t('Bu rafta ({n})', { n: mine.length })}</p>
+			<ul class="lst" aria-label={t('Raftaki kitaplar')}>
 				{#each mine as b (b.id)}
 					<li>
 						<a href={resolve('/(app)/kitap/[id]', { id: b.id })}>
@@ -98,16 +99,16 @@
 									b.shelfIds.filter((x) => x !== shelfId)
 								)}
 						>
-							Çıkar
+							{t('Çıkar')}
 						</button>
 					</li>
 				{:else}
-					<li class="muted">Bu raf henüz boş.</li>
+					<li class="muted">{t('Bu raf henüz boş.')}</li>
 				{/each}
 			</ul>
 			<div class="foot">
-				<a class="link" href={resolve('/(app)/raflar')}>Rafları düzenle</a>
-				<button type="button" class="danger" onclick={() => confirm?.open()}>Rafı sil</button>
+				<a class="link" href={resolve('/(app)/raflar')}>{t('Rafları düzenle')}</a>
+				<button type="button" class="danger" onclick={() => confirm?.open()}>{t('Rafı sil')}</button>
 			</div>
 		{/if}
 	{/if}
@@ -115,9 +116,9 @@
 
 <ConfirmDialog
 	bind:this={confirm}
-	title="Raf silinsin mi?"
-	body="İçindeki kitaplar kitaplığında kalır."
-	confirmLabel="Rafı sil"
+	title={t('Raf silinsin mi?')}
+	body={t('İçindeki kitaplar kitaplığında kalır.')}
+	confirmLabel={t('Rafı sil')}
 	onconfirm={remove}
 />
 

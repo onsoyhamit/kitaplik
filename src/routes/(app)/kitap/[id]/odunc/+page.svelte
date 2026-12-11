@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { preloadDetail } from '#lib/ui/preload-detail.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -36,7 +37,7 @@
 
 	let direction = $state<'out' | 'in'>(page.url.searchParams.get('tur') === 'al' ? 'in' : 'out');
 	const borrowing = $derived(direction === 'in');
-	const heading = $derived(borrowing ? 'Ödünç al' : 'Ödünç ver');
+	const heading = $derived(borrowing ? t('Ödünç al') : t('Ödünç ver'));
 	let name = $state('');
 	let lentAt = $state(dateToField(new Date()));
 	let dueAt = $state('');
@@ -65,17 +66,17 @@
 		const next: typeof errors = {};
 		const ne = personNameError(name, direction);
 		if (ne) next.name = ne;
-		if (!lent) next.lentAt = borrowing ? 'Aldığın günü seç.' : 'Verdiğin günü seç.';
+		if (!lent) next.lentAt = borrowing ? t('Aldığın günü seç.') : t('Verdiğin günü seç.');
 		else if (lent.getTime() > Date.now())
 			next.lentAt = borrowing
-				? 'Aldığın gün ileri bir tarih olamaz.'
-				: 'Verdiğin gün ileri bir tarih olamaz.';
-		if (dueAt.trim() && !due) next.dueAt = 'Tarih geçerli görünmüyor.';
+				? t('Aldığın gün ileri bir tarih olamaz.')
+				: t('Verdiğin gün ileri bir tarih olamaz.');
+		if (dueAt.trim() && !due) next.dueAt = t('Tarih geçerli görünmüyor.');
 		else if (due && lent && due < lent)
 			next.dueAt = borrowing
-				? 'İade tarihi aldığın günden önce olamaz.'
-				: 'İade tarihi verdiğin günden önce olamaz.';
-		if (note.length > LOAN_LIMITS.note) next.note = 'Not en fazla 500 karakter olabilir.';
+				? t('İade tarihi aldığın günden önce olamaz.')
+				: t('İade tarihi verdiğin günden önce olamaz.');
+		if (note.length > LOAN_LIMITS.note) next.note = t('Not en fazla 500 karakter olabilir.');
 		errors = next;
 		const first = Object.keys(next)[0];
 		if (first) {
@@ -91,7 +92,7 @@
 			// Beklenmez: çevrimdışıyken yazma kuyruğa girer, ödünç yerelde hemen görünür.
 			store.lendBook(uid, { bookId: id, name, lentAt: lent!, dueAt: due, note, direction }).catch((err) => {
 				console.warn('Ödünç kaydedilemedi.', err);
-				showToast({ message: 'Ödünç kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+				showToast({ message: t('Ödünç kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 			});
 			await goto(resolve('/(app)/kitap/[id]', { id }), { replaceState: true });
 		} finally {
@@ -107,15 +108,15 @@
 			.then((m) => m.returnLoan(uid, l.id, new Date()))
 			.catch((err) => {
 				console.warn('İade kaydedilemedi.', err);
-				showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+				showToast({ message: t('Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 			});
 	}
 </script>
 
-<svelte:head><title>{heading} · {book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
+<svelte:head><title>{heading} · {book?.title ?? t('Kitap')} · Kitaplığım</title></svelte:head>
 
 <div class="dh">
-	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label="Vazgeç"><Icon name="back" /></a>
+	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label={t('Vazgeç')}><Icon name="back" /></a>
 </div>
 
 {#if book}
@@ -123,26 +124,31 @@
 	<p class="bk">{book.title}</p>
 	{#if active}
 		<p class="busy">
-			Bu kitap şu an ödünçte: {activeName}{active.direction === 'in' ? ' (aldın)' : ''}
+			{t('Bu kitap şu an ödünçte:')}
+			{activeName}{active.direction === 'in' ? t(t(' (aldın)')) : ''}
 		</p>
-		<p class="muted">Yeni kayıttan önce bu ödüncü kapat.</p>
-		<Button onclick={giveBack}>{active.direction === 'in' ? 'Geri verdim' : 'Geri geldi'}</Button>
+		<p class="muted">{t('Yeni kayıttan önce bu ödüncü kapat.')}</p>
+		<Button onclick={giveBack}>{active.direction === 'in' ? t('Geri verdim') : t('Geri geldi')}</Button>
 	{:else if loans.loaded}
 		<form novalidate onsubmit={save}>
-			<div class="dir" role="group" aria-label="Ödünç türü">
-				<button type="button" aria-pressed={!borrowing} onclick={() => (direction = 'out')}>Veriyorum</button>
-				<button type="button" aria-pressed={borrowing} onclick={() => (direction = 'in')}>Alıyorum</button>
+			<div class="dir" role="group" aria-label={t('Ödünç türü')}>
+				<button type="button" aria-pressed={!borrowing} onclick={() => (direction = 'out')}>
+					{t('Veriyorum')}
+				</button>
+				<button type="button" aria-pressed={borrowing} onclick={() => (direction = 'in')}>
+					{t('Alıyorum')}
+				</button>
 			</div>
 			<TextField
 				id="l-name"
-				label={borrowing ? 'Kimden' : 'Kime'}
+				label={borrowing ? t('Kimden') : t('Kime')}
 				bind:value={name}
 				error={errors.name}
 				autocomplete="off"
 				maxlength={LOAN_LIMITS.name + 1}
 			/>
 			{#if suggestions.length}
-				<div class="sug" role="group" aria-label="Önceki kişiler">
+				<div class="sug" role="group" aria-label={t('Önceki kişiler')}>
 					{#each suggestions as p (p.id)}
 						<button type="button" class="chip" onclick={() => pickPerson(p.name)}>{p.name}</button>
 					{/each}
@@ -150,7 +156,7 @@
 			{/if}
 			<div class="two">
 				<div class="fld">
-					<label for="l-lent">{borrowing ? 'Aldığın gün' : 'Verdiğin gün'}</label>
+					<label for="l-lent">{borrowing ? t('Aldığın gün') : t('Verdiğin gün')}</label>
 					<input
 						id="l-lent"
 						type="date"
@@ -162,7 +168,7 @@
 					{#if errors.lentAt}<p class="err" id="l-lent-err">{errors.lentAt}</p>{/if}
 				</div>
 				<div class="fld">
-					<label for="l-due">İade tarihi (isteğe bağlı)</label>
+					<label for="l-due">{t('İade tarihi (isteğe bağlı)')}</label>
 					<input
 						id="l-due"
 						type="date"
@@ -174,14 +180,14 @@
 					{#if errors.dueAt}<p class="err" id="l-due-err">{errors.dueAt}</p>{/if}
 				</div>
 			</div>
-			<TextField id="l-note" label="Not (isteğe bağlı)" bind:value={note} error={errors.note} />
-			<div class="submit"><Button type="submit" variant="primary" {busy}>Kaydet</Button></div>
+			<TextField id="l-note" label={t('Not (isteğe bağlı)')} bind:value={note} error={errors.note} />
+			<div class="submit"><Button type="submit" variant="primary" {busy}>{t('Kaydet')}</Button></div>
 		</form>
 	{/if}
 {:else if library.loaded}
 	<section class="nf">
-		<h1>Bu kitap bulunamadı</h1>
-		<a href={resolve('/(app)/kutuphane')}>Kitaplara dön</a>
+		<h1>{t('Bu kitap bulunamadı')}</h1>
+		<a href={resolve('/(app)/kutuphane')}>{t('Kitaplara dön')}</a>
 	</section>
 {/if}
 

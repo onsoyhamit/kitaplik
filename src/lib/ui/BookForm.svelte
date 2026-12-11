@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import TextField from './TextField.svelte';
@@ -13,7 +14,7 @@
 		initial,
 		shelves = [],
 		added,
-		submitLabel = 'Kaydet',
+		submitLabel = t('Kaydet'),
 		duplicateOf,
 		onsubmit
 	}: {
@@ -59,7 +60,7 @@
 		try {
 			(await decodeImage(file)).close();
 		} catch {
-			coverError = 'Bu fotoğraf biçimi desteklenmiyor. JPEG veya PNG dene.';
+			coverError = t('Bu fotoğraf biçimi desteklenmiyor. JPEG veya PNG dene.');
 			input.value = '';
 			return;
 		}
@@ -141,26 +142,26 @@
 <svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
 
 <form novalidate onsubmit={submit}>
-	<TextField id="f-title" label="Kitap adı" bind:value={title} error={errors.title} autocomplete="off" />
+	<TextField id="f-title" label={t('Kitap adı')} bind:value={title} error={errors.title} autocomplete="off" />
 	<TextField
 		id="f-authors"
-		label="Yazarlar"
+		label={t('Yazarlar')}
 		bind:value={authors}
 		error={errors.authors}
 		autocomplete="off"
-		placeholder="Birden çok yazarı virgülle ayır"
+		placeholder={t('Birden çok yazarı virgülle ayır')}
 	/>
 	{#if authorChips.length > 1}
-		<ul class="chips" aria-label="Yazarlar">
+		<ul class="chips" aria-label={t('Yazarlar')}>
 			{#each authorChips as a, i (i)}<li>{a}</li>{/each}
 		</ul>
 	{/if}
-	<TextField id="f-publisher" label="Yayınevi" bind:value={publisher} error={errors.publisher} />
+	<TextField id="f-publisher" label={t('Yayınevi')} bind:value={publisher} error={errors.publisher} />
 	<div class="two">
-		<TextField id="f-isbn" label="ISBN" bind:value={isbn} error={errors.isbn} inputmode="numeric" />
+		<TextField id="f-isbn" label={t('ISBN')} bind:value={isbn} error={errors.isbn} inputmode="numeric" />
 		<TextField
 			id="f-pageCount"
-			label="Sayfa sayısı"
+			label={t('Sayfa sayısı')}
 			bind:value={pageCount}
 			error={errors.pageCount}
 			inputmode="numeric"
@@ -168,17 +169,18 @@
 	</div>
 	{#if dup}
 		<p class="dup" role="status">
-			Bu kitap zaten kitaplığında: <a href={resolve('/(app)/kitap/[id]', { id: dup.id })}>{dup.title}</a>
+			{t('Bu kitap zaten kitaplığında:')}
+			<a href={resolve('/(app)/kitap/[id]', { id: dup.id })}>{dup.title}</a>
 		</p>
 	{/if}
 
-	<p class="lbl">Durum</p>
+	<p class="lbl">{t('Durum')}</p>
 	<StatusPicker value={status} onchange={pickStatus} />
 
 	{#if status === 'reading'}
 		<TextField
 			id="f-currentPage"
-			label="Kaldığın sayfa"
+			label={t('Kaldığın sayfa')}
 			bind:value={currentPage}
 			error={errors.currentPage}
 			inputmode="numeric"
@@ -187,12 +189,12 @@
 	{#if status !== 'unread'}
 		<div class="two">
 			<div class="fld">
-				<label for="f-startedAt">Başlama tarihi</label>
+				<label for="f-startedAt">{t('Başlama tarihi')}</label>
 				<input id="f-startedAt" type="date" bind:value={startedAt} max={today()} />
 			</div>
 			{#if status === 'read'}
 				<div class="fld">
-					<label for="f-finishedAt">Bitiş tarihi</label>
+					<label for="f-finishedAt">{t('Bitiş tarihi')}</label>
 					<input
 						id="f-finishedAt"
 						type="date"
@@ -209,7 +211,7 @@
 
 	{#if shelves.length}
 		<fieldset>
-			<legend class="lbl">Raflar</legend>
+			<legend class="lbl">{t('Raflar')}</legend>
 			<div class="shelves">
 				{#each shelves as s (s.id)}
 					<label class="shelf">
@@ -222,23 +224,23 @@
 	{/if}
 
 	<div class="fld">
-		<label for="f-addedAt">Eklenme tarihi</label>
+		<label for="f-addedAt">{t('Eklenme tarihi')}</label>
 		<input id="f-addedAt" type="date" bind:value={addedAt} max={today()} />
 	</div>
 
 	<TextField
 		id="f-link1000kitap"
-		label="1000Kitap bağlantısı"
+		label={t('1000Kitap bağlantısı')}
 		bind:value={link}
 		error={errors.link1000kitap}
 		inputmode="url"
-		placeholder="https://1000kitap.com/kitap/..."
+		placeholder={t('https://1000kitap.com/kitap/...')}
 	/>
 
 	<div class="fld">
-		<label for="f-cover">Kapak fotoğrafı</label>
+		<label for="f-cover">{t('Kapak fotoğrafı')}</label>
 		<div class="cover">
-			{#if coverPreview}<img src={coverPreview} alt="Seçilen kapak" />{/if}
+			{#if coverPreview}<img src={coverPreview} alt={t('Seçilen kapak')} />{/if}
 			<input
 				id="f-cover"
 				type="file"
@@ -249,7 +251,7 @@
 			/>
 		</div>
 		{#if !online}
-			<p class="hint" id="f-cover-msg">Kapak eklemek için internet gerekiyor.</p>
+			<p class="hint" id="f-cover-msg">{t('Kapak eklemek için internet gerekiyor.')}</p>
 		{:else if coverError}
 			<p class="err" id="f-cover-msg">{coverError}</p>
 		{/if}

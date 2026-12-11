@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { library } from '#lib/books/store.svelte.ts';
@@ -10,16 +11,16 @@
 	const hasAny = $derived(searchNotes(notes.list, library.books, '').length > 0);
 </script>
 
-<svelte:head><title>Notlar · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Notlar · Kitaplığım')}</title></svelte:head>
 
-<h1>Notlar</h1>
+<h1>{t('Notlar')}</h1>
 
 <label class="search">
 	<Icon name="search" size={20} />
 	<input
 		type="search"
-		placeholder="Notlarda ara"
-		aria-label="Notlarda ara"
+		placeholder={t('Notlarda ara')}
+		aria-label={t('Notlarda ara')}
 		autocomplete="off"
 		spellcheck="false"
 		bind:value={query}
@@ -28,12 +29,12 @@
 
 {#if notes.loaded && library.loaded}
 	{#if !hasAny}
-		<p class="none">Henüz not yok. Bir kitabın sayfasından not ekleyebilirsin.</p>
+		<p class="none">{t('Henüz not yok. Bir kitabın sayfasından not ekleyebilirsin.')}</p>
 	{:else if results.length === 0}
-		<p class="none">Aramana uyan not yok.</p>
+		<p class="none">{t('Aramana uyan not yok.')}</p>
 	{/if}
 {/if}
-<ul class="res" aria-label="Not sonuçları">
+<ul class="res" aria-label={t('Not sonuçları')}>
 	{#each results as { note, book } (note.id)}
 		<li>
 			<a href={resolve('/(app)/kitap/[id]', { id: book.id })}>
@@ -41,7 +42,9 @@
 					{book.title}{#if note.page !== null}<span class="pg"> · s. {note.page}</span>{/if}
 				</span>
 				{#if note.text}<span class="tx">{note.text}</span>{/if}
-				{#if note.photoUrls.length}<span class="ph">{note.photoUrls.length} fotoğraf</span>{/if}
+				{#if note.photoUrls.length}<span class="ph">
+						{t('{n} fotoğraf', { n: note.photoUrls.length })}
+					</span>{/if}
 			</a>
 		</li>
 	{/each}

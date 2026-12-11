@@ -1,3 +1,4 @@
+import { t } from '#lib/i18n/index.ts';
 import { doc, updateDoc } from 'firebase/firestore';
 import { getDb } from '../firebase/db.ts';
 import {
@@ -38,7 +39,7 @@ export async function updateSettings(
 
 export async function updateDisplayName(uid: string, name: string): Promise<void> {
 	const clean = Array.from(name.trim()).slice(0, 40).join('');
-	if (!clean) throw new Error('Ad boş olamaz.');
+	if (!clean) throw new Error(t('Ad boş olamaz.'));
 	await profileReady(uid);
 	await updateDoc(doc(getDb(), 'users', uid), { displayName: clean });
 }

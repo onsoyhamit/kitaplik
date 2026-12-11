@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { page } from '$app/state';
 	import { afterNavigate, beforeNavigate, preloadCode } from '$app/navigation';
 	import AppShell from '#lib/ui/AppShell.svelte';
@@ -75,14 +76,14 @@
 <AppShell wide={split}>
 	{#if split}
 		<div class="split">
-			<aside class="pane" data-list-pane aria-label="Kitap listesi">
+			<aside class="pane" data-list-pane aria-label={t('Kitap listesi')}>
 				<BookList />
 			</aside>
-			<section class="detail" bind:this={detail} tabindex="-1" aria-label="Kitap ayrıntısı">
+			<section class="detail" bind:this={detail} tabindex="-1" aria-label={t('Kitap ayrıntısı')}>
 				{#if list}
 					<div class="pick">
-						<p>Bir kitap seç</p>
-						<p class="muted">Ayrıntısı burada açılır.</p>
+						<p>{t('Bir kitap seç')}</p>
+						<p class="muted">{t('Ayrıntısı burada açılır.')}</p>
 					</div>
 				{:else}
 					{@render children()}

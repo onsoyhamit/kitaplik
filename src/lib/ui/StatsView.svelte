@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	// İstatistik içeriği; sayfa açılınca indirilir.
 	import { countUp } from './motion.ts';
 	import { library } from '#lib/books/store.svelte.ts';
@@ -13,7 +14,7 @@
 </script>
 
 <dl class="strip">
-	{#each [['Toplam kitap', s.total, ''], ['Okunan', s.read, ''], ['Okunma oranı', s.readPercent, '%'], ['Şu an okunan', s.reading, '']] as [label, n, unit] (label)}
+	{#each [[t('Toplam kitap'), s.total, ''], [t('Okunan'), s.read, ''], [t('Okunma oranı'), s.readPercent, '%'], [t('Şu an okunan'), s.reading, '']] as [label, n, unit] (label)}
 		<div>
 			<dt>{label}</dt>
 			<dd>{unit}<span use:countUp={Number(n)}>{n}</span></dd>
@@ -21,35 +22,43 @@
 	{/each}
 </dl>
 
-<h2>Son 6 ay eklenenler</h2>
-<ul class="bars" aria-label="Son 6 ay eklenenler">
+<h2>{t('Son 6 ay eklenenler')}</h2>
+<ul class="bars" aria-label={t('Son 6 ay eklenenler')}>
 	{#each s.months as m, i (i)}
-		<li aria-label="{m.label}: {m.count} kitap">
+		<li aria-label="{m.label}: {t('{n} kitap', { n: m.count })}">
 			<span class="bv" style:height="{Math.max(4, (m.count / max) * 64)}px"></span>
 			<span aria-hidden="true">{m.label}</span>
 		</li>
 	{/each}
 </ul>
 
-<h2>Ödünç özeti</h2>
+<h2>{t('Ödünç özeti')}</h2>
 <ul class="rows">
 	<li>
-		<span>Şu an ödünçte<small>{s.lentOut} verilen · {s.borrowed} alınan</small></span><b>
+		<span>
+			{t('Şu an ödünçte')}<small>
+				{t('{given} verilen · {taken} alınan', { given: s.lentOut, taken: s.borrowed })}
+			</small>
+		</span><b>
 			{s.lentOut + s.borrowed}
 		</b>
 	</li>
 	<li>
-		<span>Geçmiş ödünçler<small>{s.pastOut} verilen · {s.pastIn} alınan</small></span><b>
+		<span>
+			{t('Geçmiş ödünçler')}<small>
+				{t('{given} verilen · {taken} alınan', { given: s.pastOut, taken: s.pastIn })}
+			</small>
+		</span><b>
 			{s.pastOut + s.pastIn}
 		</b>
 	</li>
 </ul>
 
-<h2>Ekleme</h2>
+<h2>{t('Ekleme')}</h2>
 <ul class="rows">
-	<li><span>Bu yıl eklenen</span><b>{s.addedThisYear}</b></li>
-	<li><span>Bu ay eklenen</span><b>{s.addedThisMonth}</b></li>
-	<li><span>Notlu kitaplar</span><b>{s.withNotes}</b></li>
+	<li><span>{t('Bu yıl eklenen')}</span><b>{s.addedThisYear}</b></li>
+	<li><span>{t('Bu ay eklenen')}</span><b>{s.addedThisMonth}</b></li>
+	<li><span>{t('Notlu kitaplar')}</span><b>{s.withNotes}</b></li>
 </ul>
 
 <style>

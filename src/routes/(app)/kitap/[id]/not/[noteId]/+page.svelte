@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -24,7 +25,7 @@
 
 	const failed = (e: unknown) => {
 		console.warn('Not kaydedilemedi.', e);
-		showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+		showToast({ message: t('Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 	};
 	const back = () => goto(resolve('/(app)/kitap/[id]', { id }), { replaceState: true });
 
@@ -59,14 +60,14 @@
 	}
 </script>
 
-<svelte:head><title>Notu düzenle · {book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('Notu düzenle')} · {book?.title ?? t('Kitap')} · Kitaplığım</title></svelte:head>
 
 <div class="dh">
-	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label="Vazgeç"><Icon name="back" /></a>
+	<a class="ib" href={resolve('/(app)/kitap/[id]', { id })} aria-label={t('Vazgeç')}><Icon name="back" /></a>
 </div>
 
 {#if initial}
-	<h1>Notu düzenle</h1>
+	<h1>{t('Notu düzenle')}</h1>
 	{#if book}<p class="bk">{book.title}</p>{/if}
 	{#await import('#lib/ui/NoteForm.svelte') then { default: NoteForm }}
 		<NoteForm
@@ -76,19 +77,19 @@
 			ondelete={() => confirm?.open()}
 		/>
 	{:catch}
-		<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+		<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 	{/await}
 	<ConfirmDialog
 		bind:this={confirm}
-		title="Not silinsin mi?"
-		body="Not ve fotoğrafları kalıcı olarak silinir."
-		confirmLabel="Sil"
+		title={t('Not silinsin mi?')}
+		body={t('Not ve fotoğrafları kalıcı olarak silinir.')}
+		confirmLabel={t('Sil')}
 		onconfirm={remove}
 	/>
 {:else if notes.loaded}
 	<section class="nf">
-		<h1>Bu not bulunamadı</h1>
-		<a href={resolve('/(app)/kitap/[id]', { id })}>Kitaba dön</a>
+		<h1>{t('Bu not bulunamadı')}</h1>
+		<a href={resolve('/(app)/kitap/[id]', { id })}>{t('Kitaba dön')}</a>
 	</section>
 {/if}
 

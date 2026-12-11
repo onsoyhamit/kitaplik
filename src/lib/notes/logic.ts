@@ -1,4 +1,5 @@
 // Notlar: sıralama, arama ve doğrulama (saf, Firebase'siz).
+import { t } from '#lib/i18n/index.ts';
 import { foldTr, type Book } from '#lib/books/model.ts';
 
 export interface Note {
@@ -50,12 +51,13 @@ export function noteInputError(
 	photoCount: number
 ): { text?: string; page?: string } {
 	const e: { text?: string; page?: string } = {};
-	if (!text.trim() && photoCount === 0) e.text = 'Notu yaz ya da fotoğraf ekle.';
-	else if (text.length > NOTE_LIMITS.text) e.text = 'Not en fazla 5.000 karakter olabilir.';
+	if (!text.trim() && photoCount === 0) e.text = t('Notu yaz ya da fotoğraf ekle.');
+	else if (text.length > NOTE_LIMITS.text) e.text = t('Not en fazla 5.000 karakter olabilir.');
 	if (page !== null) {
 		if (!Number.isInteger(page) || page < 1 || page > NOTE_LIMITS.pages)
-			e.page = 'Sayfa 1 ile 20.000 arasında olmalı.';
-		else if (pageCount !== null && page > pageCount) e.page = 'Sayfa, kitabın sayfa sayısından büyük olamaz.';
+			e.page = t('Sayfa 1 ile 20.000 arasında olmalı.');
+		else if (pageCount !== null && page > pageCount)
+			e.page = t('Sayfa, kitabın sayfa sayısından büyük olamaz.');
 	}
 	return e;
 }

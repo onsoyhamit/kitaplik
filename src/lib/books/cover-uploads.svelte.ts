@@ -1,4 +1,5 @@
 // Süren kapak yüklemeleri: formdan çıkılsa da detayda "Kapak yükleniyor…" görünsün.
+import { t } from '#lib/i18n/index.ts';
 import { showToast } from '../ui/toast.svelte.ts';
 
 export const coverUploads = $state<{ ids: string[] }>({ ids: [] });
@@ -12,8 +13,8 @@ export function startCoverUpload(uid: string, bookId: string, file: File): void 
 			showToast({
 				message:
 					e instanceof Error && e.message === 'unsupported-image'
-						? 'Bu fotoğraf biçimi desteklenmiyor. JPEG veya PNG dene.'
-						: 'Kapak yüklenemedi. Bağlantını kontrol edip düzenlemeden tekrar dene.'
+						? t('Bu fotoğraf biçimi desteklenmiyor. JPEG veya PNG dene.')
+						: t('Kapak yüklenemedi. Bağlantını kontrol edip düzenlemeden tekrar dene.')
 			});
 		})
 		.finally(() => {

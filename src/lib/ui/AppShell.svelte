@@ -1,20 +1,21 @@
 <script lang="ts" module>
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import type { IconName } from './Icon.svelte';
 	type Item = { path: string; href: string; label: string; icon: IconName };
 	/** 1.x'teki üç sekme. */
 	export const TABS: Item[] = [
-		{ path: '/', href: resolve('/(app)'), label: 'Vitrin', icon: 'grid' },
-		{ path: '/kutuphane', href: resolve('/(app)/kutuphane'), label: "Kütüphane'm", icon: 'books' },
-		{ path: '/profil', href: resolve('/(app)/profil'), label: 'Profil', icon: 'user' }
+		{ path: '/', href: resolve('/(app)'), label: t('Vitrin'), icon: 'grid' },
+		{ path: '/kutuphane', href: resolve('/(app)/kutuphane'), label: t("Kütüphane'm"), icon: 'books' },
+		{ path: '/profil', href: resolve('/(app)/profil'), label: t('Profil'), icon: 'user' }
 	];
 	/** Masaüstü yan menüsünde yer var: telefonda Profil'den açılan sayfalar da görünür. */
 	const SIDE: Item[] = [
 		TABS[0],
 		TABS[1],
-		{ path: '/odunc', href: resolve('/(app)/odunc'), label: 'Ödünç', icon: 'swap' },
-		{ path: '/notlar', href: resolve('/(app)/notlar'), label: 'Notlar', icon: 'note' },
-		{ path: '/raflar', href: resolve('/(app)/raflar'), label: 'Raflar', icon: 'shelf' },
+		{ path: '/odunc', href: resolve('/(app)/odunc'), label: t('Ödünç'), icon: 'swap' },
+		{ path: '/notlar', href: resolve('/(app)/notlar'), label: t('Notlar'), icon: 'note' },
+		{ path: '/raflar', href: resolve('/(app)/raflar'), label: t('Raflar'), icon: 'shelf' },
 		TABS[2]
 	];
 </script>
@@ -22,9 +23,9 @@
 <script lang="ts">
 	import { legacyImport } from '#lib/data/legacy-state.svelte.ts';
 	const IMPORT_TEXT = {
-		books: 'Eski kitapların aktarılıyor…',
-		media: 'Eski kapaklar ve fotoğraflar aktarılıyor…',
-		failed: 'Eski kitaplığın tamamı aktarılamadı. İnternet gelince yeniden denenecek.'
+		books: t('Eski kitapların aktarılıyor…'),
+		media: t('Eski kapaklar ve fotoğraflar aktarılıyor…'),
+		failed: t('Eski kitaplığın tamamı aktarılamadı. İnternet gelince yeniden denenecek.')
 	};
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
@@ -89,7 +90,7 @@
 </script>
 
 <div class="shell">
-	<nav class="side" aria-label="Ana menü">
+	<nav class="side" aria-label={t('Ana menü')}>
 		<p class="brand">Kitaplığım</p>
 		{#each SIDE as t (t.path)}
 			<a class="nav" href={t.href} aria-current={active(t.path) ? 'page' : undefined}>
@@ -97,7 +98,8 @@
 			</a>
 		{/each}
 		<a class="addb" href={resolve('/(app)/ekle')} aria-current={active('/ekle') ? 'page' : undefined}>
-			<Icon name="plus" /> Kitap ekle
+			<Icon name="plus" />
+			{t('Kitap ekle')}
 		</a>
 	</nav>
 
@@ -115,18 +117,18 @@
 		{@render children()}
 	</main>
 	{#if tabIndex === 0 || tabIndex === 1}
-		<a class="fab" class:mini={!spelled} href={resolve('/(app)/ekle')} aria-label="Yeni kitap ekle">
-			<Icon name="plus" size={26} /><span class="lbl" aria-hidden={!spelled}>Yeni kitap ekle</span>
+		<a class="fab" class:mini={!spelled} href={resolve('/(app)/ekle')} aria-label={t('Yeni kitap ekle')}>
+			<Icon name="plus" size={26} /><span class="lbl" aria-hidden={!spelled}>{t('Yeni kitap ekle')}</span>
 		</a>
 	{/if}
 	{#if tabIndex === 0 && shelves.list.length && shelfFab.open}
 		<button type="button" class="shelfab" onclick={() => shelfFab.open?.()}>
-			<Icon name="shelf" size={20} />Yeni raf ekle
+			<Icon name="shelf" size={20} />{t('Yeni raf ekle')}
 		</button>
 	{/if}
 	<Toast />
 
-	<nav class="tabs" aria-label="Sekmeler">
+	<nav class="tabs" aria-label={t('Sekmeler')}>
 		<span class="ind" class:none={tabIndex < 0} style:transform="translateX({Math.max(tabIndex, 0) * 100}%)"
 		></span>
 		{#each TABS as t (t.path)}

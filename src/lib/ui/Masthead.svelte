@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { countUp, typewriter } from './motion.ts';
 	import { libraryTitle } from './possessive.ts';
 
@@ -8,7 +9,7 @@
 
 <header class="mast">
 	<h1 class="ttl" aria-label={title}><span aria-hidden="true" use:typewriter={title}></span></h1>
-	<p class="tot">Toplam <b use:countUp={count}>{count}</b> kitap</p>
+	<p class="tot">{t('Toplam')} <b use:countUp={count}>{count}</b> {t('kitap', { n: count })}</p>
 </header>
 
 <style>

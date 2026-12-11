@@ -1,5 +1,6 @@
 // Yedek (JSON) ve kitap listesi (CSV): üretme, okuma ve kurallara uyacak biçimde temizleme (saf, Firebase'siz).
 // Fotoğraf ve kapak dosyalarının kendisi yedeğe girmez; adresleri ve yolları girer.
+import { t } from '#lib/i18n/index.ts';
 import { foldTr, type Book, type BookInput, type BookStatus } from '#lib/books/model.ts';
 import { cleanIsbn } from '#lib/catalog/isbn.ts';
 import { dateToField } from '#lib/books/form.ts';
@@ -221,11 +222,11 @@ export function parseBackup(text: string, uid: string): ParseResult {
 	try {
 		raw = JSON.parse(text);
 	} catch {
-		return { ok: false, error: 'Bu dosya okunamadı. Kitaplığım yedeği (JSON) seç.' };
+		return { ok: false, error: t('Bu dosya okunamadı. Kitaplığım yedeği (JSON) seç.') };
 	}
-	if (!isObj(raw) || raw.app !== APP) return { ok: false, error: 'Bu dosya bir Kitaplığım yedeği değil.' };
+	if (!isObj(raw) || raw.app !== APP) return { ok: false, error: t('Bu dosya bir Kitaplığım yedeği değil.') };
 	if (raw.version !== VERSION)
-		return { ok: false, error: 'Bu yedek uygulamanın daha yeni bir sürümüyle alınmış.' };
+		return { ok: false, error: t('Bu yedek uygulamanın daha yeni bir sürümüyle alınmış.') };
 	let skipped = 0;
 	const take = <T>(v: unknown, f: (r: Raw, i: number) => T | null): T[] => {
 		const out: T[] = [];
@@ -248,17 +249,21 @@ export function parseBackup(text: string, uid: string): ParseResult {
 
 // ── CSV (RFC 4180) ──
 
-const STATUS_TEXT: Record<BookStatus, string> = { unread: 'Okunmadı', reading: 'Okuyorum', read: 'Okundu' };
+const STATUS_TEXT: Record<BookStatus, string> = {
+	unread: t('Okunmadı'),
+	reading: t('Okuyorum'),
+	read: t('Okundu')
+};
 const HEAD = [
-	'Başlık',
-	'Yazarlar',
-	'Yayınevi',
+	t('Başlık'),
+	t('Yazarlar'),
+	t('Yayınevi'),
 	'ISBN',
-	'Sayfa',
-	'Durum',
-	'Başlama',
-	'Bitiş',
-	'Raflar',
+	t('Sayfa'),
+	t('Durum'),
+	t('Başlama'),
+	t('Bitiş'),
+	t('Raflar'),
 	'1000Kitap'
 ];
 
@@ -362,7 +367,7 @@ export function parseBooksCsv(text: string): { books: BookInput[]; skipped: numb
 			if (names.includes(k) && index[col] === undefined) index[col] = i;
 	});
 	if (index.title === undefined)
-		throw new Error('CSV dosyasında "Başlık" (ya da "Title") sütunu bulunamadı.');
+		throw new Error(t('CSV dosyasında "Başlık" (ya da "Title") sütunu bulunamadı.'));
 	let skipped = 0;
 	const books: BookInput[] = [];
 	for (const r of rows) {

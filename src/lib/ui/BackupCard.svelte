@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	// Profil > Yedek: JSON yedek indir/geri yükle, CSV indir/ekle. Modüller tıklanınca yüklenir.
 	import Button from './Button.svelte';
 	import ConfirmDialog from './ConfirmDialog.svelte';
@@ -77,10 +78,10 @@
 			const [, io] = await mods();
 			const n = await io.restoreBackup(uid, pending);
 			note =
-				`${n} kayıt geri yüklendi.` +
-				(pendingSkipped ? ` ${pendingSkipped} kayıt okunamadığı için atlandı.` : '');
+				t('{n} kayıt geri yüklendi.', { n }) +
+				(pendingSkipped ? ' ' + t('{n} kayıt okunamadığı için atlandı.', { n: pendingSkipped }) : '');
 		} catch {
-			error = 'Geri yükleme tamamlanamadı. Bağlantını kontrol edip tekrar dene.';
+			error = t('Geri yükleme tamamlanamadı. Bağlantını kontrol edip tekrar dene.');
 		} finally {
 			busy = false;
 			pending = null;
@@ -98,11 +99,11 @@
 			const parsed = b.parseBooksCsv(await file.text());
 			const r = io.importBooks(uid, parsed.books);
 			const parts = [`${r.added} kitap eklendi.`];
-			if (r.duplicates) parts.push(`${r.duplicates} kitap zaten kitaplıkta olduğu için atlandı.`);
-			if (parsed.skipped) parts.push(`${parsed.skipped} satır okunamadı.`);
+			if (r.duplicates) parts.push(t('{n} kitap zaten kitaplıkta olduğu için atlandı.', { n: r.duplicates }));
+			if (parsed.skipped) parts.push(t('{n} satır okunamadı.', { n: parsed.skipped }));
 			note = parts.join(' ');
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Bu dosya okunamadı.';
+			error = err instanceof Error ? err.message : t('Bu dosya okunamadı.');
 		}
 	}
 </script>
@@ -110,19 +111,21 @@
 <svelte:window ononline={() => (online = true)} onoffline={() => (online = false)} />
 
 <section class="card" style="--k:{k}" aria-labelledby="h-yedek">
-	<h2 id="h-yedek">Yedek</h2>
+	<h2 id="h-yedek">{t('Yedek')}</h2>
 	<div class="grid">
-		<Button onclick={downloadJson} disabled={!ready}>Yedeği indir (JSON)</Button>
-		<Button onclick={downloadCsv} disabled={!ready}>Kitap listesini indir (CSV)</Button>
-		<Button onclick={() => jsonInput?.click()} disabled={!online || busy} {busy}>Yedekten geri yükle</Button>
-		<Button onclick={() => csvInput?.click()} disabled={!ready}>CSV'den kitap ekle</Button>
+		<Button onclick={downloadJson} disabled={!ready}>{t('Yedeği indir (JSON)')}</Button>
+		<Button onclick={downloadCsv} disabled={!ready}>{t('Kitap listesini indir (CSV)')}</Button>
+		<Button onclick={() => jsonInput?.click()} disabled={!online || busy} {busy}>
+			{t('Yedekten geri yükle')}
+		</Button>
+		<Button onclick={() => csvInput?.click()} disabled={!ready}>{t("CSV'den kitap ekle")}</Button>
 	</div>
 	<input
 		bind:this={jsonInput}
 		class="file"
 		type="file"
 		accept="application/json,.json"
-		aria-label="Yedek dosyası"
+		aria-label={t('Yedek dosyası')}
 		tabindex="-1"
 		onchange={pickJson}
 	/>
@@ -131,14 +134,14 @@
 		class="file"
 		type="file"
 		accept="text/csv,.csv,.txt"
-		aria-label="CSV dosyası"
+		aria-label={t('CSV dosyası')}
 		tabindex="-1"
 		onchange={pickCsv}
 	/>
-	{#if !ready}<p class="hint">Kayıtlar yükleniyor…</p>{/if}
-	{#if !online}<p class="hint">Yedekten geri yüklemek için internet gerekiyor.</p>{/if}
+	{#if !ready}<p class="hint">{t('Kayıtlar yükleniyor…')}</p>{/if}
+	{#if !online}<p class="hint">{t('Yedekten geri yüklemek için internet gerekiyor.')}</p>{/if}
 	<p class="hint">
-		Yedek; kitapları, rafları, notları ve ödünç kayıtlarını içerir. Fotoğraf dosyaları girmez.
+		{t('Yedek; kitapları, rafları, notları ve ödünç kayıtlarını içerir. Fotoğraf dosyaları girmez.')}
 	</p>
 	{#if note}<p class="ok" role="status">{note}</p>{/if}
 	{#if error}<p class="err" role="alert">{error}</p>{/if}
@@ -146,11 +149,14 @@
 
 <ConfirmDialog
 	bind:this={confirm}
-	title="Yedek geri yüklensin mi?"
+	title={t('Yedek geri yüklensin mi?')}
 	body={pending
-		? `Yedekteki ${total(pending)} kayıt kitaplığına yazılacak. Aynı kayıtlar yedektekiyle değişir; hiçbir şey silinmez.`
+		? t(
+				'Yedekteki {n} kayıt kitaplığına yazılacak. Aynı kayıtlar yedektekiyle değişir; hiçbir şey silinmez.',
+				{ n: total(pending) }
+			)
 		: ''}
-	confirmLabel="Geri yükle"
+	confirmLabel={t('Geri yükle')}
 	onconfirm={restore}
 />
 

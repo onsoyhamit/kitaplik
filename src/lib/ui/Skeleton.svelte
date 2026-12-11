@@ -1,5 +1,9 @@
+<script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
+</script>
+
 <!-- Oturum belirlenirken gösterilen iskelet; yazı yok, ekran okuyucuya "meşgul" bildirilir. -->
-<div class="sk" aria-busy="true" aria-label="Açılıyor">
+<div class="sk" aria-busy="true" aria-label={t('Açılıyor')}>
 	<span class="bar w40"></span>
 	<span class="bar w70 tall"></span>
 	<span class="bar w100"></span>

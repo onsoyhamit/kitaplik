@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import TextField from './TextField.svelte';
 	import Button from './Button.svelte';
 	import Cover from './Cover.svelte';
@@ -36,7 +37,7 @@
 			const res = await searchCatalog(text);
 			if (my !== seq) return;
 			if (!res.length) {
-				message = 'Katalogda bulunamadı. Bilgileri elle yazabilirsin.';
+				message = t('Katalogda bulunamadı. Bilgileri elle yazabilirsin.');
 				if (isbn) onmissing?.(isbn);
 			} else if (isbn && res.length === 1) {
 				onpick(res[0]);
@@ -46,7 +47,7 @@
 		} catch (e) {
 			if (my !== seq) return;
 			if (!(e instanceof CatalogUnreachableError)) console.warn('Katalog araması başarısız.', e);
-			message = 'Kataloğa ulaşılamadı. Bilgileri elle yazabilirsin.';
+			message = t('Kataloğa ulaşılamadı. Bilgileri elle yazabilirsin.');
 			if (isbn) onmissing?.(isbn);
 		} finally {
 			if (my === seq) busy = false;
@@ -69,24 +70,29 @@
 <form class="cs" role="search" onsubmit={submit} novalidate>
 	<TextField
 		id="f-catalog"
-		label="ISBN, başlık veya yazar"
+		label={t('ISBN, başlık veya yazar')}
 		bind:value={query}
 		autocomplete="off"
 		enterkeyhint="search"
 	/>
-	<Button type="submit" variant="primary" {busy} disabled={!online}>Ara</Button>
+	<Button type="submit" variant="primary" {busy} disabled={!online}>{t('Ara')}</Button>
 </form>
 {#if !online}
-	<p class="msg">Katalogda aramak için internet gerekiyor.</p>
+	<p class="msg">{t('Katalogda aramak için internet gerekiyor.')}</p>
 {:else if message}
 	<p class="msg" role="status">{message}</p>
 {/if}
 
 {#if hits.length}
-	<ul class="hits" aria-label="Katalog sonuçları">
+	<ul class="hits" aria-label={t('Katalog sonuçları')}>
 		{#each hits as h, i (i)}
 			<li>
-				<button type="button" class="hit" aria-label="{h.title} seç" onclick={() => pick(h)}>
+				<button
+					type="button"
+					class="hit"
+					aria-label={t('{title} seç', { title: h.title })}
+					onclick={() => pick(h)}
+				>
 					<Cover
 						book={{ title: h.title, coverThumbUrl: '', coverFullUrl: '', coverUrlExternal: h.coverUrl }}
 					/>

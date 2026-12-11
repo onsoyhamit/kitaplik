@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import { showToast } from './toast.svelte.ts';
 	import { daysSince, isOverdue, type Loan } from '#lib/loans/logic.ts';
@@ -19,7 +20,7 @@
 			.then((m) => m.returnLoan(uid, loan.id, new Date()))
 			.catch((e) => {
 				console.warn('İade kaydedilemedi.', e);
-				showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+				showToast({ message: t('Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 			});
 	}
 </script>
@@ -29,26 +30,26 @@
 		{#if title !== null}
 			<a href={resolve('/(app)/kitap/[id]', { id: loan.bookId })}>{title}</a>
 		{:else}
-			<span>Silinmiş kitap</span>
+			<span>{t('Silinmiş kitap')}</span>
 		{/if}
 		<p class="m">
-			{#if loan.direction === 'in' && loan.returnedAt}Aldın ·
+			{#if loan.direction === 'in' && loan.returnedAt}{t('Aldın ·')}
 			{/if}{#if person}{person} ·
 			{/if}{#if loan.returnedAt}{formatDay(loan.lentAt, now)} – {formatDay(
 					loan.returnedAt,
 					now
 				)}{:else}{days === 0
 					? loan.direction === 'in'
-						? 'bugün aldın'
-						: 'bugün verildi'
-					: `${days} gündür`}{#if loan.dueAt}
-					· İade: {formatDay(loan.dueAt, now)}{/if}{/if}
-			{#if isOverdue(loan, now)}<span class="late">Gecikti</span>{/if}
+						? t('bugün aldın')
+						: t('bugün verildi')
+					: t('{n} gündür', { n: days })}{#if loan.dueAt}
+					· {t('İade: {date}', { date: formatDay(loan.dueAt, now) })}{/if}{/if}
+			{#if isOverdue(loan, now)}<span class="late">{t('Gecikti')}</span>{/if}
 		</p>
 	</div>
 	{#if !loan.returnedAt}
 		<button type="button" class="back" onclick={giveBack}>
-			{loan.direction === 'in' ? 'Geri verdim' : 'Geri geldi'}
+			{loan.direction === 'in' ? t('Geri verdim') : t('Geri geldi')}
 		</button>
 	{/if}
 </li>

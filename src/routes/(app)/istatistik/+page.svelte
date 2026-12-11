@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { lastTab } from '#lib/ui/last-tab.svelte.ts';
@@ -6,15 +7,15 @@
 	const backRoute = $derived(lastTab.path === '/' ? ('/(app)' as const) : ('/(app)/kutuphane' as const));
 </script>
 
-<svelte:head><title>İstatistikler · Kitaplığım</title></svelte:head>
+<svelte:head><title>{t('İstatistikler · Kitaplığım')}</title></svelte:head>
 
-<a class="ib" href={resolve(backRoute)} aria-label="Geri"><Icon name="back" /></a>
-<h1>İstatistiklerin</h1>
+<a class="ib" href={resolve(backRoute)} aria-label={t('Geri')}><Icon name="back" /></a>
+<h1>{t('İstatistiklerin')}</h1>
 
 {#await import('#lib/ui/StatsView.svelte') then { default: StatsView }}
 	<StatsView />
 {:catch}
-	<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+	<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 {/await}
 
 <style>

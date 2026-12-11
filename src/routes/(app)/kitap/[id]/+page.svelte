@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -40,7 +41,7 @@
 
 	const failed = (e: unknown) => {
 		console.warn('Kaydedilemedi.', e);
-		showToast({ message: 'Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.' });
+		showToast({ message: t('Değişiklik kaydedilemedi. Bağlantını kontrol edip tekrar dene.') });
 	};
 
 	function changeStatus(s: BookStatus) {
@@ -73,17 +74,17 @@
 		try {
 			text = (await navigator.clipboard.readText()).trim();
 		} catch {
-			showToast({ message: 'Panoya erişim izni gerekli.' });
+			showToast({ message: t('Panoya erişim izni gerekli.') });
 			return;
 		}
 		if (!is1000kitap(text)) {
-			showToast({ message: 'Panoda 1000kitap adresi yok.' });
+			showToast({ message: t('Panoda 1000kitap adresi yok.') });
 			return;
 		}
 		writes()
 			.then((w) => w.updateBook(uid, bid, { link1000kitap: text }))
 			.catch(failed);
-		showToast({ message: 'Bağlantı kaydedildi.' });
+		showToast({ message: t('Bağlantı kaydedildi.') });
 	}
 
 	let searchingCover = $state(false);
@@ -109,11 +110,11 @@
 				writes()
 					.then((w) => w.updateBook(uid, b.id, { coverUrlExternal: url }))
 					.catch(failed);
-				showToast({ message: 'Kapak bulundu.' });
-			} else showToast({ message: 'Bu kitap için kapak bulunamadı.' });
+				showToast({ message: t('Kapak bulundu.') });
+			} else showToast({ message: t('Bu kitap için kapak bulunamadı.') });
 		} catch (e) {
 			console.warn('Kapak aranamadı.', e);
-			showToast({ message: 'Kataloğa ulaşılamadı. Bağlantını kontrol et.' });
+			showToast({ message: t('Kataloğa ulaşılamadı. Bağlantını kontrol et.') });
 		} finally {
 			searchingCover = false;
 		}
@@ -134,9 +135,9 @@
 			.catch(failed);
 		await goto(resolve(backRoute));
 		showToast({
-			message: 'Kitap çöpe atıldı',
+			message: t('Kitap çöpe atıldı'),
 			action: {
-				label: 'Geri al',
+				label: t('Geri al'),
 				run: () =>
 					writes()
 						.then((w) => w.restoreBook(uid, bid))
@@ -146,22 +147,24 @@
 	}
 </script>
 
-<svelte:head><title>{book?.title ?? 'Kitap'} · Kitaplığım</title></svelte:head>
+<svelte:head><title>{book?.title ?? t('Kitap')} · Kitaplığım</title></svelte:head>
 
 {#if book}
 	<article class="det">
 		<!-- 1.x yerleşimi: solda geri, ortada durum renginde çerçeveli kapak, sağda düzenle ve durum düğmeleri. -->
 		<div class="bub {book.status}">
-			<a class="ib" href={resolve(backRoute)} aria-label="Geri"><Icon name="back" /></a>
+			<a class="ib" href={resolve(backRoute)} aria-label={t('Geri')}><Icon name="back" /></a>
 			<div class="bwrap">
 				<span class="cvw">
 					<span class="cframe"><Cover {book} size="full" /></span>
-					{#if coverUploads.ids.includes(book.id)}<span class="up" role="status">Kapak yükleniyor…</span>{/if}
+					{#if coverUploads.ids.includes(book.id)}<span class="up" role="status">
+							{t('Kapak yükleniyor…')}
+						</span>{/if}
 				</span>
 				<span class="stl">{STATUS_LABEL[book.status]}</span>
 			</div>
 			<div class="toolcol">
-				<a class="ib" href={resolve('/(app)/kitap/[id]/duzenle', { id: book.id })} aria-label="Düzenle">
+				<a class="ib" href={resolve('/(app)/kitap/[id]/duzenle', { id: book.id })} aria-label={t('Düzenle')}>
 					<Icon name="edit" />
 				</a>
 				<StatusPicker value={book.status} onchange={changeStatus} vertical />
@@ -173,12 +176,14 @@
 		<p class="meta">
 			{[book.publisher, book.pageCount ? `${book.pageCount} s.` : ''].filter(Boolean).join(' · ')}
 			{#if book.isbn}<br />ISBN {book.isbn}{/if}
-			{#if addedDate(book)}<br />Eklenme: {formatDay(addedDate(book)!, new Date(0))}{/if}
+			{#if addedDate(book)}<br />{t('Eklenme: {date}', {
+					date: formatDay(addedDate(book)!, new Date(0))
+				})}{/if}
 		</p>
 
 		{#if book.status === 'reading'}
 			<div class="field">
-				<label for="cp">Kaldığın sayfa</label>
+				<label for="cp">{t('Kaldığın sayfa')}</label>
 				<input
 					id="cp"
 					type="number"
@@ -198,13 +203,13 @@
 
 		{#if book.startedAt || book.finishedAt}
 			<p class="dates">
-				{#if book.startedAt}<span>Başladın: {formatDay(book.startedAt)}</span>{/if}
-				{#if book.finishedAt}<span>Bitirdin: {formatDay(book.finishedAt)}</span>{/if}
+				{#if book.startedAt}<span>{t('Başladın: {date}', { date: formatDay(book.startedAt) })}</span>{/if}
+				{#if book.finishedAt}<span>{t('Bitirdin: {date}', { date: formatDay(book.finishedAt) })}</span>{/if}
 			</p>
 		{/if}
 
 		{#if bookShelves.length}
-			<ul class="shelves" aria-label="Raflar">
+			<ul class="shelves" aria-label={t('Raflar')}>
 				{#each bookShelves as s (s.id)}<li>{s.name}</li>{/each}
 			</ul>
 		{/if}
@@ -212,23 +217,25 @@
 		{#await import('#lib/ui/LoanCard.svelte') then { default: LoanCard }}
 			<LoanCard bookId={book.id} {uid} />
 		{:catch}
-			<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+			<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 		{/await}
 		{#await import('#lib/ui/NotesCard.svelte') then { default: NotesCard }}
 			<NotesCard bookId={book.id} />
 		{:catch}
-			<p role="alert">Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.</p>
+			<p role="alert">{t('Bu bölüm yüklenemedi. Bağlantını kontrol edip sayfayı yenile.')}</p>
 		{/await}
 
 		{#if !book.link1000kitap}
 			<div class="hint">
-				<p>1000kitap sayfasında doğru kitabı açıp adresini kopyaladıysan bağlantıyı kaydedebilirsin.</p>
-				<button type="button" class="act" onclick={pasteLink}>Panodan ekle</button>
+				<p>
+					{t('1000kitap sayfasında doğru kitabı açıp adresini kopyaladıysan bağlantıyı kaydedebilirsin.')}
+				</p>
+				<button type="button" class="act" onclick={pasteLink}>{t('Panodan ekle')}</button>
 			</div>
 		{/if}
 
 		<section class="ops" aria-labelledby="ops-h">
-			<h2 id="ops-h">Kitap işlemleri</h2>
+			<h2 id="ops-h">{t('Kitap işlemleri')}</h2>
 			<div class="row2">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- dış site -->
 				<a
@@ -237,32 +244,34 @@
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					{book.link1000kitap ? "1000Kitap'ta aç" : "1000Kitap'ta ara"}
+					{book.link1000kitap ? t("1000Kitap'ta aç") : "1000Kitap'ta ara"}
 					<Icon name="external" size={16} />
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{#if !hasCover}
 					<button type="button" class="act" onclick={findCover} disabled={searchingCover}>
-						{searchingCover ? 'Aranıyor…' : 'Kapak ara'}
+						{searchingCover ? t('Aranıyor…') : t('Kapak ara')}
 					</button>
 				{/if}
 				<label class="act">
-					{hasCover ? 'Kapağı değiştir' : 'Kapak yükle'}
+					{hasCover ? t('Kapağı değiştir') : t('Kapak yükle')}
 					<input type="file" accept="image/*" class="sr-only" onchange={pickCover} />
 				</label>
 			</div>
-			<button type="button" class="danger" onclick={toTrash}><Icon name="trash" size={20} />Çöpe at</button>
+			<button type="button" class="danger" onclick={toTrash}>
+				<Icon name="trash" size={20} />{t('Çöpe at')}
+			</button>
 		</section>
 	</article>
 {:else if library.loaded}
-	<a class="ib" href={resolve(backRoute)} aria-label="Geri"><Icon name="back" /></a>
+	<a class="ib" href={resolve(backRoute)} aria-label={t('Geri')}><Icon name="back" /></a>
 	<section class="nf">
-		<h1>Bu kitap bulunamadı</h1>
-		<p class="muted">Silinmiş ya da adresi yanlış olabilir.</p>
-		<a href={resolve('/(app)')}>Kitaplara dön</a>
+		<h1>{t('Bu kitap bulunamadı')}</h1>
+		<p class="muted">{t('Silinmiş ya da adresi yanlış olabilir.')}</p>
+		<a href={resolve('/(app)')}>{t('Kitaplara dön')}</a>
 	</section>
 {:else}
-	<div class="sk" aria-busy="true" aria-label="Yükleniyor"></div>
+	<div class="sk" aria-busy="true" aria-label={t('Yükleniyor')}></div>
 {/if}
 
 <style>

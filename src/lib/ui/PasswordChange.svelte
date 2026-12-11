@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import Button from './Button.svelte';
 	import PasswordField from './PasswordField.svelte';
 	import { changePassword } from '#lib/auth/session.svelte.ts';
@@ -21,7 +22,7 @@
 		try {
 			await changePassword(current, next);
 			current = next = '';
-			note = 'Şifren değiştirildi.';
+			note = t('Şifren değiştirildi.');
 		} catch (err) {
 			error = authErrorMessage(errorCode(err));
 		} finally {
@@ -31,15 +32,15 @@
 </script>
 
 <form onsubmit={save} novalidate>
-	<PasswordField label="Mevcut şifre" name="current" bind:value={current} />
+	<PasswordField label={t('Mevcut şifre')} name="current" bind:value={current} />
 	<PasswordField
-		label="Yeni şifre"
+		label={t('Yeni şifre')}
 		name="new"
 		autocomplete="new-password"
 		bind:value={next}
 		error={nextError}
 	/>
-	<Button type="submit" {busy}>Şifreyi değiştir</Button>
+	<Button type="submit" {busy}>{t('Şifreyi değiştir')}</Button>
 	{#if note}<p class="ok" role="status">{note}</p>{/if}
 	{#if error}<p class="err" role="alert">{error}</p>{/if}
 </form>

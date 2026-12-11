@@ -1,4 +1,5 @@
 // Katalogdan kitap bilgisi: önce Google Books, yoksa Open Library. Saf modül; fetch dışarıdan verilebilir.
+import { t } from '#lib/i18n/index.ts';
 import type { BookInput } from '#lib/books/model.ts';
 import { LIMITS } from '#lib/books/validate.ts';
 import { cleanIsbn, isValidIsbn, toIsbn13 } from './isbn.ts';
@@ -16,7 +17,7 @@ export interface CatalogHit {
 /** İki kaynağa da ağ ya da sunucu hatası yüzünden ulaşılamadı. */
 export class CatalogUnreachableError extends Error {
 	constructor() {
-		super('Kataloğa ulaşılamadı.');
+		super(t('Kataloğa ulaşılamadı.'));
 		this.name = 'CatalogUnreachableError';
 	}
 }

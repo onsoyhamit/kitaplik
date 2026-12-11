@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '#lib/i18n/index.ts';
 	import '#lib/styles/tokens.css';
 	import '#lib/styles/base.css';
 	import { onMount } from 'svelte';
@@ -51,8 +52,8 @@
 
 {#if configError}
 	<main class="cfg" role="alert">
-		<h1>Uygulama başlatılamadı</h1>
-		<p>Sunucu ayarları eksik. Lütfen daha sonra tekrar dene.</p>
+		<h1>{t('Uygulama başlatılamadı')}</h1>
+		<p>{t('Sunucu ayarları eksik. Lütfen daha sonra tekrar dene.')}</p>
 	</main>
 {:else if (session.status === 'loading' && !early) || target}
 	<Skeleton />

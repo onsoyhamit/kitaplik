@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { t } from '#lib/i18n/index.ts';
 	export interface NoteFormData {
 		text: string;
 		page: number | null;
@@ -48,13 +49,13 @@
 		photoError = '';
 		for (const file of picked) {
 			if (NOTE_LIMITS.photos - keep.length - files.length <= 0) {
-				photoError = 'Bir nota en çok 6 fotoğraf eklenebilir.';
+				photoError = t('Bir nota en çok 6 fotoğraf eklenebilir.');
 				break;
 			}
 			try {
 				(await decodeImage(file)).close();
 			} catch {
-				photoError = 'Bu fotoğraf biçimi desteklenmiyor. JPEG veya PNG dene.';
+				photoError = t('Bu fotoğraf biçimi desteklenmiyor. JPEG veya PNG dene.');
 				continue;
 			}
 			files = [...files, { file, url: URL.createObjectURL(file) }];
@@ -70,8 +71,8 @@
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
-		const t = pageStr.trim();
-		const page = t === '' ? null : Number(t);
+		const raw = pageStr.trim();
+		const page = raw === '' ? null : Number(raw);
 		errors = noteInputError(
 			text,
 			page !== null && Number.isNaN(page) ? -1 : page,
@@ -84,8 +85,9 @@
 			return;
 		}
 		if (!online && files.length) {
-			offlineError =
-				'İnternet yok: seçtiğin fotoğraflar yüklenemez. Fotoğrafları kaldır ya da bağlantıyı bekle.';
+			offlineError = t(
+				'İnternet yok: seçtiğin fotoğraflar yüklenemez. Fotoğrafları kaldır ya da bağlantıyı bekle.'
+			);
 			return;
 		}
 		busy = true;
@@ -101,7 +103,7 @@
 
 <form novalidate onsubmit={submit}>
 	<div class="fld">
-		<label for="n-text">Not</label>
+		<label for="n-text">{t('Not')}</label>
 		<textarea
 			id="n-text"
 			rows="6"
@@ -113,7 +115,7 @@
 	</div>
 
 	<div class="fld">
-		<label for="n-page">Sayfa</label>
+		<label for="n-page">{t('Sayfa')}</label>
 		<input
 			id="n-page"
 			class="pg"
@@ -126,22 +128,22 @@
 	</div>
 
 	<div class="fld">
-		<label for="n-photo">Fotoğraf ekle</label>
+		<label for="n-photo">{t('Fotoğraf ekle')}</label>
 		{#if keep.length || files.length}
-			<ul class="thumbs" aria-label="Fotoğraflar">
+			<ul class="thumbs" aria-label={t('Fotoğraflar')}>
 				{#each keep as p, i (p.path)}
 					<li>
-						<img src={p.url} alt="Fotoğraf {i + 1}" />
+						<img src={p.url} alt={t('Fotoğraf {i}', { i: i + 1 })} />
 						<button type="button" class="x" onclick={() => (keep = keep.filter((k) => k !== p))}>
-							Kaldır<span class="sr"> fotoğraf {i + 1}</span>
+							{t('Kaldır')}<span class="sr"> {t('fotoğraf {i}', { i: i + 1 })}</span>
 						</button>
 					</li>
 				{/each}
 				{#each files as f, i (f.url)}
 					<li>
-						<img src={f.url} alt="Eklenecek fotoğraf {i + 1}" />
+						<img src={f.url} alt={t('Eklenecek fotoğraf {i}', { i: i + 1 })} />
 						<button type="button" class="x" onclick={() => dropNew(i)}>
-							Kaldır<span class="sr"> eklenecek fotoğraf {i + 1}</span>
+							{t('Kaldır')}<span class="sr"> {t('eklenecek fotoğraf {i}', { i: i + 1 })}</span>
 						</button>
 					</li>
 				{/each}
@@ -157,7 +159,7 @@
 			aria-describedby={!online || photoError ? 'n-photo-msg' : undefined}
 		/>
 		{#if !online}
-			<p class="hint" id="n-photo-msg">Fotoğraf eklemek için internet gerekiyor.</p>
+			<p class="hint" id="n-photo-msg">{t('Fotoğraf eklemek için internet gerekiyor.')}</p>
 		{:else if photoError}
 			<p class="err" id="n-photo-msg">{photoError}</p>
 		{/if}
@@ -165,8 +167,8 @@
 
 	{#if offlineError}<p class="err" role="alert">{offlineError}</p>{/if}
 	<div class="row">
-		<Button type="submit" variant="primary" {busy}>Kaydet</Button>
-		{#if ondelete}<button type="button" class="danger" onclick={ondelete}>Notu sil</button>{/if}
+		<Button type="submit" variant="primary" {busy}>{t('Kaydet')}</Button>
+		{#if ondelete}<button type="button" class="danger" onclick={ondelete}>{t('Notu sil')}</button>{/if}
 	</div>
 </form>
 

@@ -1,4 +1,5 @@
 // Süren not fotoğrafı yüklemeleri: formdan çıkılsa da yükleme sürer, notta "Fotoğraf yükleniyor…" görünür.
+import { t } from '#lib/i18n/index.ts';
 import { showToast } from '../ui/toast.svelte.ts';
 import { session } from '../auth/session.svelte.ts';
 
@@ -29,7 +30,9 @@ export function startNotePhotoUploads(uid: string, noteId: string, files: File[]
 		})
 		.catch((e) => {
 			console.warn('Not fotoğrafı yüklenemedi.', e);
-			showToast({ message: 'Fotoğraf yüklenemedi. Bağlantını kontrol edip notu düzenleyerek tekrar dene.' });
+			showToast({
+				message: t('Fotoğraf yüklenemedi. Bağlantını kontrol edip notu düzenleyerek tekrar dene.')
+			});
 		})
 		.finally(() => {
 			notePhotoUploads.ids = notePhotoUploads.ids.filter((x) => x !== noteId);
