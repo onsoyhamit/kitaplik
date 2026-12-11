@@ -27,6 +27,8 @@ function cspDirectives(emulated: boolean): CspDirectives {
 			'data:',
 			'blob:',
 			'https://covers.openlibrary.org',
+			// Open Library kapakları archive.org'a yönlendirir; yıldızlı kural kök adresi kapsamaz.
+			'https://archive.org',
 			'https://*.archive.org',
 			'https://books.google.com',
 			'https://*.googleusercontent.com',
