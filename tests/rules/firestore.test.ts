@@ -382,3 +382,31 @@ test('1.x aktarma işareti: yalnız sahibi, yalnız tanımlı alanlarla yazar', 
 	await assertFails(deleteDoc(mine));
 	await assertSucceeds(deleteDoc(doc(aliceFresh(), 'users/alice/meta/legacy')));
 });
+
+test('aktarmada sınır uzunluğundaki Türkçe metin kabul edilir (5.000 not, 200 başlık, 40 raf adı)', async () => {
+	const past = new Date(2025, 0, 1);
+	const stamp = { createdAt: past, updatedAt: serverTimestamp() };
+	await assertSucceeds(
+		setDoc(doc(alice(), 'users/alice/notes/n1'), {
+			bookId: 'c1',
+			text: 'ş'.repeat(5000),
+			page: null,
+			photoPaths: [],
+			photoUrls: [],
+			...stamp
+		})
+	);
+	await assertSucceeds(
+		setDoc(doc(alice(), 'users/alice/books/c1'), {
+			title: 'ş'.repeat(200),
+			authors: [],
+			status: 'unread',
+			shelfIds: [],
+			deletedAt: null,
+			...stamp
+		})
+	);
+	await assertSucceeds(
+		setDoc(doc(alice(), 'users/alice/shelves/s1'), { name: 'ğ'.repeat(40), order: 0, createdAt: past })
+	);
+});
