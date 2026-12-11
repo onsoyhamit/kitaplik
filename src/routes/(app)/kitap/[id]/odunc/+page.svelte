@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { goto, preloadCode } from '$app/navigation';
+	import { preloadDetail } from '#lib/ui/preload-detail.ts';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount, tick } from 'svelte';
@@ -22,7 +23,7 @@
 	onMount(() => {
 		void import('firebase/firestore').catch(() => {});
 		// Kaydedince açılacak sayfanın kodu şimdi insin: bağlantı koparsa da açılabilsin.
-		void preloadCode('/(app)/kitap/[id]').catch(() => {});
+		preloadDetail();
 	});
 
 	const id = $derived(page.params.id ?? '');

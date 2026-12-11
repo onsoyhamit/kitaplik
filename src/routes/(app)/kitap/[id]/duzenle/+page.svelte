@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { goto, preloadCode } from '$app/navigation';
+	import { preloadDetail } from '#lib/ui/preload-detail.ts';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Icon from '#lib/ui/Icon.svelte';
@@ -15,7 +16,7 @@
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
 	onMount(() => {
 		void import('#lib/books/write.ts').catch(() => {});
-		void preloadCode('/(app)/kitap/[id]').catch(() => {});
+		preloadDetail();
 	});
 
 	const id = $derived(page.params.id ?? '');

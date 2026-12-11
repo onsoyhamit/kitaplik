@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { goto, preloadCode } from '$app/navigation';
+	import { preloadDetail } from '#lib/ui/preload-detail.ts';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CatalogSearch from '#lib/ui/CatalogSearch.svelte';
@@ -34,7 +35,7 @@
 	// Yazma modülü form açılınca yüklenir: bağlantı kaydetmeden önce koparsa da kayıt çalışsın.
 	onMount(() => {
 		void import('#lib/books/write.ts').catch(() => {});
-		void preloadCode('/(app)/kitap/[id]').catch(() => {});
+		preloadDetail();
 		const isbn = page.url.searchParams.get('isbn');
 		if (isbn) void finder?.search(isbn);
 	});
