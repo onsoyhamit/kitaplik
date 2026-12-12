@@ -1,6 +1,7 @@
 export type Theme = 'system' | 'light' | 'dark';
 export type FontScale = 0.9 | 1 | 1.15 | 1.3;
-export type Accent = 'teal' | 'amber' | 'forest';
+/** Hazır renk adı ya da kullanıcının paletten seçtiği `#rrggbb`. */
+export type Accent = 'teal' | 'amber' | 'forest' | 'brick' | 'navy' | 'plum' | `#${string}`;
 export interface Settings {
 	theme: Theme;
 	fontScale: FontScale;

@@ -41,6 +41,30 @@ test('kayıtlı vurgu rengi uygulama kodu yüklenmeden uygulanır', async ({ pag
 	).toBe(ACCENTS.forest.light.accent.toLowerCase());
 });
 
+test('kayıtlı özel renk uygulama kodu yüklenmeden uygulanır', async ({ page }) => {
+	await page.goto('/giris');
+	await page.evaluate(() =>
+		localStorage.setItem(
+			'kitapligim.settings',
+			JSON.stringify({
+				theme: 'light',
+				fontScale: 1,
+				accent: '#5c29a3',
+				accentVars: {
+					light: { accent: '#5c29a3', onAccent: '#FFFFFF' },
+					dark: { accent: '#a175dc', onAccent: '#0F1A2B' }
+				}
+			})
+		)
+	);
+	await page.route('**/_app/**/*.js', (r) => r.abort());
+	await page.reload({ waitUntil: 'domcontentloaded' });
+	await expect(page.locator('html')).toHaveAttribute('data-accent', 'custom');
+	expect(
+		await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())
+	).toBe('#5c29a3');
+});
+
 test.describe('emülatörle', () => {
 	requireEmulator();
 
@@ -58,6 +82,30 @@ test.describe('emülatörle', () => {
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 		await expect(page.locator('html')).toHaveAttribute('data-accent', 'amber');
 		expect(await page.evaluate(() => getComputedStyle(document.body).fontSize)).toBe('20.8px');
+	});
+
+	test('özel renk seçilir, iki yenilemede de kalır; hazır renge dönülür', async ({ page }) => {
+		const email = uniqueEmail('renk');
+		await createVerifiedUser(email, 'abc12345');
+		await signInViaEmulator(page, email, 'abc12345');
+		await openProfile(page, 'Uygulama görünümü');
+		const html = page.locator('html');
+		const accent = () =>
+			page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
+		await expect(page.getByRole('slider', { name: 'Ton' })).toHaveCount(0);
+		await page.getByRole('radio', { name: 'Özel renk', exact: true }).check();
+		await page.getByRole('slider', { name: 'Renk' }).fill('120');
+		await page.getByRole('slider', { name: 'Ton' }).fill('30');
+		await expect(html).toHaveAttribute('data-accent', 'custom');
+		const chosen = await accent();
+		await page.reload();
+		await expect(html).toHaveAttribute('data-accent', 'custom');
+		expect(await accent()).toBe(chosen);
+		await openProfile(page, 'Uygulama görünümü');
+		await expect(page.getByRole('slider', { name: 'Renk' })).toHaveValue('120');
+		await page.getByRole('radio', { name: 'Erik', exact: true }).check();
+		await expect(html).toHaveAttribute('data-accent', 'plum');
+		expect(await accent()).toBe(ACCENTS.plum.light.accent.toLowerCase());
 	});
 
 	test('çıkış → /giris', async ({ page }) => {

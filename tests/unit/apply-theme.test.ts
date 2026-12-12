@@ -49,3 +49,20 @@ test('geçersiz vurgu kaydı yok sayılır, tema ve boyut korunur', () => {
 	localStorage.setItem(STORAGE_KEY, JSON.stringify({ theme: 'dark', fontScale: 1, accent: 'pembe' }));
 	expect(readStoredSettings()).toEqual({ theme: 'dark', fontScale: 1 });
 });
+
+test('özel renk satır içi değişkenle uygulanır; hazır renge dönünce silinir', () => {
+	const html = document.documentElement;
+	applySettings({ theme: 'light', fontScale: 1, accent: '#5c29a3' }, false);
+	expect(html.dataset.accent).toBe('custom');
+	expect(html.style.getPropertyValue('--accent')).toBe('#5c29a3');
+	expect(html.style.getPropertyValue('--on-accent')).toBe('#FFFFFF');
+	expect(readStoredSettings()).toEqual({ theme: 'light', fontScale: 1, accent: '#5c29a3' });
+	applySettings({ theme: 'light', fontScale: 1, accent: 'plum' }, false);
+	expect(html.dataset.accent).toBe('plum');
+	expect(html.style.getPropertyValue('--accent')).toBe('');
+});
+
+test('bozuk özel renk deniz rengine döner', () => {
+	applySettings({ theme: 'light', fontScale: 1, accent: '#12' as never }, false);
+	expect(document.documentElement.dataset.accent).toBe('teal');
+});

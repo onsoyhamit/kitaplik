@@ -18,7 +18,9 @@ service cloud.firestore {
         && s.keys().hasAll(['theme', 'fontScale'])
         && s.theme in ['system', 'light', 'dark']
         && s.fontScale in [0.9, 1, 1.15, 1.3]
-        && (!('accent' in s) || s.accent in ['teal', 'amber', 'forest']);
+        && (!('accent' in s)
+          || s.accent in ['teal', 'amber', 'forest', 'brick', 'navy', 'plum']
+          || (s.accent is string && s.accent.matches('^#[0-9a-f]{6}$')));
     }
 
     function validProfile(d, uid) {

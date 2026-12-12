@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { ACCENTS, THEMES, contrastRatio, type ThemeColors } from '#lib/design/themes.ts';
+import {
+	ACCENTS,
+	THEMES,
+	contrastRatio,
+	customAccent,
+	hexToHsl,
+	hslToHex,
+	type ThemeColors
+} from '#lib/design/themes.ts';
 
 const CSS_VAR: Record<keyof ThemeColors, string> = {
 	bg: '--bg',
@@ -87,4 +95,31 @@ describe('vurgu renkleri', () => {
 				expect(block).toContain(`--on-accent: ${c.onAccent.toLowerCase()};`);
 			});
 		}
+});
+
+describe('özel vurgu rengi', () => {
+	test('altı hazır renk vardır', () => {
+		expect(Object.keys(ACCENTS)).toEqual(['teal', 'amber', 'forest', 'brick', 'navy', 'plum']);
+	});
+	test('HSL ↔ hex gidiş dönüşü', () => {
+		expect(hslToHex(0, 1, 0.5)).toBe('#ff0000');
+		expect(hexToHsl('#ff0000')).toEqual([0, 1, 0.5]);
+		const [h, s, l] = hexToHsl(hslToHex(265, 0.6, 0.42));
+		expect(Math.round(h)).toBe(265);
+		expect(s).toBeCloseTo(0.6, 1);
+		expect(l).toBeCloseTo(0.42, 2);
+	});
+	test('her renk ve tonda iki temada da AA geçer', () => {
+		for (let h = 0; h < 360; h += 15)
+			for (let l = 0.2; l <= 0.8; l += 0.1)
+				for (const name of ['light', 'dark'] as const) {
+					const t = THEMES[name];
+					const c = customAccent(hslToHex(h, 0.6, l), name);
+					for (const bg of [t.bg, t.surface]) expect(contrastRatio(c.accent, bg)).toBeGreaterThanOrEqual(4.5);
+					expect(contrastRatio(c.onAccent, c.accent)).toBeGreaterThanOrEqual(4.5);
+				}
+	});
+	test('zaten okunaklı olan renk değiştirilmez', () => {
+		expect(customAccent('#5c29a3', 'light').accent).toBe('#5c29a3');
+	});
 });

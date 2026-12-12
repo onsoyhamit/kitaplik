@@ -158,6 +158,30 @@
 	--accent: #8ed3a5;
 	--on-accent: #0f1a2b;
 }
+[data-theme='light'][data-accent='brick'] {
+	--accent: #a33b2e;
+	--on-accent: #ffffff;
+}
+[data-theme='dark'][data-accent='brick'] {
+	--accent: #f2a093;
+	--on-accent: #0f1a2b;
+}
+[data-theme='light'][data-accent='navy'] {
+	--accent: #35558a;
+	--on-accent: #ffffff;
+}
+[data-theme='dark'][data-accent='navy'] {
+	--accent: #a9c1f5;
+	--on-accent: #0f1a2b;
+}
+[data-theme='light'][data-accent='plum'] {
+	--accent: #74427f;
+	--on-accent: #ffffff;
+}
+[data-theme='dark'][data-accent='plum'] {
+	--accent: #d9ace6;
+	--on-accent: #0f1a2b;
+}
 
 /* Hareket (1.x ile aynı his) */
 @keyframes in {

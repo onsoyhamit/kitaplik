@@ -93,6 +93,14 @@ test('vurgu rengi isteğe bağlı; yalnız tanımlı renkler kabul edilir', asyn
 		updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1, accent: 'forest' } })
 	);
 	await assertSucceeds(updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1 } }));
+	for (const accent of ['brick', 'navy', 'plum', '#5c29a3'])
+		await assertSucceeds(
+			updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1, accent } })
+		);
+	for (const accent of ['#zzzzzz', '#5c29a', '#5c29a3; x', 'red', 5])
+		await assertFails(
+			updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1, accent } })
+		);
 	await assertFails(
 		updateDoc(doc(db, 'users/alice'), { settings: { theme: 'dark', fontScale: 1, accent: 'pembe' } })
 	);
