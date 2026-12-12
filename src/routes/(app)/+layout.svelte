@@ -67,6 +67,7 @@
 			() => import('#lib/ui/BackupCard.svelte'),
 			() => import('#lib/ui/FillTools.svelte'),
 			() => import('#lib/ui/PasswordChange.svelte'),
+			() => import('#lib/ui/AppearanceSettings.svelte'),
 			() => import('#lib/ui/LegalText.svelte'),
 			() => import('#lib/tour/Tour.svelte')
 		];
