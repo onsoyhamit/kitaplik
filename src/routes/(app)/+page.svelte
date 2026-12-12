@@ -10,7 +10,7 @@
 	import { countUp } from '#lib/ui/motion.ts';
 	import { showToast } from '#lib/ui/toast.svelte.ts';
 	import { session } from '#lib/auth/session.svelte.ts';
-	import { profile } from '#lib/data/profile-store.svelte.ts';
+	import { shownName } from '#lib/data/profile-store.svelte.ts';
 	import { library } from '#lib/books/store.svelte.ts';
 	import { shelves, createShelf } from '#lib/books/shelves.svelte.ts';
 	import { shelfNameError } from '#lib/books/shelves-logic.ts';
@@ -104,7 +104,7 @@
 
 <div class="stg">
 	<div style="--k:0">
-		<Masthead name={profile.data?.displayName ?? session.user?.displayName} count={counts.all} />
+		<Masthead name={shownName(session.user)} count={counts.all} />
 	</div>
 
 	{#if library.loaded && counts.all === 0}

@@ -19,10 +19,10 @@ function possessive(name: string): string {
 	return `${name}'${endsWithVowel ? 'n' : ''}${v}n`;
 }
 
-/** Başlık üst yazısı: kullanıcının ilk adından "Hamit'in Kütüphanesi"; ad yoksa "Kişisel Kütüphane". */
+/** Başlık üst yazısı: kullanıcının yazdığı addan "Hamit'in Kütüphanesi"; ad yoksa "Kişisel Kütüphane". */
 export function libraryTitle(displayName: string | null | undefined): string {
-	const first = displayName?.trim().split(/\s+/)[0] ?? '';
-	if (!/\p{L}/u.test(first)) return lang === 'en' ? 'Personal Library' : 'Kişisel Kütüphane';
-	if (lang === 'en') return `${first}'s Library`;
-	return `${possessive(first)} Kütüphanesi`;
+	const name = displayName?.trim().replace(/\s+/g, ' ') ?? '';
+	if (!/\p{L}/u.test(name)) return lang === 'en' ? 'Personal Library' : 'Kişisel Kütüphane';
+	if (lang === 'en') return `${name}'s Library`;
+	return `${possessive(name)} Kütüphanesi`;
 }

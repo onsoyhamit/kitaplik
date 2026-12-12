@@ -68,7 +68,7 @@ test.describe('1.x kitaplığı', () => {
 		expect(await Promise.all(paths.map(rawDocAsAdmin))).toEqual(before);
 
 		await page.getByRole('link', { name: 'Vitrin', exact: true }).first().click();
-		await expect(page.getByRole('heading', { name: "Eski'nin Kütüphanesi" })).toBeVisible();
+		await expect(page.getByRole('heading', { name: "Eski Okur'un Kütüphanesi" })).toBeVisible();
 
 		await page.reload();
 		await page.waitForTimeout(2000);

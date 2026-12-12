@@ -6,7 +6,7 @@
 	import BookRow from '#lib/ui/BookRow.svelte';
 	import Icon from '#lib/ui/Icon.svelte';
 	import { session } from '#lib/auth/session.svelte.ts';
-	import { profile } from '#lib/data/profile-store.svelte.ts';
+	import { shownName } from '#lib/data/profile-store.svelte.ts';
 	import { library } from '#lib/books/store.svelte.ts';
 	import { shelves } from '#lib/books/shelves.svelte.ts';
 	import { filterBooks, foldTr, sortBooks, statusCounts, type SortKey } from '#lib/books/model.ts';
@@ -98,7 +98,7 @@
 
 <div class="stg">
 	<div style="--k:0">
-		<Masthead name={profile.data?.displayName ?? session.user?.displayName} count={counts.all} />
+		<Masthead name={shownName(session.user)} count={counts.all} />
 	</div>
 	{#if library.loaded && counts.all === 0}
 		<section class="empty" style="--k:1" aria-labelledby="empty-h">

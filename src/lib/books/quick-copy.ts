@@ -4,6 +4,8 @@
 import type { Book } from './model.ts';
 
 const PREFIX = 'kitapligim.books.';
+// Profildeki ad: açılışta profil okunana kadar başlıkta eski kayıt adı görünmesin.
+const NAME_PREFIX = 'kitapligim.name.';
 const DATES = ['startedAt', 'finishedAt', 'createdAt', 'updatedAt', 'deletedAt', 'addedAt'] as const;
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
@@ -32,13 +34,29 @@ export function saveQuickCopy(s: Pick<Storage, 'setItem'> | undefined, uid: stri
 	}
 }
 
+export function readNameCopy(s: Pick<Storage, 'getItem'> | undefined, uid: string): string | null {
+	try {
+		return s?.getItem(NAME_PREFIX + uid) ?? null;
+	} catch {
+		return null;
+	}
+}
+
+export function saveNameCopy(s: Pick<Storage, 'setItem'> | undefined, uid: string, name: string): void {
+	try {
+		s?.setItem(NAME_PREFIX + uid, name);
+	} catch {
+		/* kopya tutulmazsa yalnız açılışta kayıt adı görünür */
+	}
+}
+
 export function clearQuickCopies(s: Store | undefined): void {
 	if (!s) return;
 	try {
 		const keys: string[] = [];
 		for (let i = 0; i < s.length; i++) {
 			const k = s.key(i);
-			if (k?.startsWith(PREFIX)) keys.push(k);
+			if (k?.startsWith(PREFIX) || k?.startsWith(NAME_PREFIX)) keys.push(k);
 		}
 		for (const k of keys) s.removeItem(k);
 	} catch {

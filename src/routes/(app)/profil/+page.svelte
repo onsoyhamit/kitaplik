@@ -34,7 +34,7 @@
 			checkingOut = false;
 		}
 	}
-	import { effectiveSettings, profile } from '#lib/data/profile-store.svelte.ts';
+	import { effectiveSettings, profile, shownName } from '#lib/data/profile-store.svelte.ts';
 	// Firestore yazıcısı tembel yüklenir: /profil doğrudan açılınca ilk yük büyümesin.
 	const writer = () => import('#lib/data/settings.ts');
 	import { applySettings, markSettingsDirty, readStoredSettings } from '#lib/design/apply-theme.ts';
@@ -53,7 +53,7 @@
 	let nameNote = $state<string | null>(null);
 	let nameError = $state<string | null>(null);
 	$effect(() => {
-		if (!nameTouched) name = profile.data?.displayName ?? session.user?.displayName ?? '';
+		if (!nameTouched) name = shownName(session.user);
 	});
 
 	async function startTour() {
@@ -207,7 +207,7 @@
 		<Accordion
 			icon="user"
 			title={t('Hesabım ve güvenlik')}
-			sub={[profile.data?.displayName, session.user?.email].filter(Boolean).join(' · ')}
+			sub={[shownName(session.user), session.user?.email].filter(Boolean).join(' · ')}
 		>
 			<p class="meta">
 				{session.user?.email}

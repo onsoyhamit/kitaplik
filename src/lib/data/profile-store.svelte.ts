@@ -1,6 +1,7 @@
 // Canlı profil: users/{uid} belgesini dinler, ayarları cihaza uygular.
 // Firestore burada da tembel yüklenir (ilk çizim beklemez).
 import type { Unsubscribe } from 'firebase/firestore';
+import { readNameCopy, saveNameCopy } from '../books/quick-copy.ts';
 import { applySettings, settingsDirty } from '../design/apply-theme.ts';
 import type { Settings } from './profile-logic.ts';
 
@@ -21,6 +22,14 @@ export function effectiveSettings(): Settings | undefined {
 	return profile.pending ?? (settingsDirty() ? undefined : profile.data?.settings);
 }
 
+const local = () => (typeof localStorage === 'undefined' ? undefined : localStorage);
+
+/** Ekranda görünen ad: profildeki; henüz okunmadıysa cihazdaki kopyası; o da yoksa giriş hesabınınki. */
+export function shownName(user: { uid: string; displayName: string | null } | null): string {
+	if (!user) return '';
+	return profile.data?.displayName || readNameCopy(local(), user.uid) || user.displayName || '';
+}
+
 let unsub: Unsubscribe | undefined;
 let watching: string | undefined;
 
@@ -37,6 +46,7 @@ export async function watchProfile(uid: string): Promise<void> {
 		doc(getDb(), 'users', uid),
 		(snap) => {
 			profile.data = (snap.data() as ProfileDoc | undefined) ?? null;
+			if (profile.data?.displayName) saveNameCopy(local(), uid, profile.data.displayName);
 			if (!profile.pending && !settingsDirty() && profile.data?.settings)
 				applySettings(profile.data.settings);
 		},
